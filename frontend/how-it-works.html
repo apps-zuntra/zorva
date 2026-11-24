@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>How It Works — ZORVA Autonomous Meeting Assistant</title>
+    <link rel="stylesheet" href="/static/style.css?v=2.2">
+    <link rel="stylesheet" href="/static/how-it-works.css?v=1.0">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+</head>
+<body class="mkt-body">
+
+    <!-- Marketing Navigation Bar -->
+    <header class="mkt-nav">
+        <div class="mkt-nav-container">
+            <a href="/" class="mkt-brand">
+                <span class="mkt-brand-name">ZORVA</span>
+            </a>
+
+            <nav class="mkt-nav-links">
+                <a href="/features" class="mkt-nav-link">Features</a>
+                <a href="/platforms" class="mkt-nav-link">Platforms</a>
+                <a href="/how-it-works" class="mkt-nav-link active">How it works</a>
+                <a href="/pricing" class="mkt-nav-link">Pricing</a>
+            </nav>
+
+            <div class="mkt-nav-actions">
+                <a href="/login" class="mkt-nav-login">Log in</a>
+                <a href="/signup" class="mkt-btn mkt-btn-sm mkt-btn-primary">Get started</a>
+
+                <!-- Profile Menu Container -->
+                <div class="mkt-profile-menu-container">
+                    <button type="button" class="mkt-nav-profile-btn" id="mkt-profile-btn" aria-label="Account profile menu" aria-expanded="false" aria-haspopup="true">
+                        <svg class="mkt-nav-profile-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                            <circle cx="12" cy="7" r="4"></circle>
+                        </svg>
+                    </button>
+
+                    <div class="mkt-profile-dropdown" id="mkt-profile-dropdown" role="menu" aria-hidden="true">
+                        <!-- Authenticated User View -->
+                        <div class="mkt-profile-auth-view" id="mkt-profile-auth-view">
+                            <div class="mkt-profile-header">
+                            <div class="mkt-profile-avatar">
+                                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                                    <circle cx="12" cy="7" r="4"></circle>
+                                </svg>
+                            </div>
+                            <div class="mkt-profile-details">
+                                <div class="mkt-profile-name" id="mkt-profile-name">galisruthi.zuntra</div>
+                                <div class="mkt-profile-email" id="mkt-profile-email">galisruthibhavana.zuntra@gmail.com</div>
+                            </div>
+                        </div>
+
+                        <div class="mkt-profile-divider"></div>
+
+                        <div class="mkt-profile-nav" role="none">
+                            <a href="/profile" class="mkt-profile-item" role="menuitem">
+                                <svg class="mkt-profile-item-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                                    <circle cx="12" cy="7" r="4"></circle>
+                                </svg>
+                                <span>My Profile</span>
+                            </a>
+                            <span class="mkt-profile-item mkt-profile-item-disabled" role="menuitem" aria-disabled="true" title="Billing &amp; Subscription not configured">
+                                <svg class="mkt-profile-item-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                    <rect x="1" y="4" width="22" height="16" rx="2" ry="2"></rect>
+                                    <line x1="1" y1="10" x2="23" y2="10"></line>
+                                </svg>
+                                <span>Billing &amp; Subscription</span>
+                            </span>
+                            <span class="mkt-profile-item mkt-profile-item-disabled" role="menuitem" aria-disabled="true" title="Notifications not configured">
+                                <svg class="mkt-profile-item-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+                                    <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+                                </svg>
+                                <span>Notifications</span>
+                            </span>
+                        </div>
+
+                        <div class="mkt-profile-divider"></div>
+
+                        <div class="mkt-profile-nav" role="none">
+                            <span class="mkt-profile-item mkt-profile-item-disabled" role="menuitem" aria-disabled="true" title="Help &amp; Support not configured">
+                                <svg class="mkt-profile-item-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M3 18v-6a9 9 0 0 1 18 0v6"></path>
+                                    <path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"></path>
+                                </svg>
+                                <span>Help &amp; Support</span>
+                            </span>
+                            <button type="button" class="mkt-profile-item mkt-profile-item-logout" id="mkt-profile-logout-btn" role="menuitem">
+                                <svg class="mkt-profile-item-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                                    <polyline points="16 17 21 12 16 7"></polyline>
+                                    <line x1="21" y1="12" x2="9" y2="12"></line>
+                                </svg>
+                                <span>Log out</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Unauthenticated / Guest View -->
+                    <div class="mkt-profile-guest-view" id="mkt-profile-guest-view" style="display: none;">
+                        <div class="mkt-profile-nav" role="none">
+                            <a href="/login" class="mkt-profile-item" role="menuitem">
+                                <svg class="mkt-profile-item-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path>
+                                    <polyline points="10 17 15 12 10 7"></polyline>
+                                    <line x1="15" y1="12" x2="3" y2="12"></line>
+                                </svg>
+                                <span>Log in</span>
+                            </a>
+                            <a href="/signup" class="mkt-profile-item" role="menuitem">
+                                <svg class="mkt-profile-item-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                                    <circle cx="8.5" cy="7" r="4"></circle>
+                                    <line x1="20" y1="8" x2="20" y2="14"></line>
+                                    <line x1="23" y1="11" x2="17" y2="11"></line>
+                                </svg>
+                                <span>Create an account</span>
+                            </a>
+                        </div>
+                    </div>
+                
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Page Hero -->
+    <section class="mkt-page-hero">
+        <div class="mkt-page-hero-container">
+            <h1 class="mkt-page-title">From Meeting Link to Structured Intelligence</h1>
+            <p class="mkt-page-subtitle">Every meeting progresses through a deterministic, observable four-stage lifecycle designed for high accuracy and reliable execution.</p>
+        </div>
+    </section>
+
+    <!-- Centered Vertical Timeline Section -->
+    <section class="mkt-section hiw-timeline-section" id="how-it-works">
+        <div class="mkt-section-container">
+            <div class="hiw-timeline-list">
+                <!-- Step 01 -->
+                <div class="hiw-timeline-item">
+                    <div class="hiw-timeline-rail">
+                        <div class="hiw-timeline-marker">01</div>
+                        <div class="hiw-timeline-line"></div>
+                    </div>
+                    <div class="hiw-timeline-content">
+                        <h2 class="hiw-step-title">Launch Automation</h2>
+                        <p class="hiw-step-desc">When you trigger a meeting, Zorva launches a dedicated browser session, handles platform authentication, disables camera and microphone automatically on the pre-join lobby, and requests admission.</p>
+                    </div>
+                </div>
+
+                <!-- Step 02 -->
+                <div class="hiw-timeline-item">
+                    <div class="hiw-timeline-rail">
+                        <div class="hiw-timeline-marker">02</div>
+                        <div class="hiw-timeline-line"></div>
+                    </div>
+                    <div class="hiw-timeline-content">
+                        <h2 class="hiw-step-title">Direct Audio Loopback Capture</h2>
+                        <p class="hiw-step-desc">Zorva records the digital audio stream directly from system audio output with low latency. There is zero need for virtual audio cable drivers or complex hardware splitters.</p>
+                    </div>
+                </div>
+
+                <!-- Step 03 -->
+                <div class="hiw-timeline-item">
+                    <div class="hiw-timeline-rail">
+                        <div class="hiw-timeline-marker">03</div>
+                        <div class="hiw-timeline-line"></div>
+                    </div>
+                    <div class="hiw-timeline-content">
+                        <h2 class="hiw-step-title">Accurate Transcription</h2>
+                        <p class="hiw-step-desc">The captured audio is processed through optimized speech-to-text models, generating high-accuracy transcripts with precise segment timestamps.</p>
+                    </div>
+                </div>
+
+                <!-- Step 04 -->
+                <div class="hiw-timeline-item">
+                    <div class="hiw-timeline-rail">
+                        <div class="hiw-timeline-marker">04</div>
+                    </div>
+                    <div class="hiw-timeline-content">
+                        <h2 class="hiw-step-title">Grounded AI Synthesis</h2>
+                        <p class="hiw-step-desc">Advanced AI models analyze the transcript with strict factual grounding that prevents hallucinations, extracting only verified discussion points, key decisions, and action items with owners and deadlines.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Single Centered Call to Action Button -->
+            <div class="hiw-cta-container">
+                <a href="/signup" class="mkt-btn mkt-btn-lg mkt-btn-primary">Get Started</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Marketing Footer (SaaS Multi-Column Layout) -->
+    <footer class="mkt-footer">
+        <div class="mkt-footer-container">
+            <!-- Main Footer Area -->
+            <div class="mkt-footer-main">
+                <!-- Column 1: Zorva Brand Section -->
+                <div class="mkt-footer-brand-col">
+                    <a href="/" class="mkt-footer-brand-link" aria-label="ZORVA Homepage">
+                        <span class="mkt-footer-brand-name">ZORVA</span>
+                    </a>
+                    <p class="mkt-footer-brand-desc">
+                        AI meeting assistant for Google Meet, Zoom, and Microsoft Teams.
+                    </p>
+                </div>
+
+                <!-- Navigation Columns -->
+                <div class="mkt-footer-nav-grid">
+                    <!-- Column 2: FEATURES -->
+                    <div class="mkt-footer-col">
+                        <h3 class="mkt-footer-col-title">FEATURES</h3>
+                        <ul class="mkt-footer-links">
+                            <li><a href="/features" class="mkt-footer-link">Features</a></li>
+                            <li><a href="/platforms" class="mkt-footer-link">Platforms</a></li>
+                            <li><a href="/how-it-works" class="mkt-footer-link">How it works</a></li>
+                        </ul>
+                    </div>
+
+                    <!-- Column 3: PLATFORMS -->
+                    <div class="mkt-footer-col">
+                        <h3 class="mkt-footer-col-title">PLATFORMS</h3>
+                        <ul class="mkt-footer-links">
+                            <li><a href="/platforms#meet" class="mkt-footer-link">Google Meet</a></li>
+                            <li><a href="/platforms#zoom" class="mkt-footer-link">Zoom</a></li>
+                            <li><a href="/platforms#teams" class="mkt-footer-link">Microsoft Teams</a></li>
+                        </ul>
+                    </div>
+
+                    <!-- Column 4: PRICING -->
+                    <div class="mkt-footer-col">
+                        <h3 class="mkt-footer-col-title">PRICING</h3>
+                        <ul class="mkt-footer-links">
+                            <li><a href="/pricing" class="mkt-footer-link">Pricing</a></li>
+                        </ul>
+                    </div>
+
+                    <!-- Column 5: ACCESS -->
+                    <div class="mkt-footer-col">
+                        <h3 class="mkt-footer-col-title">ACCESS</h3>
+                        <ul class="mkt-footer-links">
+                            <li><a href="/signup" class="mkt-footer-link">Get started</a></li>
+                            <li><a href="/login" class="mkt-footer-link">Log in</a></li>
+                            <li><a href="/signup" class="mkt-footer-link">Sign up</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Thin Horizontal Divider -->
+            <div class="mkt-footer-divider"></div>
+
+            <!-- Bottom Footer Area -->
+            <div class="mkt-footer-bottom">
+                <div class="mkt-footer-copy">
+                    &copy; <span class="footer-year">2026</span> Zorva. All rights reserved.
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        document.querySelectorAll('.footer-year').forEach(function(el) {
+            el.textContent = new Date().getFullYear();
+        });
+    </script>
+    <script src="/static/profile-menu.js"></script>
+</body>
+</html>
+

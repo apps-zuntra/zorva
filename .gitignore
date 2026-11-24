@@ -1,0 +1,58 @@
+﻿# Environment variables and secrets
+.env
+.env.*
+
+# Python virtual environments
+.venv/
+venv/
+env/
+
+# Python cache
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Local application data
+data/
+*.db
+*.sqlite
+*.sqlite3
+*.db-journal
+
+# Browser profiles
+browser_profile/
+browser_profiles/
+browser_profile_test/
+
+# Temporary screenshots and verification files
+scratch/
+frontend/screenshots/
+
+# Logs
+*.log
+
+# Node dependencies
+node_modules/
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Backup files
+*.bak
+*.bak_*
+*.bak*
+*.pre_demo_bak
+
+# Local debugging and administrative scripts
+inspect_ref.py
+scripts/set_user_password.py
+scripts/migrate_legacy_meetings.py
+
+# Local environment-specific verification scripts
+tests/diagnose_meet_ui.py
+tests/verify_layer2_e2e.py
+tests/verify_real_capture.py

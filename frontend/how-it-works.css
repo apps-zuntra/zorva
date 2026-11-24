@@ -1,0 +1,139 @@
+/* ==========================================================================
+   ZORVA HOW IT WORKS PAGE STYLES (frontend/how-it-works.css)
+   Pure black background, centered vertical timeline with rounded-square
+   thin red outline markers (01-04), and adaptive neutral gray connectors.
+   ========================================================================== */
+
+.hiw-timeline-section {
+    padding-top: 20px;
+    padding-bottom: 96px;
+    background: #000000;
+}
+
+.hiw-timeline-list {
+    display: flex;
+    flex-direction: column;
+    max-width: 520px;
+    width: 100%;
+    margin-inline: auto;
+    margin-bottom: 56px;
+}
+
+/* Timeline Item & Stretched Rail */
+.hiw-timeline-item {
+    display: flex;
+    gap: clamp(20px, 2.5vw, 28px);
+    align-items: stretch;
+}
+
+.hiw-timeline-rail {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 38px;
+    flex-shrink: 0;
+}
+
+/* Identical rounded square markers with thin red outline */
+.hiw-timeline-marker {
+    width: 38px;
+    height: 38px;
+    border-radius: 8px;
+    border: 1px solid #fc1f4b;
+    background: #000000;
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 700;
+    font-family: var(--font-mono, 'JetBrains Mono', monospace);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    user-select: none;
+    letter-spacing: -0.02em;
+}
+
+/* Thin neutral gray line that adapts dynamically to item height */
+.hiw-timeline-line {
+    width: 1px;
+    flex-grow: 1;
+    background: rgba(255, 255, 255, 0.15);
+    margin: 0;
+}
+
+/* No line under the final step */
+.hiw-timeline-item:last-child .hiw-timeline-line {
+    display: none;
+}
+
+/* Content Area */
+.hiw-timeline-content {
+    display: flex;
+    flex-direction: column;
+    padding-top: 6px;
+    padding-bottom: clamp(40px, 5vw, 56px);
+}
+
+.hiw-timeline-item:last-child .hiw-timeline-content {
+    padding-bottom: 0;
+}
+
+.hiw-step-title {
+    font-size: clamp(20px, 2vw, 24px);
+    font-weight: 700;
+    line-height: 1.25;
+    letter-spacing: -0.015em;
+    color: #ffffff;
+    margin: 0 0 10px 0;
+}
+
+.hiw-step-desc {
+    font-size: 15px;
+    line-height: 1.65;
+    color: #94a3b8;
+    margin: 0;
+    max-width: 440px;
+}
+
+/* Single Centered CTA Button */
+.hiw-cta-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-top: 16px;
+}
+
+/* Responsive Adjustments */
+@media (max-width: 640px) {
+    .hiw-timeline-section {
+        padding-bottom: 64px;
+    }
+
+    .hiw-timeline-list {
+        margin-bottom: 44px;
+        padding: 0 16px;
+    }
+
+    .hiw-timeline-item {
+        gap: 16px;
+    }
+
+    .hiw-timeline-marker {
+        width: 34px;
+        height: 34px;
+        font-size: 13px;
+        border-radius: 7px;
+    }
+
+    .hiw-timeline-rail {
+        width: 34px;
+    }
+
+    .hiw-step-title {
+        font-size: 18px;
+    }
+
+    .hiw-step-desc {
+        font-size: 14px;
+    }
+}

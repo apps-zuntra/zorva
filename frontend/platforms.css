@@ -1,0 +1,47 @@
+/* ==========================================================================
+   ZORVA PLATFORMS PAGE STYLES (frontend/platforms.css)
+   Centered 3D CardSwap visual layout.
+   ========================================================================== */
+
+/* Remove divider between hero and platform section */
+.platforms-integration-centered {
+    border-top: none !important;
+    border-bottom: none !important;
+    padding-top: 20px !important;
+    padding-bottom: 96px !important;
+    background: #000000 !important;
+}
+
+/* Vertical Centered Column Layout */
+.platforms-integration-centered .mkt-section-container {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    text-align: center !important;
+    max-width: 960px !important;
+    margin: 0 auto !important;
+    padding: 0 24px !important;
+}
+
+/* Centered 3D CardSwap Wrapper */
+.platforms-integration-centered .card-swap-wrapper {
+    width: 100% !important;
+    max-width: 598px !important;
+    margin: 0 auto !important;
+    display: flex !important;
+    justify-content: center !important;
+    align-items: center !important;
+}
+
+/* Responsive adjustments */
+@media (max-width: 767px) {
+    .platforms-integration-centered {
+        padding-top: 10px !important;
+        padding-bottom: 64px !important;
+    }
+
+    .platforms-integration-centered .mkt-section-container {
+        padding: 0 16px !important;
+    }
+}

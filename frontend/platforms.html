@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Platforms — ZORVA Autonomous Meeting Assistant</title>
+    <link rel="stylesheet" href="/static/style.css?v=2.2">
+    <link rel="stylesheet" href="/static/platforms.css?v=1.0">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+</head>
+<body class="mkt-body">
+
+    <!-- Marketing Navigation Bar -->
+    <header class="mkt-nav">
+        <div class="mkt-nav-container">
+            <a href="/" class="mkt-brand">
+                <span class="mkt-brand-name">ZORVA</span>
+            </a>
+
+            <nav class="mkt-nav-links">
+                <a href="/features" class="mkt-nav-link">Features</a>
+                <a href="#platform-integration" class="mkt-nav-link active">Platforms</a>
+                <a href="/how-it-works" class="mkt-nav-link">How it works</a>
+                <a href="/pricing" class="mkt-nav-link">Pricing</a>
+            </nav>
+
+            <div class="mkt-nav-actions">
+                <a href="/login" class="mkt-nav-login">Log in</a>
+                <a href="/signup" class="mkt-btn mkt-btn-sm mkt-btn-primary">Get started</a>
+
+                <!-- Profile Menu Container -->
+                <div class="mkt-profile-menu-container">
+                    <button type="button" class="mkt-nav-profile-btn" id="mkt-profile-btn" aria-label="Account profile menu" aria-expanded="false" aria-haspopup="true">
+                        <svg class="mkt-nav-profile-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                            <circle cx="12" cy="7" r="4"></circle>
+                        </svg>
+                    </button>
+
+                    <div class="mkt-profile-dropdown" id="mkt-profile-dropdown" role="menu" aria-hidden="true">
+                        <!-- Authenticated User View -->
+                        <div class="mkt-profile-auth-view" id="mkt-profile-auth-view">
+                            <div class="mkt-profile-header">
+                            <div class="mkt-profile-avatar">
+                                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                                    <circle cx="12" cy="7" r="4"></circle>
+                                </svg>
+                            </div>
+                            <div class="mkt-profile-details">
+                                <div class="mkt-profile-name" id="mkt-profile-name">galisruthi.zuntra</div>
+                                <div class="mkt-profile-email" id="mkt-profile-email">galisruthibhavana.zuntra@gmail.com</div>
+                            </div>
+                        </div>
+
+                        <div class="mkt-profile-divider"></div>
+
+                        <div class="mkt-profile-nav" role="none">
+                            <a href="/profile" class="mkt-profile-item" role="menuitem">
+                                <svg class="mkt-profile-item-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                                    <circle cx="12" cy="7" r="4"></circle>
+                                </svg>
+                                <span>My Profile</span>
+                            </a>
+                            <span class="mkt-profile-item mkt-profile-item-disabled" role="menuitem" aria-disabled="true" title="Billing &amp; Subscription not configured">
+                                <svg class="mkt-profile-item-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                    <rect x="1" y="4" width="22" height="16" rx="2" ry="2"></rect>
+                                    <line x1="1" y1="10" x2="23" y2="10"></line>
+                                </svg>
+                                <span>Billing &amp; Subscription</span>
+                            </span>
+                            <span class="mkt-profile-item mkt-profile-item-disabled" role="menuitem" aria-disabled="true" title="Notifications not configured">
+                                <svg class="mkt-profile-item-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+                                    <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+                                </svg>
+                                <span>Notifications</span>
+                            </span>
+                        </div>
+
+                        <div class="mkt-profile-divider"></div>
+
+                        <div class="mkt-profile-nav" role="none">
+                            <span class="mkt-profile-item mkt-profile-item-disabled" role="menuitem" aria-disabled="true" title="Help &amp; Support not configured">
+                                <svg class="mkt-profile-item-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M3 18v-6a9 9 0 0 1 18 0v6"></path>
+                                    <path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"></path>
+                                </svg>
+                                <span>Help &amp; Support</span>
+                            </span>
+                            <button type="button" class="mkt-profile-item mkt-profile-item-logout" id="mkt-profile-logout-btn" role="menuitem">
+                                <svg class="mkt-profile-item-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                                    <polyline points="16 17 21 12 16 7"></polyline>
+                                    <line x1="21" y1="12" x2="9" y2="12"></line>
+                                </svg>
+                                <span>Log out</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Unauthenticated / Guest View -->
+                    <div class="mkt-profile-guest-view" id="mkt-profile-guest-view" style="display: none;">
+                        <div class="mkt-profile-nav" role="none">
+                            <a href="/login" class="mkt-profile-item" role="menuitem">
+                                <svg class="mkt-profile-item-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path>
+                                    <polyline points="10 17 15 12 10 7"></polyline>
+                                    <line x1="15" y1="12" x2="3" y2="12"></line>
+                                </svg>
+                                <span>Log in</span>
+                            </a>
+                            <a href="/signup" class="mkt-profile-item" role="menuitem">
+                                <svg class="mkt-profile-item-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                                    <circle cx="8.5" cy="7" r="4"></circle>
+                                    <line x1="20" y1="8" x2="20" y2="14"></line>
+                                    <line x1="23" y1="11" x2="17" y2="11"></line>
+                                </svg>
+                                <span>Create an account</span>
+                            </a>
+                        </div>
+                    </div>
+                
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Page Hero -->
+    <section class="mkt-page-hero">
+        <div class="mkt-page-hero-container">
+            <h1 class="mkt-page-title">Seamless Across Every Major Meeting Platform</h1>
+            <p class="mkt-page-subtitle">Engineered to join, mute, record, and leave Google Meet, Zoom, and Microsoft Teams calls automatically with zero software installation for attendees.</p>
+        </div>
+    </section>
+
+    <!-- Platform Integration Section (3D CardSwap) -->
+    <section class="mkt-section mkt-platform-integration-section platforms-integration-centered" id="platform-integration">
+        <div class="mkt-section-container">
+            <div class="card-swap-wrapper">
+                <div id="card-swap-root" class="card-swap" tabindex="0" role="region" aria-roledescription="carousel" aria-label="Meeting Platforms">
+                    <div class="card-swap-sizer" aria-hidden="true">
+                        <span></span>
+                    </div>
+                    <div class="card-swap-stage">
+                        <!-- Card 0: Google Meet -->
+                        <div class="card-swap-slot" data-swap-index="0" aria-label="Google Meet">
+                            <div class="card-swap-card">
+                                <div class="card-swap-card-inner">
+                                    <div class="card-swap-logo-wrap">
+                                        <svg viewBox="0 0 48 48" width="76" height="76" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Google Meet">
+                                            <path d="M0 28.25v7.96c0 1.82 1.48 3.29 3.29 3.29h7.96l1.65-6.01-1.65-5.23-5.46-1.65z" fill="#0066DA"/>
+                                            <path d="M11.25 0L0 11.25l5.79 1.64 5.46-1.64 1.62-5.17z" fill="#E94235"/>
+                                            <path d="M0 28.26h11.25V11.25H0z" fill="#2684FC"/>
+                                            <path d="M27.15 19.75l4.68 5.35 6.3 4.02 1.09-9.34-1.09-9.13-6.42 3.53z" fill="#00832D"/>
+                                            <path d="M45.31 4.76L38.13 10.6v18.46l7.21 5.92c1.08.85 2.66.08 2.66-1.3v-30.5c0-1.39-1.62-2.15-2.69-1.27" fill="#00AC47"/>
+                                            <path d="M27.15 19.75v8.5H11.25v11.25h23.58c1.82 0 3.29-1.48 3.29-3.29V28.25z" fill="#00AC47"/>
+                                            <path d="M34.83 0H11.25v11.25h15.91l10.97-9.09V3.29C38.13 1.47 36.65 0 34.83 0" fill="#FFBA00"/>
+                                        </svg>
+                                    </div>
+                                    <div class="card-swap-info">
+                                        <span class="card-swap-platform-name">Google Meet</span>
+                                    </div>
+                                </div>
+                                <span class="card-swap-card-rim" aria-hidden="true"></span>
+                            </div>
+                            <span class="card-swap-shade" aria-hidden="true"></span>
+                        </div>
+
+                        <!-- Card 1: Zoom -->
+                        <div class="card-swap-slot" data-swap-index="1" aria-label="Zoom">
+                            <div class="card-swap-card">
+                                <div class="card-swap-card-inner">
+                                    <div class="card-swap-logo-wrap">
+                                        <svg viewBox="0 0 48 48" width="76" height="76" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Zoom">
+                                            <circle cx="24" cy="24" r="22" fill="#2D8CFF"/>
+                                            <path d="M13 18.5C13 17.1193 14.1193 16 15.5 16H25.5C26.8807 16 28 17.1193 28 18.5V29.5C28 30.8807 26.8807 32 25.5 32H15.5C14.1193 32 13 30.8807 13 29.5V18.5Z" fill="#FFFFFF"/>
+                                            <path d="M29 21.2L34.1 17.4C34.7 16.9 35.6 17.3 35.6 18.1V29.9C35.6 30.7 34.7 31.1 34.1 30.6L29 26.8V21.2Z" fill="#FFFFFF"/>
+                                        </svg>
+                                    </div>
+                                    <div class="card-swap-info">
+                                        <span class="card-swap-platform-name">Zoom</span>
+                                    </div>
+                                </div>
+                                <span class="card-swap-card-rim" aria-hidden="true"></span>
+                            </div>
+                            <span class="card-swap-shade" aria-hidden="true"></span>
+                        </div>
+
+                        <!-- Card 2: Microsoft Teams -->
+                        <div class="card-swap-slot" data-swap-index="2" aria-label="Microsoft Teams">
+                            <div class="card-swap-card">
+                                <div class="card-swap-card-inner">
+                                    <div class="card-swap-logo-wrap">
+                                        <svg viewBox="0 0 48 48" width="76" height="76" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Microsoft Teams">
+                                            <defs>
+                                                <linearGradient id="teams-swap-grad-1" x1="13.48" y1="39.8" x2="33.27" y2="22.17" gradientUnits="userSpaceOnUse">
+                                                    <stop offset="0" stop-color="#5F50E2"/>
+                                                    <stop offset="1" stop-color="#3C2CB8"/>
+                                                </linearGradient>
+                                                <linearGradient id="teams-swap-grad-2" x1="12.19" y1="39.6" x2="33.09" y2="18.7" gradientUnits="userSpaceOnUse">
+                                                    <stop offset="0" stop-color="#7B68EE"/>
+                                                    <stop offset="1" stop-color="#5045CC"/>
+                                                </linearGradient>
+                                            </defs>
+                                            <path fill="url(#teams-swap-grad-1)" d="M22 20h12a6 6 0 0 1 6 6v10a6 6 0 0 1-12 0V26a6 6 0 0 0-6-6Z"/>
+                                            <path fill="url(#teams-swap-grad-2)" d="M8 24a6 6 0 0 1 6-6h8a6 6 0 0 1 6 6v12a6 6 0 0 0 6 6H18c-5.523 0-10-4.477-10-10v-8Z"/>
+                                            <circle cx="33" cy="13" r="5" fill="#5045CC"/>
+                                            <circle cx="18" cy="10" r="6" fill="#7B68EE"/>
+                                            <rect width="18" height="18" x="4" y="22" rx="3.5" fill="#5045CC"/>
+                                            <path fill="#FFFFFF" d="M16.9 27.6h-2.7v8.5h-2.4v-8.5H9v-2h7.9v2Z"/>
+                                        </svg>
+                                    </div>
+                                    <div class="card-swap-info">
+                                        <span class="card-swap-platform-name">Microsoft Teams</span>
+                                    </div>
+                                </div>
+                                <span class="card-swap-card-rim" aria-hidden="true"></span>
+                            </div>
+                            <span class="card-swap-shade" aria-hidden="true"></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Marketing Footer (SaaS Multi-Column Layout) -->
+    <footer class="mkt-footer">
+        <div class="mkt-footer-container">
+            <!-- Main Footer Area -->
+            <div class="mkt-footer-main">
+                <!-- Column 1: Zorva Brand Section -->
+                <div class="mkt-footer-brand-col">
+                    <a href="/" class="mkt-footer-brand-link" aria-label="ZORVA Homepage">
+                        <span class="mkt-footer-brand-name">ZORVA</span>
+                    </a>
+                    <p class="mkt-footer-brand-desc">
+                        AI meeting assistant for Google Meet, Zoom, and Microsoft Teams.
+                    </p>
+                </div>
+
+                <!-- Navigation Columns -->
+                <div class="mkt-footer-nav-grid">
+                    <!-- Column 2: FEATURES -->
+                    <div class="mkt-footer-col">
+                        <h3 class="mkt-footer-col-title">FEATURES</h3>
+                        <ul class="mkt-footer-links">
+                            <li><a href="/features" class="mkt-footer-link">Features</a></li>
+                            <li><a href="/platforms" class="mkt-footer-link">Platforms</a></li>
+                            <li><a href="/how-it-works" class="mkt-footer-link">How it works</a></li>
+                        </ul>
+                    </div>
+
+                    <!-- Column 3: PLATFORMS -->
+                    <div class="mkt-footer-col">
+                        <h3 class="mkt-footer-col-title">PLATFORMS</h3>
+                        <ul class="mkt-footer-links">
+                            <li><a href="/platforms#meet" class="mkt-footer-link">Google Meet</a></li>
+                            <li><a href="/platforms#zoom" class="mkt-footer-link">Zoom</a></li>
+                            <li><a href="/platforms#teams" class="mkt-footer-link">Microsoft Teams</a></li>
+                        </ul>
+                    </div>
+
+                    <!-- Column 4: PRICING -->
+                    <div class="mkt-footer-col">
+                        <h3 class="mkt-footer-col-title">PRICING</h3>
+                        <ul class="mkt-footer-links">
+                            <li><a href="/pricing" class="mkt-footer-link">Pricing</a></li>
+                        </ul>
+                    </div>
+
+                    <!-- Column 5: ACCESS -->
+                    <div class="mkt-footer-col">
+                        <h3 class="mkt-footer-col-title">ACCESS</h3>
+                        <ul class="mkt-footer-links">
+                            <li><a href="/signup" class="mkt-footer-link">Get started</a></li>
+                            <li><a href="/login" class="mkt-footer-link">Log in</a></li>
+                            <li><a href="/signup" class="mkt-footer-link">Sign up</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Thin Horizontal Divider -->
+            <div class="mkt-footer-divider"></div>
+
+            <!-- Bottom Footer Area -->
+            <div class="mkt-footer-bottom">
+                <div class="mkt-footer-copy">
+                    &copy; <span class="footer-year">2026</span> Zorva. All rights reserved.
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="/static/card-swap.js" defer></script>
+    <script src="/static/profile-menu.js" defer></script>
+    <script>
+        document.querySelectorAll('.footer-year').forEach(function(el) {
+            el.textContent = new Date().getFullYear();
+        });
+    </script>
+</body>
+</html>
+
