@@ -1,6 +1,26 @@
 {
     "rewrites": [
         {
+            "source": "/meetings/:path*",
+            "destination": "https://YOUR-BACKEND-HOST/meetings/:path*"
+        },
+        {
+            "source": "/accounts/:path*",
+            "destination": "https://YOUR-BACKEND-HOST/accounts/:path*"
+        },
+        {
+            "source": "/system/:path*",
+            "destination": "https://YOUR-BACKEND-HOST/system/:path*"
+        },
+        {
+            "source": "/meetings",
+            "destination": "https://YOUR-BACKEND-HOST/meetings"
+        },
+        {
+            "source": "/health",
+            "destination": "https://YOUR-BACKEND-HOST/health"
+        },
+        {
             "source": "/static/:path*",
             "destination": "/:path*"
         },

@@ -1,5 +1,6 @@
-"""Windows WASAPI Loopback / System Audio Capture."""
+"""System Audio Capture (Windows WASAPI Loopback & macOS virtual loopback)."""
 import logging
+import sys
 import threading
 import time
 import wave
@@ -109,7 +110,7 @@ class AudioCapture(BaseAudioCapture):
             except Exception as e:
                 logger.debug(f"get_default_wasapi_loopback lookup: {e}")
 
-        # 3. Scan all devices for an enabled loopback device
+        # 3. Scan all devices for an enabled loopback device (Windows) or virtual loopback (macOS)
         device_count = pa.get_device_count()
         for idx in range(device_count):
             try:
@@ -117,6 +118,11 @@ class AudioCapture(BaseAudioCapture):
                 if dev.get("isLoopbackDevice"):
                     logger.info(f"Found loopback device via scan: {dev.get('name')} (index: {idx})")
                     return dev
+                if sys.platform == "darwin" and int(dev.get("maxInputChannels") or 0) > 0:
+                    name_lower = dev.get("name", "").lower()
+                    if any(k in name_lower for k in ("blackhole", "soundflower", "loopback")):
+                        logger.info(f"Found macOS virtual loopback device: {dev.get('name')} (index: {idx})")
+                        return dev
             except Exception:
                 continue
 
@@ -231,20 +237,21 @@ class AudioCapture(BaseAudioCapture):
             self._wave_file.setframerate(self._sample_rate)
 
             # 2. Start keepalive silent output stream to prevent Windows WASAPI clock suspension
-            try:
-                def _keepalive_cb(in_data, frame_count, time_info, status):
-                    return (b"\x00" * (frame_count * 2 * 2), pyaudio.paContinue)
+            if sys.platform == "win32":
+                try:
+                    def _keepalive_cb(in_data, frame_count, time_info, status):
+                        return (b"\x00" * (frame_count * 2 * 2), pyaudio.paContinue)
 
-                self._out_keepalive_stream = self._pa.open(
-                    format=pyaudio.paInt16,
-                    channels=2,
-                    rate=self._sample_rate,
-                    output=True,
-                    stream_callback=_keepalive_cb,
-                )
-                self._out_keepalive_stream.start_stream()
-            except Exception as e:
-                logger.debug(f"WASAPI keepalive output stream optional init notice: {e}")
+                    self._out_keepalive_stream = self._pa.open(
+                        format=pyaudio.paInt16,
+                        channels=2,
+                        rate=self._sample_rate,
+                        output=True,
+                        stream_callback=_keepalive_cb,
+                    )
+                    self._out_keepalive_stream.start_stream()
+                except Exception as e:
+                    logger.debug(f"WASAPI keepalive output stream optional init notice: {e}")
 
             # 3. Open non-blocking loopback input stream
             self._in_stream = self._pa.open(

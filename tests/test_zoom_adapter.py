@@ -1,5 +1,6 @@
 """Unit and mock integration tests for ZoomAdapter, ZoomJoiner, ZoomMonitor, and selectors."""
 import asyncio
+import sys
 import pytest
 from unittest.mock import AsyncMock, MagicMock, patch
 from app.database import db, BotState, MeetingPlatform, MeetingCreate
@@ -1121,8 +1122,8 @@ async def test_coordinator_blocks_post_processing_when_zoom_leave_fails():
     with patch.object(whisper_service, "transcribe", mock_whisper), \
          patch.object(ollama_service, "generate_notes", mock_ollama_notes), \
          patch.object(ollama_service, "generate_summary", mock_ollama_summary), \
-         patch("app.meet.coordinator.get_platform_adapter") as mock_adapter_getter, \
-         patch("app.meet.coordinator.MeetBrowser") as mock_browser_cls:
+         patch.object(sys.modules["app.meet.coordinator"], "get_platform_adapter") as mock_adapter_getter, \
+         patch.object(sys.modules["app.meet.coordinator"], "MeetBrowser") as mock_browser_cls:
 
         mock_adapter = MagicMock()
         mock_adapter.join = AsyncMock(return_value=True)

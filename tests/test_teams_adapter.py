@@ -1,5 +1,6 @@
 """Tests for Microsoft Teams Web Client integration (Phase 1: Join Flow & Phase 2: Stop/Leave Flow)."""
 import asyncio
+import sys
 from unittest.mock import AsyncMock, MagicMock, patch
 import pytest
 
@@ -1213,9 +1214,9 @@ async def test_coordinator_blocks_post_processing_when_teams_leave_fails():
     with patch.object(whisper_service, "transcribe", mock_whisper), \
          patch.object(ollama_service, "generate_notes", mock_ollama_notes), \
          patch.object(ollama_service, "generate_summary", mock_ollama_summary), \
-         patch("app.meet.coordinator.get_platform_adapter", return_value=mock_adapter), \
-         patch("app.meet.coordinator.MeetBrowser", return_value=mock_browser), \
-         patch("app.meet.coordinator.AudioCapture") as mock_audio:
+         patch.object(sys.modules["app.meet.coordinator"], "get_platform_adapter", return_value=mock_adapter), \
+         patch.object(sys.modules["app.meet.coordinator"], "MeetBrowser", return_value=mock_browser), \
+         patch.object(sys.modules["app.meet.coordinator"], "AudioCapture") as mock_audio:
 
         mock_audio_inst = MagicMock()
         mock_audio_inst.is_recording = True

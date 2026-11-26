@@ -74,7 +74,7 @@ ai-meeting-bot/
 
 ## Prerequisites
 
-- Windows operating system for WASAPI loopback audio capture.
+- Windows (WASAPI loopback) or macOS (optional [BlackHole](https://existential.audio/blackhole/) + `brew install portaudio && pip install pyaudio` for system audio loopback; falls back to mock capture otherwise).
 - Python 3.10 or later.
 - Google Gemini API key.
 - Google Chrome.
@@ -86,35 +86,37 @@ ai-meeting-bot/
 
 ```bash
 git clone <YOUR_GITHUB_REPOSITORY_URL>
-cd ai-meeting-bot
+cd zorva
 ```
 
-### 2. Create a virtual environment
+### 2. Create and activate a virtual environment
 
+**macOS / Linux:**
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+```
+
+**Windows (PowerShell):**
 ```powershell
 python -m venv .venv
-```
-
-### 3. Activate the virtual environment
-
-```powershell
 .\.venv\Scripts\Activate.ps1
 ```
 
-### 4. Install dependencies
+### 3. Install dependencies
 
-```powershell
+```bash
 python -m pip install --upgrade pip
 pip install -r requirements.txt
 ```
 
-### 5. Install Playwright browser dependencies
+### 4. Install Playwright browser dependencies
 
-```powershell
+```bash
 playwright install chromium
 ```
 
-### 6. Configure environment variables
+### 5. Configure environment variables
 
 Create a `.env` file in the project root.
 
@@ -127,17 +129,17 @@ Keep your API key private. Never commit your `.env` file to GitHub.
 
 ## Running the Application
 
-Start the application using:
-
-```powershell
-.\.venv\Scripts\python.exe run.py
+**macOS / Linux:**
+```bash
+./run.sh
 ```
 
-Alternatively, use:
-
+**Windows (PowerShell):**
 ```powershell
 .\run.ps1
 ```
+
+Or run directly with your virtual environment's Python (`python run.py`).
 
 Open the application in your browser:
 
