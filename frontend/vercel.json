@@ -3,6 +3,34 @@
         {
             "source": "/static/:path*",
             "destination": "/:path*"
+        },
+        {
+            "source": "/features",
+            "destination": "/features.html"
+        },
+        {
+            "source": "/platforms",
+            "destination": "/platforms.html"
+        },
+        {
+            "source": "/how-it-works",
+            "destination": "/how-it-works.html"
+        },
+        {
+            "source": "/pricing",
+            "destination": "/pricing.html"
+        },
+        {
+            "source": "/login",
+            "destination": "/login.html"
+        },
+        {
+            "source": "/signup",
+            "destination": "/signup.html"
+        },
+        {
+            "source": "/profile",
+            "destination": "/profile.html"
         }
     ]
 }
