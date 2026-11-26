@@ -132,6 +132,7 @@ class MeetingCreate(BaseModel):
     display_name: Optional[str] = Field(None, description="Participant display name")
     meeting_account_id: Optional[str] = Field(None, description="Optional Meeting Account ID to join with")
     user_id: Optional[str] = Field(None, description="Optional Website User ID")
+    title: Optional[str] = Field(None, description="Optional note title")
 
     @field_validator("meet_url", mode="before")
     @classmethod
@@ -178,6 +179,10 @@ class Meeting(BaseModel):
     transcript_json_path: Optional[str] = None
     notes_path: Optional[str] = None
     summary_path: Optional[str] = None
+    my_notes: str = ""
+    title: Optional[str] = None
+    template_id: Optional[str] = None
+    deleted_at: Optional[str] = None
 
 
 class MeetingStatusResponse(BaseModel):

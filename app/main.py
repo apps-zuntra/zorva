@@ -8,12 +8,17 @@ import sys
 if sys.platform == "win32":
     asyncio.set_event_loop_policy(asyncio.WindowsProactorEventLoopPolicy())
 
-from fastapi import FastAPI, status
+from fastapi import FastAPI, Request, status
+from fastapi.exception_handlers import http_exception_handler as fastapi_http_exception_handler
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse, RedirectResponse
+from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
+from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app.api.routes import router as meetings_router, system_router, accounts_router
+from app.api.notepad_routes import (
+    notepad_router, chat_router, templates_router, folders_router,
+)
 from app.config import settings
 from app.database import db
 
@@ -53,7 +58,25 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+@app.middleware("http")
+async def no_stale_frontend(request: Request, call_next):
+    """Pages and static assets always revalidate so UI changes show up on a normal refresh.
+    Hashed bundles under /app/assets are safe to cache forever."""
+    response = await call_next(request)
+    path = request.url.path
+    ctype = response.headers.get("content-type", "")
+    if path.startswith("/app/assets/"):
+        response.headers["Cache-Control"] = "public, max-age=31536000, immutable"
+    elif "text/html" in ctype or path.startswith("/static/") or path.startswith("/app"):
+        response.headers["Cache-Control"] = "no-cache, must-revalidate"
+    return response
+
+
 # API routes
+app.include_router(notepad_router)
+app.include_router(chat_router)
+app.include_router(templates_router)
+app.include_router(folders_router)
 app.include_router(meetings_router)
 app.include_router(accounts_router)
 app.include_router(system_router)
@@ -69,6 +92,24 @@ async def serve_dashboard():
     if index_file.exists():
         return FileResponse(index_file)
     return {"message": "AI Meeting Bot API is running. Frontend not found."}
+
+
+# React web app (built by webapp/ into frontend/app). SPA fallback for client-side routes.
+APP_DIR = FRONTEND_DIR / "app"
+
+
+@app.api_route("/app", methods=["GET", "HEAD"], include_in_schema=False)
+@app.api_route("/app/{path:path}", methods=["GET", "HEAD"], include_in_schema=False)
+async def serve_web_app(path: str = ""):
+    candidate = (APP_DIR / path).resolve()
+    if path and candidate.is_file() and APP_DIR.resolve() in candidate.parents:
+        return FileResponse(candidate)
+    if Path(path).suffix:  # a missing asset must 404, not fall back to the SPA shell
+        return JSONResponse({"detail": "Not Found"}, status_code=404)
+    index_file = APP_DIR / "index.html"
+    if index_file.exists():
+        return FileResponse(index_file)
+    return JSONResponse({"detail": "Web app not built. Run: cd webapp && npm install && npm run build"}, status_code=404)
 
 
 @app.api_route("/features", methods=["GET", "HEAD"], include_in_schema=False)
@@ -116,6 +157,39 @@ async def serve_signup():
 async def serve_profile():
     path = FRONTEND_DIR / "profile.html"
     return FileResponse(path) if path.exists() else FileResponse(FRONTEND_DIR / "index.html")
+
+
+PAGE_SLUGS = {"features", "platforms", "how-it-works", "pricing", "login", "signup", "profile"}
+API_PREFIXES = ("/meetings", "/accounts", "/system", "/health", "/static", "/docs", "/openapi.json", "/redoc")
+
+
+@app.api_route("/index.html", methods=["GET", "HEAD"], include_in_schema=False)
+async def redirect_index_html():
+    return RedirectResponse(url="/", status_code=status.HTTP_301_MOVED_PERMANENTLY)
+
+
+@app.api_route("/{slug}.html", methods=["GET", "HEAD"], include_in_schema=False)
+async def redirect_html_pages(slug: str):
+    if slug in PAGE_SLUGS:
+        return RedirectResponse(url=f"/{slug}", status_code=status.HTTP_301_MOVED_PERMANENTLY)
+    return await _not_found_page()
+
+
+async def _not_found_page():
+    page = FRONTEND_DIR / "404.html"
+    if page.exists():
+        return FileResponse(page, status_code=404)
+    return JSONResponse({"detail": "Not Found"}, status_code=404)
+
+
+@app.exception_handler(StarletteHTTPException)
+async def http_exception_handler(request: Request, exc: StarletteHTTPException):
+    """Browser navigations to unknown pages get the 404 page; API clients keep JSON errors."""
+    wants_html = "text/html" in request.headers.get("accept", "")
+    is_api = request.url.path.startswith(API_PREFIXES)
+    if exc.status_code == 404 and wants_html and not is_api:
+        return await _not_found_page()
+    return await fastapi_http_exception_handler(request, exc)
 
 
 @app.get("/health", tags=["system"])

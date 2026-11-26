@@ -1,0 +1,338 @@
+/* Account profile: document column with light cards (24px radius).
+   Loaded after oura.css, so it overrides the older dark profile.css values. */
+
+.profile-page-wrapper {
+    display: block !important;
+    min-height: 0 !important;
+    padding: 56px 24px 96px !important;
+    box-sizing: border-box;
+    background: var(--o-canvas) !important;
+    color: var(--o-ink);
+}
+
+.profile-container {
+    max-width: 760px !important;
+    width: 100%;
+    margin: 0 auto;
+    gap: 24px;
+}
+
+/* ---------- Page header ---------- */
+.profile-page-header {
+    margin-bottom: 8px;
+}
+
+.profile-page-wrapper .profile-page-title {
+    font-family: var(--o-serif) !important;
+    font-size: clamp(36px, 5vw, 52px) !important;
+    font-weight: 300 !important;
+    line-height: 1.08 !important;
+    letter-spacing: -0.01em !important;
+    color: var(--o-ink) !important;
+    margin: 0 0 14px;
+}
+
+.profile-page-subtitle {
+    margin: 0;
+    max-width: 56ch;
+    font-size: 16px;
+    line-height: 1.55;
+    color: var(--o-stone);
+}
+
+.profile-open-app {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 18px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--o-ink);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    text-decoration-thickness: 1px;
+    border-radius: 4px;
+}
+
+.profile-open-app:hover {
+    color: var(--o-blue-dark);
+}
+
+.profile-open-app:focus-visible {
+    outline: 3px solid rgba(175,117,11, 0.45);
+    outline-offset: 3px;
+}
+
+/* ---------- Cards ---------- */
+.profile-page-wrapper .profile-card {
+    background: var(--o-surface) !important;
+    border: 1px solid var(--o-hair) !important;
+    border-radius: 24px !important;
+    box-shadow: none !important;
+    padding: 32px !important;
+    color: var(--o-ink);
+}
+
+.profile-overview-card {
+    gap: 20px;
+}
+
+.profile-avatar-large {
+    width: 60px;
+    height: 60px;
+    background: var(--o-stone) !important;
+    box-shadow: none !important;
+    font-family: var(--o-serif);
+    font-size: 24px;
+    font-weight: 400;
+}
+
+.profile-overview-name-row {
+    margin-bottom: 2px;
+}
+
+.profile-overview-name {
+    font-family: var(--o-serif);
+    font-size: 24px;
+    font-weight: 400;
+    color: var(--o-ink);
+}
+
+.profile-status-badge,
+.profile-status-dot {
+    color: var(--o-olive) !important;
+}
+
+.profile-status-dot {
+    background: var(--o-olive) !important;
+}
+
+.profile-status-badge {
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.profile-overview-email {
+    font-size: 15px;
+    color: var(--o-stone);
+}
+
+/* ---------- Section headers ---------- */
+.profile-section-header {
+    margin-bottom: 24px;
+    padding-bottom: 18px;
+    border-bottom: 1px solid var(--o-hair) !important;
+}
+
+.profile-page-wrapper .profile-section-title {
+    font-family: var(--o-serif);
+    font-size: 26px;
+    font-weight: 400 !important;
+    line-height: 1.2;
+    color: var(--o-ink);
+    margin: 0 0 6px;
+}
+
+.profile-section-desc {
+    margin: 0;
+    font-size: 15px;
+    line-height: 1.5;
+    color: var(--o-stone);
+}
+
+/* ---------- Form ---------- */
+.profile-form-row {
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 20px !important;
+}
+
+.profile-form-group {
+    gap: 8px;
+}
+
+.profile-form-label {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--o-ink);
+}
+
+.profile-form-hint {
+    font-size: 13px;
+    line-height: 1.5;
+    color: #6b6862;
+}
+
+.profile-input {
+    height: 48px;
+    padding: 0 16px;
+    font-size: 15px;
+    background: #ffffff !important;
+    border: 1px solid #8d8982 !important;
+    border-radius: 12px !important;
+    color: var(--o-ink) !important;
+}
+
+.profile-input::placeholder {
+    color: #7d7a74;
+}
+
+.profile-input:focus-visible {
+    outline: 3px solid var(--o-blue) !important;
+    outline-offset: 2px;
+    border-color: var(--o-blue) !important;
+    box-shadow: none !important;
+}
+
+.profile-input-readonly {
+    background: #f7f5f1 !important;
+    border-color: var(--o-hair) !important;
+    color: #5f5c56 !important;
+    cursor: not-allowed;
+}
+
+.profile-form-actions {
+    margin-top: 4px;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
+.profile-page-wrapper #profile-btn-save {
+    min-height: 46px;
+    padding: 12px 26px;
+    font-size: 15px;
+    font-weight: 600;
+    border-radius: 9999px !important;
+}
+
+.profile-page-wrapper #profile-btn-save:focus-visible,
+.profile-page-wrapper .mkt-btn:focus-visible {
+    outline: 3px solid rgba(175,117,11, 0.45);
+    outline-offset: 2px;
+}
+
+.profile-save-hint {
+    font-size: 14px;
+    font-style: normal;
+    color: var(--o-olive);
+}
+
+/* ---------- Remembered accounts ---------- */
+.profile-remembered-list {
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.profile-account-item {
+    padding: 14px 18px;
+    background: #faf7f2;
+    border: 1px solid var(--o-hair);
+    border-radius: 16px;
+}
+
+.profile-account-item:hover {
+    border-color: #cbc5ba;
+}
+
+.profile-account-item.is-current {
+    background: var(--o-surface);
+    border-color: var(--o-stone);
+}
+
+.profile-account-avatar-sm {
+    width: 38px;
+    height: 38px;
+    background: #e9e3d8;
+    color: var(--o-stone);
+}
+
+.profile-account-item.is-current .profile-account-avatar-sm {
+    background: var(--o-stone);
+    color: #ffffff;
+}
+
+.profile-account-name {
+    font-size: 15px;
+    color: var(--o-ink);
+}
+
+.profile-account-email {
+    font-size: 13px;
+    color: #6b6862;
+}
+
+.profile-badge-active {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--o-olive);
+    background: #eef3e8;
+    border: 1px solid #c3d1bf;
+    padding: 5px 12px;
+    border-radius: 9999px;
+}
+
+.profile-btn-remove {
+    color: #6b6862;
+    border-radius: 9999px;
+    padding: 8px;
+}
+
+.profile-btn-remove:hover {
+    color: var(--o-error);
+    background: #fbeae6;
+}
+
+.profile-btn-remove:focus-visible {
+    outline: 3px solid rgba(175,117,11, 0.45);
+    outline-offset: 2px;
+}
+
+.profile-empty-accounts {
+    padding: 22px 18px;
+    font-size: 14px;
+    color: var(--o-stone);
+    background: #faf7f2;
+    border: 1px dashed #cbc5ba;
+    border-radius: 16px;
+}
+
+.profile-remembered-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+/* ---------- Phone ---------- */
+@media (max-width: 640px) {
+    .profile-page-wrapper {
+        padding: 32px 16px 72px !important;
+    }
+
+    .profile-page-wrapper .profile-card {
+        padding: 24px !important;
+    }
+
+    .profile-overview-card {
+        align-items: flex-start;
+    }
+
+    .profile-overview-details {
+        min-width: 0;
+    }
+}
+
+/* ---------- Header actions on phones (same rule as the auth pages) ---------- */
+@media (max-width: 859px) {
+    .mkt-nav-actions > a[href="/app/"] {
+        display: none !important;
+    }
+
+    .mkt-nav-actions .mkt-nav-login,
+    .mkt-nav-actions .mkt-btn {
+        white-space: nowrap;
+    }
+
+    .mkt-nav-actions {
+        gap: 8px;
+    }
+}

@@ -5,10 +5,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Features — ZORVA Autonomous Meeting Assistant</title>
     <link rel="stylesheet" href="/static/style.css?v=2.2">
-    <link rel="stylesheet" href="/static/features.css?v=1.0">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/oura.css?v=1.2">
+    <link rel="stylesheet" href="/static/features-new.css?v=1.0">
 </head>
 <body class="mkt-body">
 
@@ -28,6 +29,7 @@
 
             <div class="mkt-nav-actions">
                 <a href="/login" class="mkt-nav-login">Log in</a>
+                <a href="/app/" class="mkt-nav-login">Open app</a>
                 <a href="/signup" class="mkt-btn mkt-btn-sm mkt-btn-primary">Get started</a>
 
                 <!-- Profile Menu Container -->
@@ -130,130 +132,156 @@
         </div>
     </header>
 
-    <!-- Features Page Content -->
-    <main class="features-page">
-        <!-- Hero Section -->
-        <section class="features-hero">
-            <div class="features-hero-container">
-                <h1 class="features-hero-title">Product Features</h1>
-                <p class="features-hero-subtitle">Automate, capture, transcribe, and turn meeting conversations into clear, structured insights.</p>
+    <main class="ft-page" id="main">
+        <section class="ft-hero">
+            <div class="ft-wrap">
+                <h1 class="ft-title">Your rough notes, finished with what was actually said.</h1>
+                <p class="ft-lede">Zorva is the notepad for meetings. You jot down what matters; Zorva joins your Google Meet, Zoom or Teams call, transcribes it, and merges your rough notes with the transcript into clean notes where every line is traceable to what was said.</p>
+                <figure class="ft-hero-art">
+                    <img src="/static/assets/hero-meeting.svg" width="1200" height="560" alt="Zorva recording a Google Meet call while live notes, an executive summary and action items fill in beside it.">
+                </figure>
             </div>
         </section>
 
-        <!-- Asymmetrical Feature Dashboard Grid -->
-        <section class="features-grid-container" aria-label="Product Features Overview">
-            <div class="features-dashboard-grid">
-                <!-- Left Column: 01 Browser Automation -->
-                <article class="features-panel features-panel-left">
-                    <span class="features-panel-num">01</span>
-                    <h2 class="features-panel-title">Browser Automation</h2>
-                    <p class="features-panel-desc">Automatically joins online meetings and handles participation, with camera and microphone controls.</p>
-                </article>
-
-                <!-- Right Column: Stacks of Rows 1, 2, and 3 -->
-                <div class="features-right-stack">
-                    <!-- Row 1: 02 Direct Audio Capture & Waveform Preview -->
-                    <div class="features-row-dual">
-                        <article class="features-panel">
-                            <span class="features-panel-num">02</span>
-                            <h2 class="features-panel-title">Direct Audio Capture</h2>
-                            <p class="features-panel-desc">Records meeting audio directly from your system using Windows WASAPI loopback.</p>
-                        </article>
-
-                        <!-- Purely Visual Waveform & Timer Preview -->
-                        <div class="features-panel features-preview-waveform" aria-hidden="true">
-                            <div class="features-waveform-visual">
-                                <span class="features-waveform-bar" style="height: 14px;"></span>
-                                <span class="features-waveform-bar" style="height: 22px;"></span>
-                                <span class="features-waveform-bar" style="height: 16px;"></span>
-                                <span class="features-waveform-bar" style="height: 28px;"></span>
-                                <span class="features-waveform-bar" style="height: 20px;"></span>
-                                <span class="features-waveform-bar" style="height: 38px;"></span>
-                                <span class="features-waveform-bar" style="height: 48px;"></span>
-                                <span class="features-waveform-bar" style="height: 32px;"></span>
-                                <span class="features-waveform-bar" style="height: 42px;"></span>
-                                <span class="features-waveform-bar" style="height: 36px;"></span>
-                                <span class="features-waveform-bar" style="height: 46px;"></span>
-                                <span class="features-waveform-bar" style="height: 26px;"></span>
-                                <span class="features-waveform-bar" style="height: 38px;"></span>
-                                <span class="features-waveform-bar" style="height: 30px;"></span>
-                                <span class="features-waveform-bar" style="height: 18px;"></span>
-                                <span class="features-waveform-bar" style="height: 24px;"></span>
-                                <span class="features-waveform-bar" style="height: 14px;"></span>
-                                <span class="features-waveform-bar" style="height: 10px;"></span>
-                            </div>
-                            <div class="features-waveform-status">
-                                <span class="features-waveform-dot"></span>
-                                <span class="features-waveform-timer">00:24:16</span>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Row 2: 03 Accurate Transcription & 04 AI-Powered Meeting Notes -->
-                    <div class="features-row-dual">
-                        <article class="features-panel">
-                            <span class="features-panel-num">03</span>
-                            <h2 class="features-panel-title">Accurate Transcription</h2>
-                            <p class="features-panel-desc">Converts speech to text with high accuracy, generating timestamped transcripts.</p>
-                        </article>
-
-                        <article class="features-panel">
-                            <span class="features-panel-num">04</span>
-                            <h2 class="features-panel-title">AI-Powered Meeting Notes</h2>
-                            <p class="features-panel-desc">Creates clear meeting notes and concise summaries, focusing on key discussions and outcomes.</p>
-                        </article>
-                    </div>
-
-                    <!-- Row 3: 05 Interactive Dashboard with Compact History Preview -->
-                    <article class="features-panel features-panel-dashboard">
-                        <div class="features-dashboard-info">
-                            <span class="features-panel-num">05</span>
-                            <h2 class="features-panel-title">Interactive Dashboard</h2>
-                            <p class="features-panel-desc">Monitor meetings in real time, review transcripts and notes, and access your full meeting history.</p>
-                        </div>
-
-                        <!-- Purely Visual Meeting History Preview -->
-                        <div class="features-preview-history" aria-hidden="true">
-                            <div class="features-history-header">Meetings</div>
-                            <div class="features-history-list">
-                                <div class="features-history-row">
-                                    <span class="features-history-icon">
-                                        <svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor">
-                                            <polygon points="6 3 20 12 6 21 6 3"></polygon>
-                                        </svg>
-                                    </span>
-                                    <span class="features-history-bar features-history-bar-1"></span>
-                                </div>
-                                <div class="features-history-row">
-                                    <span class="features-history-icon">
-                                        <svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor">
-                                            <polygon points="6 3 20 12 6 21 6 3"></polygon>
-                                        </svg>
-                                    </span>
-                                    <span class="features-history-bar features-history-bar-2"></span>
-                                </div>
-                                <div class="features-history-row">
-                                    <span class="features-history-icon">
-                                        <svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor">
-                                            <polygon points="6 3 20 12 6 21 6 3"></polygon>
-                                        </svg>
-                                    </span>
-                                    <span class="features-history-bar features-history-bar-3"></span>
-                                </div>
-                            </div>
-                        </div>
-                    </article>
+        <div class="ft-wrap ft-rows">
+            <section class="ft-row" aria-labelledby="ft-notes">
+                <div class="ft-copy">
+                    <p class="ft-num">01</p>
+                    <h2 id="ft-notes">Your notes come first</h2>
+                    <p>Type fragments, names and questions as the conversation moves. Zorva keeps the transcript running in the background, so the notes you wrote stay at the centre of the page.</p>
                 </div>
-            </div>
+                <figure class="ft-art">
+                    <img class="o-photo-img" src="/static/assets/photos/hands-writing.jpg" width="1400" height="2100" alt="Hands writing in an open notebook beside a window" loading="lazy">
+                </figure>
+            </section>
 
-            <!-- Call to Action Banner -->
-            <div class="features-cta-wrap">
-                <div class="mkt-cta-banner">
-                    <h2 class="mkt-cta-title">Ready to Experience Hands-Off Meeting Intelligence?</h2>
-                    <p class="mkt-cta-desc">Launch your automated bot on Google Meet, Zoom, or Microsoft Teams with zero software installation on participants' computers.</p>
-                    <div class="mkt-cta-buttons">
-                        <a href="/signup" class="mkt-btn mkt-btn-lg mkt-btn-primary">Get started free</a>
-                        <a href="/#bot-workspace" class="mkt-btn mkt-btn-lg mkt-btn-secondary">Open Studio Workspace</a>
+            <section class="ft-row ft-row--flip" aria-labelledby="ft-templates">
+                <div class="ft-copy">
+                    <p class="ft-num">02</p>
+                    <h2 id="ft-templates">Templates for every kind of meeting</h2>
+                    <p>Start from a shape that fits a 1:1, a standup, a job interview, a sales call or a customer discovery chat. Each template sets the headings and prompts, and you can change them to match how your team works.</p>
+                </div>
+                <figure class="ft-art">
+                    <svg viewBox="0 0 560 420" role="img" aria-labelledby="ft-tpl-title">
+                        <title id="ft-tpl-title">Five meeting templates: 1:1, Standup, Interview, Sales call and Customer discovery</title>
+                        <rect width="560" height="420" fill="#f1e9dd"/>
+                        <text x="48" y="72" font-family="Fraunces, Georgia, serif" font-size="28" fill="#1c1b1a">Choose a template</text>
+                        <g font-family="Inter, Arial, sans-serif">
+                            <rect x="48" y="100" width="232" height="92" rx="20" fill="#fff" stroke="#e1dcd3"/>
+                            <text x="72" y="138" font-size="18" font-weight="600" fill="#1c1b1a">1:1</text>
+                            <text x="72" y="164" font-size="13" fill="#4a4741">Goals, blockers, feedback</text>
+                            <rect x="280" y="100" width="232" height="92" rx="20" fill="#fff" stroke="#e1dcd3"/>
+                            <text x="304" y="138" font-size="18" font-weight="600" fill="#1c1b1a">Standup</text>
+                            <text x="304" y="164" font-size="13" fill="#4a4741">Yesterday, today, blockers</text>
+                            <rect x="48" y="208" width="232" height="92" rx="20" fill="#fff" stroke="#e1dcd3"/>
+                            <text x="72" y="246" font-size="18" font-weight="600" fill="#1c1b1a">Interview</text>
+                            <text x="72" y="272" font-size="13" fill="#4a4741">Signals, questions, next steps</text>
+                            <rect x="280" y="208" width="232" height="92" rx="20" fill="#fff" stroke="#e1dcd3"/>
+                            <text x="304" y="246" font-size="18" font-weight="600" fill="#1c1b1a">Sales call</text>
+                            <text x="304" y="272" font-size="13" fill="#4a4741">Pain, budget, next step</text>
+                            <rect x="48" y="316" width="464" height="72" rx="20" fill="#fff" stroke="#e1dcd3"/>
+                            <text x="72" y="352" font-size="18" font-weight="600" fill="#1c1b1a">Customer discovery</text>
+                            <text x="72" y="374" font-size="13" fill="#4a4741">Problems, workflows, what they use today</text>
+                        </g>
+                    </svg>
+                </figure>
+            </section>
+
+            <section class="ft-row" aria-labelledby="ft-trace">
+                <div class="ft-copy">
+                    <p class="ft-num">03</p>
+                    <h2 id="ft-trace">Trace any line to its source quote</h2>
+                    <p>Every line in the finished notes links back to the moment in the transcript it came from. Open a line to see the exact words, the speaker and the time, then decide whether it stands.</p>
+                </div>
+                <figure class="ft-art">
+                    <img src="/static/assets/feature-transcript.svg" width="560" height="420" alt="A transcript with timestamps at 00:02:14, 00:02:31, 00:03:02 and 00:03:40.">
+                </figure>
+            </section>
+
+            <section class="ft-row ft-row--flip" aria-labelledby="ft-ask">
+                <div class="ft-copy">
+                    <p class="ft-num">04</p>
+                    <h2 id="ft-ask">Ask questions across all your notes</h2>
+                    <p>Ask what the team decided about pricing last month, or which customers raised the same issue. Answers draw on every meeting you have recorded, and each one points back to the notes it came from.</p>
+                </div>
+                <figure class="ft-art">
+                    <img src="/static/assets/feature-summary.svg" width="560" height="420" alt="A meeting summary with a Key decisions section and a Copy notes button.">
+                </figure>
+            </section>
+
+            <section class="ft-row" aria-labelledby="ft-folders">
+                <div class="ft-copy">
+                    <p class="ft-num">05</p>
+                    <h2 id="ft-folders">Folders and search</h2>
+                    <p>Group meetings into folders for each client, project or team. One search box looks through titles, notes and transcripts, and your latest meetings stay at the top.</p>
+                </div>
+                <figure class="ft-art">
+                    <svg viewBox="0 0 560 420" role="img" aria-labelledby="ft-folders-title">
+                        <title id="ft-folders-title">A search box above three folders named Clients, Product reviews and Hiring loops</title>
+                        <rect width="560" height="420" fill="#f1e9dd"/>
+                        <rect x="48" y="44" width="464" height="56" rx="28" fill="#fff" stroke="#e1dcd3"/>
+                        <circle cx="80" cy="72" r="8" fill="none" stroke="#838280" stroke-width="2"/>
+                        <line x1="86" y1="78" x2="93" y2="85" stroke="#838280" stroke-width="2" stroke-linecap="round"/>
+                        <text x="112" y="78" font-family="Inter, Arial, sans-serif" font-size="16" fill="#838280">Search notes and transcripts</text>
+                        <g font-family="Inter, Arial, sans-serif">
+                            <rect x="48" y="132" width="464" height="72" rx="18" fill="#fff" stroke="#e1dcd3"/>
+                            <path d="M76 165 h10 l4 -4 h18 v18 h-32 z" fill="#af751b"/>
+                            <text x="116" y="164" font-size="17" font-weight="600" fill="#1c1b1a">Clients</text>
+                            <text x="116" y="186" font-size="13" fill="#4a4741">Acme renewal, onboarding calls</text>
+                            <text x="488" y="174" font-size="13" fill="#838280" text-anchor="end">14 meetings</text>
+
+                            <rect x="48" y="220" width="464" height="72" rx="18" fill="#fff" stroke="#e1dcd3"/>
+                            <path d="M76 253 h10 l4 -4 h18 v18 h-32 z" fill="#5c6f5d"/>
+                            <text x="116" y="252" font-size="17" font-weight="600" fill="#1c1b1a">Product reviews</text>
+                            <text x="116" y="274" font-size="13" fill="#4a4741">Roadmap, launch retros</text>
+                            <text x="488" y="262" font-size="13" fill="#838280" text-anchor="end">9 meetings</text>
+
+                            <rect x="48" y="308" width="464" height="72" rx="18" fill="#fff" stroke="#e1dcd3"/>
+                            <path d="M76 341 h10 l4 -4 h18 v18 h-32 z" fill="#838280"/>
+                            <text x="116" y="340" font-size="17" font-weight="600" fill="#1c1b1a">Hiring loops</text>
+                            <text x="116" y="362" font-size="13" fill="#4a4741">Interviews and debriefs</text>
+                            <text x="488" y="350" font-size="13" fill="#838280" text-anchor="end">6 meetings</text>
+                        </g>
+                    </svg>
+                </figure>
+            </section>
+
+            <section class="ft-row ft-row--flip" aria-labelledby="ft-export">
+                <div class="ft-copy">
+                    <p class="ft-num">06</p>
+                    <h2 id="ft-export">Export and privacy</h2>
+                    <p>Export any meeting as Markdown or JSON, or download everything at once as a ZIP. Notes stay private until you share them, and you choose who sees each meeting and when that access ends.</p>
+                </div>
+                <figure class="ft-art">
+                    <svg viewBox="0 0 560 420" role="img" aria-labelledby="ft-export-title">
+                        <title id="ft-export-title">Three exported files in Markdown, JSON and ZIP format above a note that the notes stay private until shared</title>
+                        <rect width="560" height="420" fill="#f1e9dd"/>
+                        <g font-family="Inter, Arial, sans-serif" text-anchor="middle">
+                            <rect x="64" y="60" width="128" height="164" rx="14" fill="#fff" stroke="#e1dcd3"/>
+                            <text x="128" y="150" font-family="Fraunces, Georgia, serif" font-size="30" fill="#1c1b1a">.md</text>
+                            <rect x="216" y="60" width="128" height="164" rx="14" fill="#fff" stroke="#e1dcd3"/>
+                            <text x="280" y="150" font-family="Fraunces, Georgia, serif" font-size="30" fill="#1c1b1a">.json</text>
+                            <rect x="368" y="60" width="128" height="164" rx="14" fill="#fff" stroke="#e1dcd3"/>
+                            <text x="432" y="150" font-family="Fraunces, Georgia, serif" font-size="30" fill="#1c1b1a">.zip</text>
+                        </g>
+                        <rect x="48" y="276" width="464" height="88" rx="24" fill="#fff" stroke="#e1dcd3"/>
+                        <rect x="80" y="308" width="22" height="18" rx="3" fill="#5c6f5d"/>
+                        <path d="M85 308 v-6 a6 6 0 0 1 12 0 v6" fill="none" stroke="#5c6f5d" stroke-width="2.5"/>
+                        <text x="122" y="310" font-family="Inter, Arial, sans-serif" font-size="17" font-weight="600" fill="#1c1b1a">Private until you share it</text>
+                        <text x="122" y="334" font-family="Inter, Arial, sans-serif" font-size="13" fill="#4a4741">Choose who sees each meeting, and when access ends.</text>
+                    </svg>
+                </figure>
+            </section>
+        </div>
+
+        <section class="ft-band-wrap">
+            <div class="ft-wrap">
+                <div class="ft-band">
+                    <h2 class="ft-band-title">Try Zorva on your next call.</h2>
+                    <p class="ft-band-desc">Sign up free, then send Zorva to your next Google Meet, Zoom or Microsoft Teams meeting.</p>
+                    <div class="ft-band-actions">
+                        <a href="/signup" class="ft-btn ft-btn-primary">Get started free</a>
+                        <a href="/app/" class="ft-btn ft-btn-ghost">Open the app</a>
                     </div>
                 </div>
             </div>

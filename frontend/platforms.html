@@ -5,10 +5,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Platforms — ZORVA Autonomous Meeting Assistant</title>
     <link rel="stylesheet" href="/static/style.css?v=2.2">
-    <link rel="stylesheet" href="/static/platforms.css?v=1.0">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/oura.css?v=1.2">
+    <link rel="stylesheet" href="/static/platforms-new.css?v=1.0">
 </head>
 <body class="mkt-body">
 
@@ -28,6 +29,7 @@
 
             <div class="mkt-nav-actions">
                 <a href="/login" class="mkt-nav-login">Log in</a>
+                <a href="/app/" class="mkt-nav-login">Open app</a>
                 <a href="/signup" class="mkt-btn mkt-btn-sm mkt-btn-primary">Get started</a>
 
                 <!-- Profile Menu Container -->
@@ -130,29 +132,21 @@
         </div>
     </header>
 
-    <!-- Page Hero -->
-    <section class="mkt-page-hero">
-        <div class="mkt-page-hero-container">
-            <h1 class="mkt-page-title">Seamless Across Every Major Meeting Platform</h1>
-            <p class="mkt-page-subtitle">Engineered to join, mute, record, and leave Google Meet, Zoom, and Microsoft Teams calls automatically with zero software installation for attendees.</p>
-        </div>
-    </section>
+    <main class="pl-page" id="main">
+        <section class="pl-hero">
+            <div class="pl-wrap">
+                <h1 class="pl-title">One notepad for Google Meet, Zoom and Microsoft Teams.</h1>
+                <p class="pl-lede">Zorva joins the call from the meeting link you already have. Nobody on the call installs anything.</p>
+            </div>
+        </section>
 
-    <!-- Platform Integration Section (3D CardSwap) -->
-    <section class="mkt-section mkt-platform-integration-section platforms-integration-centered" id="platform-integration">
-        <div class="mkt-section-container">
-            <div class="card-swap-wrapper">
-                <div id="card-swap-root" class="card-swap" tabindex="0" role="region" aria-roledescription="carousel" aria-label="Meeting Platforms">
-                    <div class="card-swap-sizer" aria-hidden="true">
-                        <span></span>
-                    </div>
-                    <div class="card-swap-stage">
-                        <!-- Card 0: Google Meet -->
-                        <div class="card-swap-slot" data-swap-index="0" aria-label="Google Meet">
-                            <div class="card-swap-card">
-                                <div class="card-swap-card-inner">
-                                    <div class="card-swap-logo-wrap">
-                                        <svg viewBox="0 0 48 48" width="76" height="76" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Google Meet">
+        <section class="pl-cards-section" id="platform-integration" aria-labelledby="pl-cards-title">
+            <div class="pl-wrap">
+                <h2 id="pl-cards-title" class="pl-section-title">How Zorva joins each platform</h2>
+                <div class="pl-cards">
+                    <article class="pl-card" id="meet" aria-labelledby="pl-meet-name">
+                        <div class="pl-card-head">
+                            <svg viewBox="0 0 48 48" width="44" height="44" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
                                             <path d="M0 28.25v7.96c0 1.82 1.48 3.29 3.29 3.29h7.96l1.65-6.01-1.65-5.23-5.46-1.65z" fill="#0066DA"/>
                                             <path d="M11.25 0L0 11.25l5.79 1.64 5.46-1.64 1.62-5.17z" fill="#E94235"/>
                                             <path d="M0 28.26h11.25V11.25H0z" fill="#2684FC"/>
@@ -161,75 +155,95 @@
                                             <path d="M27.15 19.75v8.5H11.25v11.25h23.58c1.82 0 3.29-1.48 3.29-3.29V28.25z" fill="#00AC47"/>
                                             <path d="M34.83 0H11.25v11.25h15.91l10.97-9.09V3.29C38.13 1.47 36.65 0 34.83 0" fill="#FFBA00"/>
                                         </svg>
-                                    </div>
-                                    <div class="card-swap-info">
-                                        <span class="card-swap-platform-name">Google Meet</span>
-                                    </div>
-                                </div>
-                                <span class="card-swap-card-rim" aria-hidden="true"></span>
-                            </div>
-                            <span class="card-swap-shade" aria-hidden="true"></span>
+                            <h3 id="pl-meet-name" class="pl-card-name">Google Meet</h3>
                         </div>
+                        <ul class="pl-list">
+                            <li>Opens the meeting link as a guest, through a browser.</li>
+                            <li>Keeps its microphone and camera off for the whole call.</li>
+                            <li>Leaves when the meeting ends.</li>
+                        </ul>
+                    </article>
 
-                        <!-- Card 1: Zoom -->
-                        <div class="card-swap-slot" data-swap-index="1" aria-label="Zoom">
-                            <div class="card-swap-card">
-                                <div class="card-swap-card-inner">
-                                    <div class="card-swap-logo-wrap">
-                                        <svg viewBox="0 0 48 48" width="76" height="76" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Zoom">
+                    <article class="pl-card" id="zoom" aria-labelledby="pl-zoom-name">
+                        <div class="pl-card-head">
+                            <svg viewBox="0 0 48 48" width="44" height="44" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
                                             <circle cx="24" cy="24" r="22" fill="#2D8CFF"/>
                                             <path d="M13 18.5C13 17.1193 14.1193 16 15.5 16H25.5C26.8807 16 28 17.1193 28 18.5V29.5C28 30.8807 26.8807 32 25.5 32H15.5C14.1193 32 13 30.8807 13 29.5V18.5Z" fill="#FFFFFF"/>
                                             <path d="M29 21.2L34.1 17.4C34.7 16.9 35.6 17.3 35.6 18.1V29.9C35.6 30.7 34.7 31.1 34.1 30.6L29 26.8V21.2Z" fill="#FFFFFF"/>
                                         </svg>
-                                    </div>
-                                    <div class="card-swap-info">
-                                        <span class="card-swap-platform-name">Zoom</span>
-                                    </div>
-                                </div>
-                                <span class="card-swap-card-rim" aria-hidden="true"></span>
-                            </div>
-                            <span class="card-swap-shade" aria-hidden="true"></span>
+                            <h3 id="pl-zoom-name" class="pl-card-name">Zoom</h3>
                         </div>
+                        <ul class="pl-list">
+                            <li>Opens the Zoom meeting link as a guest, through a browser.</li>
+                            <li>Keeps its microphone and camera off for the whole call.</li>
+                            <li>Leaves when the meeting ends.</li>
+                        </ul>
+                    </article>
 
-                        <!-- Card 2: Microsoft Teams -->
-                        <div class="card-swap-slot" data-swap-index="2" aria-label="Microsoft Teams">
-                            <div class="card-swap-card">
-                                <div class="card-swap-card-inner">
-                                    <div class="card-swap-logo-wrap">
-                                        <svg viewBox="0 0 48 48" width="76" height="76" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Microsoft Teams">
+                    <article class="pl-card" id="teams" aria-labelledby="pl-teams-name">
+                        <div class="pl-card-head">
+                            <svg viewBox="0 0 48 48" width="44" height="44" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
                                             <defs>
-                                                <linearGradient id="teams-swap-grad-1" x1="13.48" y1="39.8" x2="33.27" y2="22.17" gradientUnits="userSpaceOnUse">
+                                                <linearGradient id="pl-teams-grad-1" x1="13.48" y1="39.8" x2="33.27" y2="22.17" gradientUnits="userSpaceOnUse">
                                                     <stop offset="0" stop-color="#5F50E2"/>
                                                     <stop offset="1" stop-color="#3C2CB8"/>
                                                 </linearGradient>
-                                                <linearGradient id="teams-swap-grad-2" x1="12.19" y1="39.6" x2="33.09" y2="18.7" gradientUnits="userSpaceOnUse">
+                                                <linearGradient id="pl-teams-grad-2" x1="12.19" y1="39.6" x2="33.09" y2="18.7" gradientUnits="userSpaceOnUse">
                                                     <stop offset="0" stop-color="#7B68EE"/>
                                                     <stop offset="1" stop-color="#5045CC"/>
                                                 </linearGradient>
                                             </defs>
-                                            <path fill="url(#teams-swap-grad-1)" d="M22 20h12a6 6 0 0 1 6 6v10a6 6 0 0 1-12 0V26a6 6 0 0 0-6-6Z"/>
-                                            <path fill="url(#teams-swap-grad-2)" d="M8 24a6 6 0 0 1 6-6h8a6 6 0 0 1 6 6v12a6 6 0 0 0 6 6H18c-5.523 0-10-4.477-10-10v-8Z"/>
+                                            <path fill="url(#pl-teams-grad-1)" d="M22 20h12a6 6 0 0 1 6 6v10a6 6 0 0 1-12 0V26a6 6 0 0 0-6-6Z"/>
+                                            <path fill="url(#pl-teams-grad-2)" d="M8 24a6 6 0 0 1 6-6h8a6 6 0 0 1 6 6v12a6 6 0 0 0 6 6H18c-5.523 0-10-4.477-10-10v-8Z"/>
                                             <circle cx="33" cy="13" r="5" fill="#5045CC"/>
                                             <circle cx="18" cy="10" r="6" fill="#7B68EE"/>
                                             <rect width="18" height="18" x="4" y="22" rx="3.5" fill="#5045CC"/>
                                             <path fill="#FFFFFF" d="M16.9 27.6h-2.7v8.5h-2.4v-8.5H9v-2h7.9v2Z"/>
                                         </svg>
-                                    </div>
-                                    <div class="card-swap-info">
-                                        <span class="card-swap-platform-name">Microsoft Teams</span>
-                                    </div>
-                                </div>
-                                <span class="card-swap-card-rim" aria-hidden="true"></span>
-                            </div>
-                            <span class="card-swap-shade" aria-hidden="true"></span>
+                            <h3 id="pl-teams-name" class="pl-card-name">Microsoft Teams</h3>
                         </div>
+                        <ul class="pl-list">
+                            <li>Opens the Teams meeting link as a guest, through a browser.</li>
+                            <li>Keeps its microphone and camera off for the whole call.</li>
+                            <li>Leaves when the meeting ends.</li>
+                        </ul>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <section class="pl-never-section" aria-labelledby="pl-never-title">
+            <div class="pl-wrap">
+                <div class="pl-never">
+                    <h2 id="pl-never-title" class="pl-never-title">What Zorva never does</h2>
+                    <ul class="pl-never-list">
+                        <li>Turns on your camera or microphone.</li>
+                        <li>Installs software on anyone's computer.</li>
+                        <li>Speaks, posts in chat or raises a hand in the meeting.</li>
+                        <li>Stays in a meeting after it has ended.</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <section class="o-banner" aria-label="A team working at a long wooden table by large windows">
+            <img src="/static/assets/photos/team-table.jpg" alt="A team working at a long wooden table by large windows" width="1600" height="1050" loading="lazy">
+        </section>
+
+        <section class="pl-band-wrap">
+            <div class="pl-wrap">
+                <div class="pl-band">
+                    <h2 class="pl-band-title">Send Zorva to your next call.</h2>
+                    <p class="pl-band-desc">Sign up free, then paste a Google Meet, Zoom or Microsoft Teams link.</p>
+                    <div class="pl-band-actions">
+                        <a href="/signup" class="pl-btn pl-btn-primary">Get started free</a>
+                        <a href="/app/" class="pl-btn pl-btn-ghost">Open the app</a>
                     </div>
                 </div>
             </div>
-        </div>
-    </section>
+        </section>
+    </main>
 
-    <!-- Marketing Footer (SaaS Multi-Column Layout) -->
     <footer class="mkt-footer">
         <div class="mkt-footer-container">
             <!-- Main Footer Area -->
@@ -298,7 +312,6 @@
         </div>
     </footer>
 
-    <script src="/static/card-swap.js" defer></script>
     <script src="/static/profile-menu.js" defer></script>
     <script>
         document.querySelectorAll('.footer-year').forEach(function(el) {

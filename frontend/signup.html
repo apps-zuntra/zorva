@@ -10,11 +10,13 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
     <style>
         .auth-alert-error {
-            background: #451a1a;
-            color: #fca5a5;
-            border: 1px solid #7f1d1d;
+            background: #fbeae6;
+            color: #a3260f;
+            border: 1px solid #efb8ac;
         }
     </style>
+    <link rel="stylesheet" href="/static/oura.css?v=1.2">
+    <link rel="stylesheet" href="/static/auth-new.css?v=1.0">
 </head>
 <body class="mkt-body">
 
@@ -138,6 +140,7 @@
 
     <!-- Centered Auth Card Container -->
     <main class="auth-page-wrapper">
+        <div class="auth-layout">
         <div class="auth-card">
             <!-- Brand Icon -->
             <div class="auth-brand-logo">
@@ -147,7 +150,7 @@
             <h1 class="auth-title">Create an account</h1>
             <p class="auth-subtitle">Enter your details to get started with Zorva</p>
 
-            <div id="auth-alert" class="auth-alert"></div>
+            <div id="auth-alert" class="auth-alert" role="alert"></div>
 
             <form class="auth-form" id="signup-form">
                 <div class="auth-form-group">
@@ -211,7 +214,7 @@
             </div>
 
             <div class="auth-social-buttons">
-                <button type="button" class="auth-btn-social" onclick="window.location.href='/#bot-workspace'">
+                <button type="button" class="auth-btn-social" onclick="window.location.href='/app/'">
                     <svg class="auth-social-icon" viewBox="0 0 24 24">
                         <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
                         <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
@@ -221,7 +224,7 @@
                     <span>Continue with Google</span>
                 </button>
 
-                <button type="button" class="auth-btn-social" onclick="window.location.href='/#bot-workspace'">
+                <button type="button" class="auth-btn-social" onclick="window.location.href='/app/'">
                     <svg class="auth-social-icon" viewBox="0 0 23 23">
                         <rect x="1" y="1" width="10" height="10" fill="#f25022"/>
                         <rect x="12" y="1" width="10" height="10" fill="#7fba00"/>
@@ -239,6 +242,15 @@
             <p class="auth-terms">
                 By creating an account, you agree to Zorva's Terms of Service and Privacy Policy.
             </p>
+        </div>
+        <aside class="auth-panel" aria-label="About Zorva">
+            <div class="auth-panel-card">
+                <p class="auth-panel-kicker">Zorva</p>
+                <p class="auth-panel-quote">Start with notes you can trust.</p>
+                <p class="auth-panel-sub">Every meeting, written down with care.</p>
+                <img class="auth-panel-art" src="/static/assets/hero-meeting.svg" alt="">
+            </div>
+        </aside>
         </div>
     </main>
 
@@ -401,7 +413,7 @@
                     }
 
                     setTimeout(() => {
-                        window.location.href = '/';
+                        window.location.href = (function(){var n=new URLSearchParams(window.location.search).get('next');return n&&/^\/(?!\/)/.test(n)?n:'/app/';})();
                     }, 600);
                 } catch (err) {
                     console.error('Signup error:', err);

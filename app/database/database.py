@@ -89,6 +89,43 @@ class Database:
                     if "meeting_account_id" not in existing_columns:
                         conn.execute("ALTER TABLE meetings ADD COLUMN meeting_account_id TEXT")
 
+                    # Notepad columns (additive, idempotent)
+                    for col, ddl in (
+                        ("my_notes", "TEXT NOT NULL DEFAULT ''"),
+                        ("title", "TEXT"),
+                        ("template_id", "TEXT"),
+                        ("deleted_at", "TEXT"),
+                    ):
+                        if col not in existing_columns:
+                            conn.execute(f"ALTER TABLE meetings ADD COLUMN {col} {ddl}")
+
+                    conn.execute(
+                        """CREATE TABLE IF NOT EXISTS folders (
+                            id TEXT PRIMARY KEY,
+                            user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+                            name TEXT NOT NULL,
+                            created_at TEXT NOT NULL)"""
+                    )
+                    conn.execute("CREATE INDEX IF NOT EXISTS idx_folders_user ON folders(user_id)")
+                    conn.execute(
+                        """CREATE TABLE IF NOT EXISTS folder_notes (
+                            folder_id TEXT NOT NULL REFERENCES folders(id) ON DELETE CASCADE,
+                            meeting_id TEXT NOT NULL REFERENCES meetings(id) ON DELETE CASCADE,
+                            added_at TEXT NOT NULL,
+                            PRIMARY KEY (folder_id, meeting_id))"""
+                    )
+                    conn.execute("CREATE INDEX IF NOT EXISTS idx_folder_notes_meeting ON folder_notes(meeting_id)")
+                    conn.execute(
+                        """CREATE TABLE IF NOT EXISTS user_templates (
+                            id TEXT PRIMARY KEY,
+                            user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+                            name TEXT NOT NULL,
+                            description TEXT NOT NULL DEFAULT '',
+                            sections_json TEXT NOT NULL,
+                            created_at TEXT NOT NULL)"""
+                    )
+                    conn.execute("CREATE INDEX IF NOT EXISTS idx_user_templates_user ON user_templates(user_id)")
+
                     # Backfill any legacy records with NULL user_id to 'default_user'
                     conn.execute("UPDATE meetings SET user_id = 'default_user' WHERE user_id IS NULL")
                     conn.execute("CREATE INDEX IF NOT EXISTS idx_meetings_user_id ON meetings(user_id)")
@@ -487,6 +524,7 @@ class Database:
         platform: MeetingPlatform = MeetingPlatform.GOOGLE_MEET,
         user_id: Optional[str] = None,
         meeting_account_id: Optional[str] = None,
+        title: Optional[str] = None,
     ) -> Meeting:
         meeting_id = str(uuid.uuid4())
         created_at = datetime.now().isoformat()
@@ -510,10 +548,10 @@ class Database:
                 with conn:
                     conn.execute(
                         """
-                        INSERT INTO meetings (id, meet_url, status, created_at, platform, user_id, meeting_account_id)
-                        VALUES (?, ?, ?, ?, ?, ?, ?)
+                        INSERT INTO meetings (id, meet_url, status, created_at, platform, user_id, meeting_account_id, title)
+                        VALUES (?, ?, ?, ?, ?, ?, ?, ?)
                         """,
-                        (meeting_id, meet_url, status, created_at, plat_val, user_id, meeting_account_id),
+                        (meeting_id, meet_url, status, created_at, plat_val, user_id, meeting_account_id, title),
                     )
             finally:
                 conn.close()
@@ -529,6 +567,7 @@ class Database:
             user_id=user_id,
             meeting_account_id=meeting_account_id,
             created_at=created_at,
+            title=title,
         )
 
     def ensure_meeting_folders(self, meeting_id: str) -> Path:
@@ -558,24 +597,158 @@ class Database:
         limit: int = 50,
         offset: int = 0,
         user_id: Optional[str] = None,
+        q: Optional[str] = None,
+        folder_id: Optional[str] = None,
+        trashed: bool = False,
     ) -> List[Meeting]:
+        where = ["deleted_at IS NOT NULL" if trashed else "deleted_at IS NULL"]
+        params: list = []
+        if user_id:
+            where.append("user_id = ?")
+            params.append(user_id)
+        if folder_id:
+            where.append("id IN (SELECT meeting_id FROM folder_notes WHERE folder_id = ?)")
+            params.append(folder_id)
+        sql = "SELECT * FROM meetings WHERE " + " AND ".join(where) + " ORDER BY created_at DESC"
         with self._lock:
             conn = self._get_connection()
             try:
-                if user_id:
-                    cursor = conn.execute(
-                        "SELECT * FROM meetings WHERE user_id = ? ORDER BY created_at DESC LIMIT ? OFFSET ?",
-                        (user_id, limit, offset),
-                    )
-                else:
-                    cursor = conn.execute(
-                        "SELECT * FROM meetings ORDER BY created_at DESC LIMIT ? OFFSET ?",
-                        (limit, offset),
-                    )
-                rows = cursor.fetchall()
-                return [Meeting(**dict(row)) for row in rows]
+                rows = conn.execute(sql, tuple(params)).fetchall()
             finally:
                 conn.close()
+        meetings = [Meeting(**dict(row)) for row in rows]
+        needle = (q or "").strip().lower()
+        if needle:
+            meetings = [m for m in meetings if needle in self.meeting_search_text(m)]
+        return meetings[offset:offset + limit]
+
+    @staticmethod
+    def meeting_search_text(m: Meeting) -> str:
+        """Lower-cased haystack: title, url, my notes, enhanced notes and transcript text."""
+        parts = [m.title or "", m.meet_url or "", m.my_notes or ""]
+        base = settings.meetings_dir / m.id
+        for explicit, fallback in (
+            (m.notes_path, base / "notes" / "notes.md"),
+            (m.transcript_txt_path, base / "transcript" / "transcript.txt"),
+        ):
+            for cand in (explicit, str(fallback)):
+                if cand:
+                    try:
+                        pth = Path(cand)
+                        if pth.exists():
+                            parts.append(pth.read_text(encoding="utf-8"))
+                            break
+                    except Exception:
+                        pass
+        return "\n".join(parts).lower()
+
+    def get_user_meeting(self, meeting_id: str, user_id: str) -> Optional[Meeting]:
+        m = self.get_meeting(meeting_id)
+        return m if m and m.user_id == user_id else None
+
+    def update_meeting_fields(self, meeting_id: str, **fields) -> Optional[Meeting]:
+        allowed = {"my_notes", "title", "template_id", "deleted_at"}
+        cols = [k for k in fields if k in allowed]
+        if not cols:
+            return self.get_meeting(meeting_id)
+        sql = f"UPDATE meetings SET {', '.join(c + ' = ?' for c in cols)} WHERE id = ?"
+        with self._lock:
+            conn = self._get_connection()
+            try:
+                with conn:
+                    conn.execute(sql, tuple(fields[c] for c in cols) + (meeting_id,))
+            finally:
+                conn.close()
+        return self.get_meeting(meeting_id)
+
+    def purge_meeting(self, meeting_id: str) -> None:
+        with self._lock:
+            conn = self._get_connection()
+            try:
+                with conn:
+                    conn.execute("DELETE FROM folder_notes WHERE meeting_id = ?", (meeting_id,))
+                    conn.execute("DELETE FROM meetings WHERE id = ?", (meeting_id,))
+            finally:
+                conn.close()
+
+    # --- Folders ---
+
+    def _run(self, sql: str, params: tuple = (), write: bool = False, one: bool = False):
+        with self._lock:
+            conn = self._get_connection()
+            try:
+                if write:
+                    with conn:
+                        cur = conn.execute(sql, params)
+                        return cur.rowcount
+                cur = conn.execute(sql, params)
+                rows = [dict(r) for r in cur.fetchall()]
+                return (rows[0] if rows else None) if one else rows
+            finally:
+                conn.close()
+
+    def create_folder(self, user_id: str, name: str) -> dict:
+        fid = f"fld_{uuid.uuid4().hex[:16]}"
+        now = datetime.now().isoformat()
+        self._run("INSERT INTO folders (id, user_id, name, created_at) VALUES (?, ?, ?, ?)",
+                  (fid, user_id, name, now), write=True)
+        return self.get_folder(fid, user_id)
+
+    def get_folder(self, folder_id: str, user_id: str) -> Optional[dict]:
+        return self._run(
+            """SELECT f.id, f.name, f.created_at,
+                      (SELECT COUNT(*) FROM folder_notes fn JOIN meetings m ON m.id = fn.meeting_id
+                        WHERE fn.folder_id = f.id AND m.deleted_at IS NULL) AS note_count
+               FROM folders f WHERE f.id = ? AND f.user_id = ?""",
+            (folder_id, user_id), one=True)
+
+    def list_folders(self, user_id: str) -> List[dict]:
+        return self._run(
+            """SELECT f.id, f.name, f.created_at,
+                      (SELECT COUNT(*) FROM folder_notes fn JOIN meetings m ON m.id = fn.meeting_id
+                        WHERE fn.folder_id = f.id AND m.deleted_at IS NULL) AS note_count
+               FROM folders f WHERE f.user_id = ? ORDER BY f.created_at ASC""", (user_id,))
+
+    def rename_folder(self, folder_id: str, user_id: str, name: str) -> Optional[dict]:
+        n = self._run("UPDATE folders SET name = ? WHERE id = ? AND user_id = ?",
+                      (name, folder_id, user_id), write=True)
+        return self.get_folder(folder_id, user_id) if n else None
+
+    def delete_folder(self, folder_id: str, user_id: str) -> bool:
+        if not self.get_folder(folder_id, user_id):
+            return False
+        self._run("DELETE FROM folder_notes WHERE folder_id = ?", (folder_id,), write=True)
+        self._run("DELETE FROM folders WHERE id = ? AND user_id = ?", (folder_id, user_id), write=True)
+        return True
+
+    def add_note_to_folder(self, folder_id: str, meeting_id: str) -> None:
+        self._run("INSERT OR IGNORE INTO folder_notes (folder_id, meeting_id, added_at) VALUES (?, ?, ?)",
+                  (folder_id, meeting_id, datetime.now().isoformat()), write=True)
+
+    def remove_note_from_folder(self, folder_id: str, meeting_id: str) -> None:
+        self._run("DELETE FROM folder_notes WHERE folder_id = ? AND meeting_id = ?",
+                  (folder_id, meeting_id), write=True)
+
+    # --- User templates ---
+
+    def create_user_template(self, user_id: str, name: str, description: str, sections_json: str) -> dict:
+        tid = f"tpl_{uuid.uuid4().hex[:16]}"
+        self._run(
+            "INSERT INTO user_templates (id, user_id, name, description, sections_json, created_at) VALUES (?, ?, ?, ?, ?, ?)",
+            (tid, user_id, name, description, sections_json, datetime.now().isoformat()), write=True)
+        return self.get_user_template(tid, user_id)
+
+    def get_user_template(self, template_id: str, user_id: str) -> Optional[dict]:
+        return self._run("SELECT * FROM user_templates WHERE id = ? AND user_id = ?",
+                         (template_id, user_id), one=True)
+
+    def list_user_templates(self, user_id: str) -> List[dict]:
+        return self._run("SELECT * FROM user_templates WHERE user_id = ? ORDER BY created_at ASC", (user_id,))
+
+    def delete_user_template(self, template_id: str, user_id: str) -> bool:
+        return self._run("DELETE FROM user_templates WHERE id = ? AND user_id = ?",
+                         (template_id, user_id), write=True) > 0
+
 
     def update_status(
         self,

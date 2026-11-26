@@ -1,0 +1,9 @@
+# Design brief (Granola-style UI patterns, Zorva's own brand)
+
+Reference patterns only (no Granola assets/copy/colours): calm, document-first, almost chrome-free.
+- **Web app shell**: narrow left sidebar (≈248px): wordmark, "New note" primary button, Search, Home, then a "Folders" section (list + "+"), Trash at the bottom, user menu. Collapsible. Content area is a single centered column (max 760px) like a document.
+- **Home**: greeting-free. Notes grouped under day headings (Today, Yesterday, weekday, date). Each row: title, time, platform chip, status dot. Hover shows folder + delete icons. Empty state: one calm sentence + New note button.
+- **Note page**: big editable title (no box). Under it a small meta row (date, platform, attendees if any). Two tabs: **My notes** (plain rich-ish textarea, autosaves, "Saved" indicator) and **Enhanced** (generated notes as headed sections; user-origin lines marked with a subtle ink-dark left rule; a magnifier icon on hover opens the provenance popover with quotes; click a quote opens the transcript panel scrolled there). Transcript is a right-hand drawer toggled by a waveform icon, bubbles: "Them" left grey, "Me" right tinted. A floating pill bar centered at the bottom: `Enhance ▾ (template menu) · Ask anything…` (Enter sends; answer appears in a panel above the bar with citation chips).
+- **Typography**: keep Zorva tokens in `webapp/src/theme.css` (Inter + Fraunces for page titles). **Colour**: keep tokens; the app surface is white with cream sidebar (`--canvas`), hairline borders, blue only for the single primary action per view, olive for success, gold for in-progress.
+- **Motion**: none beyond 120ms opacity/transform on popovers/drawer; respect `prefers-reduced-motion`.
+- **A11y**: all icon buttons labelled, focus rings visible, tabs use role=tablist, popovers close on Esc.

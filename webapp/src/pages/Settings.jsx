@@ -1,0 +1,95 @@
+import React, { useEffect, useState } from "react";
+import { api } from "../api.js";
+import { useAuth } from "../auth.jsx";
+
+const label = (k) => k.replace(/_/g, " ").replace(/^\w/, (c) => c.toUpperCase());
+
+function flatten(obj, prefix = "") {
+  const rows = [];
+  for (const [k, v] of Object.entries(obj || {})) {
+    const key = prefix ? `${prefix} / ${label(k)}` : label(k);
+    if (v && typeof v === "object" && !Array.isArray(v)) rows.push(...flatten(v, key));
+    else rows.push([key, v]);
+  }
+  return rows;
+}
+
+function Value({ v }) {
+  if (v === true) return <span className="badge ok">Yes</span>;
+  if (v === false) return <span className="badge err">No</span>;
+  if (v === null || v === undefined || v === "") return <span className="muted">-</span>;
+  if (Array.isArray(v)) return v.length ? v.join(", ") : <span className="muted">none</span>;
+  return String(v);
+}
+
+function KV({ data }) {
+  return (
+    <dl className="kv">
+      {flatten(data).map(([k, v]) => <React.Fragment key={k}><dt>{k}</dt><dd><Value v={v} /></dd></React.Fragment>)}
+    </dl>
+  );
+}
+
+export default function Settings() {
+  const { user, refresh, logout } = useAuth();
+  const [name, setName] = useState(user?.full_name || "");
+  const [saving, setSaving] = useState(false);
+  const [fb, setFb] = useState(null);
+  const [status, setStatus] = useState({ loading: true });
+  const [health, setHealth] = useState(null);
+
+  useEffect(() => { setName(user?.full_name || ""); }, [user?.full_name]);
+
+  const loadStatus = async () => {
+    setStatus({ loading: true });
+    try { setStatus({ data: await api.systemStatus() }); }
+    catch (e) { setStatus({ error: e.message || "Could not load status" }); }
+    try { setHealth(await api.get("/health")); } catch { setHealth(null); }
+  };
+  useEffect(() => { loadStatus(); }, []);
+
+  const save = async (e) => {
+    e.preventDefault();
+    const full_name = name.trim();
+    if (!full_name) return setFb({ ok: false, text: "Full name cannot be empty." });
+    if (full_name.length > 100) return setFb({ ok: false, text: "Full name must be 100 characters or fewer." });
+    setSaving(true); setFb(null);
+    try { await api.patch("/system/profile", { full_name }); await refresh(); setFb({ ok: true, text: "Profile saved." }); }
+    catch (ex) { setFb({ ok: false, text: ex.message || "Could not save profile" }); }
+    finally { setSaving(false); }
+  };
+
+  return (
+    <div className="doc">
+      <h1 className="doc-title">Settings</h1>
+      <p className="page-sub">Your profile and the state of the Zorva services.</p>
+
+      <form className="card" onSubmit={save} style={{ marginBottom: 24 }}>
+        <h2 style={{ fontSize: 20, marginBottom: 16 }}>Profile</h2>
+        <div className="field"><label htmlFor="s-name">Full name</label><input id="s-name" value={name} maxLength={100} onChange={(e) => setName(e.target.value)} /></div>
+        <div className="field"><label htmlFor="s-email">Email</label><input id="s-email" value={user?.email || ""} readOnly disabled /></div>
+        {fb && (fb.ok ? <p className="small" style={{ color: "var(--olive)", marginBottom: 16 }}>{fb.text}</p> : <div className="alert" style={{ marginBottom: 16 }}>{fb.text}</div>)}
+        <button className="btn btn-primary" disabled={saving}>{saving ? "Saving…" : "Save changes"}</button>
+      </form>
+
+      <div className="card" style={{ marginBottom: 24 }}>
+        <div className="row spread" style={{ marginBottom: 12 }}>
+          <h2 style={{ fontSize: 20 }}>System status</h2>
+          <button className="btn btn-ghost btn-sm" onClick={loadStatus} disabled={status.loading}>Refresh</button>
+        </div>
+        {status.loading && <div className="muted">Loading status…</div>}
+        {status.error && <div className="alert">{status.error}</div>}
+        {status.data && <KV data={status.data} />}
+        {health && <>
+          <h3 className="section-title" style={{ margin: "20px 0 4px" }}>Health</h3>
+          <KV data={health} />
+        </>}
+      </div>
+
+      <div className="card row spread">
+        <div><h2 style={{ fontSize: 20 }}>Session</h2><div className="muted small">Sign out of Zorva on this browser.</div></div>
+        <button className="btn" onClick={logout}>Log out</button>
+      </div>
+    </div>
+  );
+}

@@ -3,12 +3,15 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>How It Works — ZORVA Autonomous Meeting Assistant</title>
+    <title>How it works — ZORVA</title>
+    <meta name="description" content="Zorva is the notepad for meetings. Paste a link or start a note, Zorva joins and listens, you write, and it fills the gaps with traceable notes.">
     <link rel="stylesheet" href="/static/style.css?v=2.2">
     <link rel="stylesheet" href="/static/how-it-works.css?v=1.0">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/oura.css?v=1.2">
+    <link rel="stylesheet" href="/static/how-it-works-new.css?v=1.0">
 </head>
 <body class="mkt-body">
 
@@ -28,6 +31,7 @@
 
             <div class="mkt-nav-actions">
                 <a href="/login" class="mkt-nav-login">Log in</a>
+                <a href="/app/" class="mkt-nav-login">Open app</a>
                 <a href="/signup" class="mkt-btn mkt-btn-sm mkt-btn-primary">Get started</a>
 
                 <!-- Profile Menu Container -->
@@ -130,74 +134,157 @@
         </div>
     </header>
 
-    <!-- Page Hero -->
-    <section class="mkt-page-hero">
-        <div class="mkt-page-hero-container">
-            <h1 class="mkt-page-title">From Meeting Link to Structured Intelligence</h1>
-            <p class="mkt-page-subtitle">Every meeting progresses through a deterministic, observable four-stage lifecycle designed for high accuracy and reliable execution.</p>
+
+    <main class="hw-main">
+    <section class="hw-hero">
+        <div class="hw-wrap">
+            <h1>Write the notes. Zorva fills in the rest.</h1>
+            <p class="hw-lede">Zorva is the notepad for meetings. You jot notes; Zorva joins the call, transcribes, and merges your notes with the transcript into clean notes with traceable lines.</p>
         </div>
     </section>
 
-    <!-- Centered Vertical Timeline Section -->
-    <section class="mkt-section hiw-timeline-section" id="how-it-works">
-        <div class="mkt-section-container">
-            <div class="hiw-timeline-list">
-                <!-- Step 01 -->
-                <div class="hiw-timeline-item">
-                    <div class="hiw-timeline-rail">
-                        <div class="hiw-timeline-marker">01</div>
-                        <div class="hiw-timeline-line"></div>
+    <section class="hw-story" aria-labelledby="hw-story-title">
+        <div class="hw-wrap">
+            <h2 class="hw-visually-hidden" id="hw-story-title">Four steps from link to shared notes</h2>
+            <ol class="hw-steps">
+                <li class="hw-step">
+                    <div class="hw-step-text">
+                        <span class="hw-num" aria-hidden="true">01</span>
+                        <h3 class="hw-step-title">Paste a link or start a note</h3>
+                        <p>Drop in a meeting link, or open a blank note and start typing before the call begins. Your notes are the main document, and everything Zorva adds is attached to them.</p>
                     </div>
-                    <div class="hiw-timeline-content">
-                        <h2 class="hiw-step-title">Launch Automation</h2>
-                        <p class="hiw-step-desc">When you trigger a meeting, Zorva launches a dedicated browser session, handles platform authentication, disables camera and microphone automatically on the pre-join lobby, and requests admission.</p>
+                    <figure class="hw-art"><svg viewBox="0 0 360 240" aria-hidden="true" focusable="false">
+            <rect x="34" y="28" width="292" height="184" rx="20" fill="#ffffff" stroke="#e1dcd3" stroke-width="1.5"/>
+            <rect x="58" y="56" width="140" height="12" rx="6" fill="#1c1b1a"/>
+            <rect x="58" y="86" width="244" height="8" rx="4" fill="#e1dcd3"/>
+            <rect x="58" y="104" width="210" height="8" rx="4" fill="#e1dcd3"/>
+            <rect x="58" y="122" width="168" height="8" rx="4" fill="#e1dcd3"/>
+            <rect x="58" y="158" width="170" height="36" rx="18" fill="#2a72de"/>
+            <path d="M80 176 l6 -6 M84 170 a5 5 0 0 1 7 7 l-4 4 M84 176 a5 5 0 0 1 -7 -7 l4 -4" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/>
+            <rect x="100" y="173" width="112" height="7" rx="3.5" fill="#ffffff" opacity="0.9"/>
+            <circle cx="262" cy="176" r="14" fill="#f7f1e8" stroke="#cccac7" stroke-width="1.5"/>
+            <path d="M258 180 L266 172 M262 172 L266 172 L266 176" fill="none" stroke="#4a4741" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg></figure>
+                </li>
+                <li class="hw-step">
+                    <div class="hw-step-text">
+                        <span class="hw-num" aria-hidden="true">02</span>
+                        <h3 class="hw-step-title">Zorva joins and listens</h3>
+                        <p>Zorva opens the call in its own browser session and asks to be let in. Its camera and microphone stay off while it captures the meeting audio and turns it into a timestamped transcript.</p>
                     </div>
-                </div>
+                    <figure class="hw-art"><svg viewBox="0 0 360 240" aria-hidden="true" focusable="false">
+            <rect x="34" y="28" width="292" height="184" rx="20" fill="#ffffff" stroke="#e1dcd3" stroke-width="1.5"/>
+            <rect x="54" y="48" width="112" height="72" rx="14" fill="#f7f1e8"/>
+            <circle cx="110" cy="76" r="14" fill="#4a4741"/>
+            <path d="M86 112 a24 16 0 0 1 48 0 z" fill="#4a4741"/>
+            <rect x="192" y="48" width="112" height="72" rx="14" fill="#f7f1e8"/>
+            <circle cx="248" cy="76" r="14" fill="#cccac7"/>
+            <path d="M224 112 a24 16 0 0 1 48 0 z" fill="#cccac7"/>
+            <rect x="54" y="132" width="250" height="60" rx="14" fill="#1c1b1a"/>
+            <g fill="#af751b">
+              <rect x="82" y="156" width="6" height="12" rx="3"/>
+              <rect x="94" y="150" width="6" height="24" rx="3"/>
+              <rect x="106" y="146" width="6" height="32" rx="3"/>
+              <rect x="118" y="152" width="6" height="20" rx="3"/>
+              <rect x="130" y="144" width="6" height="36" rx="3"/>
+              <rect x="142" y="154" width="6" height="16" rx="3"/>
+              <rect x="154" y="148" width="6" height="28" rx="3"/>
+              <rect x="166" y="152" width="6" height="20" rx="3"/>
+            </g>
+            <circle cx="282" cy="162" r="9" fill="#5c6f5d"/>
+            <path d="M278 162 l3 3 l5 -6" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg></figure>
+                </li>
+                <li class="hw-step">
+                    <div class="hw-step-text">
+                        <span class="hw-num" aria-hidden="true">03</span>
+                        <h3 class="hw-step-title">You write; Zorva fills the gaps</h3>
+                        <p>Keep jotting what matters. When the meeting ends, Zorva merges your lines with the transcript, fills in what you missed, and keeps your own wording where you wrote it.</p>
+                    </div>
+                    <figure class="hw-art"><svg viewBox="0 0 360 240" aria-hidden="true" focusable="false">
+            <rect x="34" y="28" width="292" height="184" rx="20" fill="#ffffff" stroke="#e1dcd3" stroke-width="1.5"/>
+            <rect x="56" y="54" width="110" height="10" rx="5" fill="#1c1b1a"/>
+            <rect x="56" y="80" width="130" height="8" rx="4" fill="#4a4741"/>
+            <rect x="56" y="96" width="96" height="8" rx="4" fill="#4a4741"/>
+            <rect x="56" y="118" width="130" height="30" rx="8" fill="none" stroke="#af751b" stroke-width="1.5" stroke-dasharray="4 4"/>
+            <rect x="56" y="162" width="120" height="8" rx="4" fill="#4a4741"/>
+            <path d="M200 70 H224 M200 110 H224" stroke="#cccac7" stroke-width="1.5"/>
+            <rect x="206" y="54" width="100" height="8" rx="4" fill="#cccac7"/>
+            <rect x="206" y="70" width="84" height="8" rx="4" fill="#cccac7"/>
+            <rect x="206" y="94" width="100" height="8" rx="4" fill="#cccac7"/>
+            <rect x="206" y="110" width="76" height="8" rx="4" fill="#cccac7"/>
+            <path d="M176 142 C 186 150, 186 150, 196 142" fill="none" stroke="#4a4741" stroke-width="1.5"/>
+            <rect x="56" y="180" width="248" height="22" rx="11" fill="#f7f1e8"/>
+            <rect x="72" y="188" width="150" height="6" rx="3" fill="#5c6f5d"/>
+            <rect x="232" y="188" width="56" height="6" rx="3" fill="#5c6f5d" opacity="0.6"/>
+          </svg></figure>
+                </li>
+                <li class="hw-step">
+                    <div class="hw-step-text">
+                        <span class="hw-num" aria-hidden="true">04</span>
+                        <h3 class="hw-step-title">Review, trace, share</h3>
+                        <p>Every generated line points back to the part of the transcript it came from, so you can check it before you send anything. Then share the notes or export them.</p>
+                    </div>
+                    <figure class="hw-art"><svg viewBox="0 0 360 240" aria-hidden="true" focusable="false">
+            <rect x="34" y="28" width="292" height="184" rx="20" fill="#ffffff" stroke="#e1dcd3" stroke-width="1.5"/>
+            <circle cx="66" cy="70" r="9" fill="#5c6f5d"/>
+            <path d="M62 70 l3 3 l5 -6" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <rect x="84" y="66" width="120" height="8" rx="4" fill="#1c1b1a"/>
+            <circle cx="66" cy="110" r="9" fill="#5c6f5d"/>
+            <path d="M62 110 l3 3 l5 -6" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <rect x="84" y="106" width="100" height="8" rx="4" fill="#1c1b1a"/>
+            <circle cx="66" cy="150" r="9" fill="none" stroke="#cccac7" stroke-width="2"/>
+            <rect x="84" y="146" width="112" height="8" rx="4" fill="#e1dcd3"/>
+            <path d="M196 110 H218" stroke="#af751b" stroke-width="1.6" stroke-dasharray="3 3"/>
+            <rect x="218" y="84" width="108" height="92" rx="14" fill="#f7f1e8" stroke="#cccac7" stroke-width="1"/>
+            <rect x="232" y="100" width="70" height="6" rx="3" fill="#cccac7"/>
+            <rect x="232" y="114" width="80" height="6" rx="3" fill="#af751b"/>
+            <rect x="232" y="128" width="60" height="6" rx="3" fill="#cccac7"/>
+            <rect x="232" y="142" width="74" height="6" rx="3" fill="#cccac7"/>
+            <circle cx="218" cy="110" r="4" fill="#af751b"/>
+          </svg></figure>
+                </li>
+            </ol>
+        </div>
+    </section>
 
-                <!-- Step 02 -->
-                <div class="hiw-timeline-item">
-                    <div class="hiw-timeline-rail">
-                        <div class="hiw-timeline-marker">02</div>
-                        <div class="hiw-timeline-line"></div>
-                    </div>
-                    <div class="hiw-timeline-content">
-                        <h2 class="hiw-step-title">Direct Audio Loopback Capture</h2>
-                        <p class="hiw-step-desc">Zorva records the digital audio stream directly from system audio output with low latency. There is zero need for virtual audio cable drivers or complex hardware splitters.</p>
-                    </div>
-                </div>
-
-                <!-- Step 03 -->
-                <div class="hiw-timeline-item">
-                    <div class="hiw-timeline-rail">
-                        <div class="hiw-timeline-marker">03</div>
-                        <div class="hiw-timeline-line"></div>
-                    </div>
-                    <div class="hiw-timeline-content">
-                        <h2 class="hiw-step-title">Accurate Transcription</h2>
-                        <p class="hiw-step-desc">The captured audio is processed through optimized speech-to-text models, generating high-accuracy transcripts with precise segment timestamps.</p>
-                    </div>
-                </div>
-
-                <!-- Step 04 -->
-                <div class="hiw-timeline-item">
-                    <div class="hiw-timeline-rail">
-                        <div class="hiw-timeline-marker">04</div>
-                    </div>
-                    <div class="hiw-timeline-content">
-                        <h2 class="hiw-step-title">Grounded AI Synthesis</h2>
-                        <p class="hiw-step-desc">Advanced AI models analyze the transcript with strict factual grounding that prevents hallucinations, extracting only verified discussion points, key decisions, and action items with owners and deadlines.</p>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Single Centered Call to Action Button -->
-            <div class="hiw-cta-container">
-                <a href="/signup" class="mkt-btn mkt-btn-lg mkt-btn-primary">Get Started</a>
+    <section class="hw-hood" aria-labelledby="hw-hood-title">
+        <div class="hw-wrap">
+            <h2 id="hw-hood-title">Three things happen behind the notes</h2>
+            <div class="hw-cards">
+                <article class="hw-card">
+                    <h3>Joins through a browser</h3>
+                    <p>Each meeting runs in its own browser session, so Zorva works with Google Meet, Zoom and Microsoft Teams without a virtual audio driver to install.</p>
+                </article>
+                <article class="hw-card">
+                    <h3>Transcribed on the server</h3>
+                    <p>Audio is transcribed on the server that captures it, using the open Whisper speech-to-text model. Every segment keeps a timestamp, so notes can point back to the exact moment.</p>
+                </article>
+                <article class="hw-card">
+                    <h3>Notes from a language model</h3>
+                    <p>After the call, a language model reads your lines and the transcript and writes the merged notes. The output is stored against your account and visible only to you.</p>
+                </article>
             </div>
         </div>
     </section>
 
-    <!-- Marketing Footer (SaaS Multi-Column Layout) -->
+    <section class="o-banner" aria-label="A team around a sunlit wooden table, one person jotting notes in a notebook">
+        <img src="/static/assets/photos/team-notes.jpg" alt="A team around a sunlit wooden table, one person jotting notes in a notebook" width="1600" height="1067" loading="lazy">
+    </section>
+
+    <section class="zb-band" aria-labelledby="hw-cta-title">
+        <div class="zb-band-inner">
+            <h2 id="hw-cta-title">Try it on your next meeting</h2>
+            <p>Open a note, paste the meeting link, and write the parts you care about. Zorva handles the rest.</p>
+            <div class="zb-band-actions">
+                <a href="/signup" class="zb-btn zb-btn-blue">Get started</a>
+                <a href="/pricing" class="zb-btn zb-btn-line">See pricing</a>
+            </div>
+        </div>
+    </section>
+    </main>
+
+    <!-- Marketing Footer -->
     <footer class="mkt-footer">
         <div class="mkt-footer-container">
             <!-- Main Footer Area -->
@@ -274,4 +361,3 @@
     <script src="/static/profile-menu.js"></script>
 </body>
 </html>
-

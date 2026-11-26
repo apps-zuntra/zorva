@@ -1,4 +1,23 @@
 {
+    "cleanUrls": true,
+    "trailingSlash": false,
+    "redirects": [
+        {
+            "source": "/get-started",
+            "destination": "/signup",
+            "permanent": false
+        },
+        {
+            "source": "/index.html",
+            "destination": "/",
+            "permanent": true
+        },
+        {
+            "source": "/app",
+            "destination": "/app/",
+            "permanent": true
+        }
+    ],
     "rewrites": [
         {
             "source": "/meetings/:path*",
@@ -19,6 +38,10 @@
         {
             "source": "/health",
             "destination": "https://YOUR-BACKEND-HOST/health"
+        },
+        {
+            "source": "/app/:path*",
+            "destination": "/app/index.html"
         },
         {
             "source": "/static/:path*",

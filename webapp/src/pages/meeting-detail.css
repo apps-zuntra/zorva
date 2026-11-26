@@ -1,0 +1,23 @@
+.md-head{margin-bottom:20px}
+.md-back{font-size:14px;color:var(--stone);text-decoration:none}
+.md-back:hover{text-decoration:underline}
+.md-title{word-break:break-all}
+.md-actions{display:flex;justify-content:flex-end;margin-bottom:8px}
+.md-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+.md-export{position:relative}
+.md-menu{position:absolute;right:0;top:100%;margin-top:4px;background:var(--surface);border:1px solid var(--hair);border-radius:12px;padding:4px;min-width:150px;z-index:5;display:flex;flex-direction:column}
+.md-menu a{padding:8px 12px;border-radius:8px;text-decoration:none;font-size:14px}
+.md-menu a:hover,.md-menu a:focus{background:var(--canvas)}
+.md-status,.md-audio{margin-bottom:16px}
+.steps{list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:6px 16px;margin:10px 0}
+.steps li{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ash)}
+.steps .dot{width:10px;height:10px;border-radius:50%;border:1.5px solid var(--silver);flex:none}
+.steps li.done{color:var(--stone)}.steps li.done .dot{background:var(--olive);border-color:var(--olive)}
+.steps li.current{color:var(--ink);font-weight:600}.steps li.current .dot{background:var(--gold);border-color:var(--gold)}
+.md-audio audio{width:100%;margin-top:8px}
+.md{line-height:1.65;font-size:15px}
+.md h2,.md h3,.md h4,.md h5,.md h6{font-family:var(--serif);margin:18px 0 6px}
+.md p{margin:8px 0}.md ul,.md ol{margin:8px 0 8px 22px}
+.md code{background:var(--canvas);padding:1px 5px;border-radius:6px;font-size:13px}
+.md-pre{white-space:pre-wrap;word-break:break-word;font:13px/1.6 ui-monospace,Menlo,monospace}
+@media(max-width:800px){.md-title{font-size:22px}}

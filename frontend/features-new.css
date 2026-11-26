@@ -1,0 +1,274 @@
+/* ==========================================================================
+   ZORVA FEATURES PAGE (frontend/features-new.css)
+   Document-first layout: serif headline, generous whitespace, alternating
+   feature rows with one picture each, and a dark closing band.
+   Loaded after oura.css. Class prefix: ft-
+   ========================================================================== */
+
+.ft-page {
+    background: var(--o-canvas, #f7f1e8);
+    color: var(--o-ink, #1c1b1a);
+    overflow-x: hidden;
+}
+
+.ft-wrap {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 0 24px;
+}
+
+/* ---------- Hero ---------- */
+.ft-hero {
+    padding: 96px 0 40px;
+    text-align: center;
+}
+
+.ft-eyebrow {
+    margin: 0 0 20px;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--o-olive, #5c6f5d);
+}
+
+.ft-hero .ft-title {
+    max-width: 22ch !important;
+    margin: 0 auto;
+    font-size: clamp(40px, 5.4vw, 72px);
+    font-family: var(--o-serif, Fraunces, Georgia, serif);
+    font-weight: 300 !important;
+    line-height: 1.06 !important;
+    letter-spacing: -0.02em !important;
+    color: var(--o-ink, #1c1b1a) !important;
+}
+
+.ft-lede {
+    max-width: 38em;
+    margin: 28px auto 0;
+    font-family: var(--o-serif, Fraunces, Georgia, serif);
+    font-size: clamp(19px, 2vw, 23px);
+    font-weight: 300;
+    line-height: 1.5;
+    color: var(--o-stone, #4a4741);
+}
+
+.ft-hero-art {
+    max-width: 1040px;
+    margin: 64px auto 0;
+}
+
+.ft-hero-art img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border: 1px solid var(--o-hair, #e1dcd3);
+    border-radius: 24px;
+}
+
+/* ---------- Feature rows ---------- */
+.ft-rows {
+    padding-top: 40px;
+}
+
+.ft-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 64px;
+    align-items: center;
+    padding: 80px 0;
+    border-top: 1px solid var(--o-hair, #e1dcd3);
+}
+
+.ft-row:first-child {
+    border-top: 0;
+}
+
+.ft-row--flip .ft-copy {
+    order: 2;
+}
+
+.ft-num {
+    margin: 0 0 14px;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    color: var(--o-stone, #4a4741);
+}
+
+.ft-copy h2 {
+    margin: 0 0 18px;
+    font-family: var(--o-serif, Fraunces, Georgia, serif);
+    font-size: clamp(30px, 3.4vw, 42px);
+    font-weight: 400;
+    line-height: 1.14;
+    letter-spacing: -0.01em;
+    color: var(--o-ink, #1c1b1a) !important;
+}
+
+.ft-copy p:not(.ft-num) {
+    margin: 0;
+    max-width: 30em;
+    font-size: 17px;
+    line-height: 1.6;
+    color: var(--o-stone, #4a4741);
+}
+
+.ft-art {
+    margin: 0;
+    background: var(--o-surface, #ffffff);
+    border: 1px solid var(--o-hair, #e1dcd3);
+    border-radius: 24px;
+    overflow: hidden;
+}
+
+.ft-art img,
+.ft-art svg {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+/* ---------- Closing CTA band ---------- */
+.ft-band-wrap {
+    padding: 24px 0 112px;
+}
+
+.ft-band {
+    padding: 80px 32px;
+    text-align: center;
+    background: var(--o-ink-band, #19191c);
+    border-radius: 32px;
+}
+
+.ft-band .ft-band-title {
+    margin: 0 auto;
+    max-width: 20ch;
+    font-family: var(--o-serif, Fraunces, Georgia, serif);
+    font-size: clamp(32px, 4.4vw, 52px);
+    font-weight: 300;
+    line-height: 1.1;
+    letter-spacing: -0.01em;
+    color: #ffffff !important;
+}
+
+.ft-band .ft-band-desc {
+    max-width: 34em;
+    margin: 20px auto 0;
+    font-size: 17px;
+    line-height: 1.6;
+    color: var(--o-mute, #a8a5a0) !important;
+}
+
+.ft-band-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 36px;
+}
+
+.ft-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 48px;
+    padding: 0 28px;
+    border-radius: 9999px;
+    font-family: var(--font-sans, Inter, sans-serif);
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.ft-btn-primary {
+    background: var(--o-blue, #1c1b1a);
+    color: #ffffff !important;
+    border: 1px solid var(--o-blue, #1c1b1a);
+}
+
+.ft-btn-primary:hover {
+    background: var(--o-blue-dark, #34322f);
+    border-color: var(--o-blue-dark, #34322f);
+}
+
+.ft-btn-ghost {
+    background: transparent;
+    color: #ffffff !important;
+    border: 1px solid rgba(255, 255, 255, 0.36);
+}
+
+.ft-btn-ghost:hover {
+    border-color: #ffffff;
+}
+
+.ft-btn:focus-visible {
+    outline: 2px solid #ffffff;
+    outline-offset: 3px;
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 900px) {
+    .ft-row {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 32px;
+        padding: 56px 0;
+    }
+
+    .ft-row--flip .ft-copy {
+        order: 0;
+    }
+}
+
+@media (max-width: 600px) {
+    .ft-wrap {
+        padding: 0 16px;
+    }
+
+    .ft-hero {
+        padding: 64px 0 24px;
+    }
+
+    .ft-hero-art {
+        margin-top: 40px;
+    }
+
+    .ft-hero-art img,
+    .ft-art {
+        border-radius: 20px;
+    }
+
+    .ft-row {
+        padding: 48px 0;
+    }
+
+    .ft-band {
+        padding: 56px 20px;
+        border-radius: 24px;
+    }
+
+    .ft-band-actions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .ft-btn {
+        width: 100%;
+        padding: 0 20px;
+    }
+
+    .ft-band-wrap {
+        padding-bottom: 72px;
+    }
+}
+
+/* Narrow phones: the shared header's action buttons are tightened so the
+   bar fits 375-430px without widening the page. Links stay visible. */
+@media (max-width: 600px) {
+    .mkt-nav-actions { gap: 6px !important; }
+    .mkt-nav-actions .mkt-nav-login { padding: 6px 10px !important; font-size: 13px !important; }
+    .mkt-nav-actions .mkt-btn-sm { padding: 7px 12px !important; font-size: 13px !important; }
+    .mkt-nav-actions .mkt-nav-profile-btn { width: 36px !important; height: 36px !important; }
+}

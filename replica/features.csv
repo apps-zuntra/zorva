@@ -1,0 +1,43 @@
+feature,area,priority,original,clone,notes
+Note editor with title and private notes while meeting runs,editor,must,yes,no,S02; Zorva today has no user-typed notes
+Rich text in notes (headings bullets bold),editor,must,yes,no,
+"/" menu in notes to pick a template,editor,should,yes,no,
+Auto-generate enhanced notes when meeting ends,enhance,must,yes,partial,Zorva already auto-summarizes; add merge with user notes
+Merge user's typed notes with transcript in the prompt,enhance,must,yes,no,hard part 1
+Mark lines that came from the user's own notes,enhance,should,yes,no,
+Regenerate enhanced notes with a different template,enhance,must,yes,partial,Zorva has reprocess; no templates
+Warn before regenerate overwrites edits,enhance,should,yes,no,
+Edit the enhanced output directly,enhance,should,yes,no,
+Built-in template library (1:1 standup interview etc),templates,must,yes,no,write own templates
+Create custom template with sections and prompts,templates,should,yes,no,
+Template visibility private/shared,templates,could,yes,no,needs multi-user
+Transcript panel toggle,transcript,must,yes,partial,Zorva has a transcript tab
+Colour-coded speaker bubbles (me vs others),transcript,should,yes,no,Zorva transcript is plain text
+Search inside transcript,transcript,should,yes,no,
+Delete part of a transcript,transcript,could,yes,no,
+Provenance: click a summary line to see source quotes,provenance,should,yes,no,hard part 1
+Jump from quote to transcript position,provenance,should,yes,no,
+Home with upcoming and recent meetings grouped by day,home,must,yes,partial,Zorva has a meetings table
+Calendar sync (Google/Outlook) for upcoming meetings,home,could,yes,no,needs OAuth; defer
+Folders with multi-folder membership,organise,should,yes,no,
+Drag note to folder / multi-select,organise,could,yes,no,
+Trash with restore,organise,should,yes,no,
+Search notes by keyword person date,search,must,yes,no,
+Chat over a single note,chat,must,yes,no,
+Chat across folder or all notes,chat,should,yes,no,
+Citations in chat answers,chat,should,yes,no,
+Recipes (saved prompts),chat,could,yes,no,
+Share note or folder by email with roles,sharing,could,yes,no,needs multi-user model
+Share by link (invited / workspace / anyone),sharing,should,yes,no,
+Public read-only web viewer,sharing,should,yes,no,summary only
+Export note (markdown),export,must,yes,yes,Zorva exports md/json/zip
+Slack share,integrations,could,yes,no,
+Notion / HubSpot / Zapier,integrations,skip,yes,no,partner integrations; out of scope for v1
+Public REST API + keys,api,could,yes,no,
+MCP connector,api,skip,yes,no,out of scope
+Pre-meeting brief,briefs,could,yes,no,listed only; not opened
+People and companies directory,directory,could,yes,no,listed only; not opened
+Bot-free device audio capture,capture,skip,yes,no,Zorva uses a meeting bot instead
+Mobile apps / Apple Watch / voice typing,platforms,skip,yes,no,
+SSO SCIM HIPAA audit retention policies,enterprise,skip,yes,no,
+32-language transcription,transcription,skip,yes,no,Whisper handles multilingual separately

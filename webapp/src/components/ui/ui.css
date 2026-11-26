@@ -1,0 +1,17 @@
+.sel{position:relative}
+.sel-btn{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:8px 14px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);font:inherit;font-size:15px;cursor:pointer;text-align:left}
+.sel-btn:hover:not(:disabled){border-color:#c9c5bb}
+.sel-btn:disabled{opacity:.55;cursor:not-allowed}
+.sel-btn svg{margin-left:auto;flex:none;color:var(--ash)}
+.sel-val{flex:1;min-width:0}
+.sel-panel{position:absolute;z-index:40;left:0;right:0;top:calc(100% + 6px);background:#fff;border-radius:14px;padding:6px;box-shadow:0 12px 32px rgba(28,27,26,.12);max-height:320px;overflow:auto;outline:none}
+.sel-panel.up{top:auto;bottom:calc(100% + 6px)}
+.sel-opt{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:9px;cursor:pointer}
+.sel-opt.active{background:#f3f1ec}
+.sel-txt{flex:1;min-width:0;display:flex;flex-direction:column}
+.sel-label{font-size:14.5px;display:flex;align-items:center;gap:8px}
+.sel-desc{font-size:13px;color:var(--ash)}
+.sel-check{color:var(--olive);flex:none}
+.sel-av{flex:none;width:26px;height:26px;border-radius:50%;background:var(--pale);color:var(--stone);display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:600}
+.btn .spin{width:14px;height:14px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;display:inline-block;animation:sp .7s linear infinite;vertical-align:-2px;margin-right:8px}
+@keyframes sp{to{transform:rotate(360deg)}}

@@ -1,0 +1,323 @@
+/* ==========================================================================
+   ZORVA PLATFORMS PAGE (frontend/platforms-new.css)
+   Static cards for Google Meet, Zoom and Microsoft Teams, a short privacy
+   list and a dark closing band. Loaded after oura.css. Class prefix: pl-
+   ========================================================================== */
+
+.pl-page {
+    background: var(--o-canvas, #f7f1e8);
+    color: var(--o-ink, #1c1b1a);
+    overflow-x: hidden;
+}
+
+.pl-wrap {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 0 24px;
+}
+
+/* ---------- Hero ---------- */
+.pl-hero {
+    padding: 96px 0 72px;
+    text-align: center;
+}
+
+.pl-eyebrow {
+    margin: 0 0 20px;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--o-olive, #5c6f5d);
+}
+
+.pl-hero .pl-title {
+    max-width: 20ch !important;
+    margin: 0 auto;
+    font-size: clamp(40px, 5.4vw, 72px);
+    font-family: var(--o-serif, Fraunces, Georgia, serif);
+    font-weight: 300 !important;
+    line-height: 1.06 !important;
+    letter-spacing: -0.02em !important;
+    color: var(--o-ink, #1c1b1a) !important;
+}
+
+.pl-lede {
+    max-width: 34em;
+    margin: 28px auto 0;
+    font-family: var(--o-serif, Fraunces, Georgia, serif);
+    font-size: clamp(19px, 2vw, 23px);
+    font-weight: 300;
+    line-height: 1.5;
+    color: var(--o-stone, #4a4741);
+}
+
+/* ---------- Platform cards ---------- */
+.pl-section-title {
+    margin: 0 0 32px;
+    font-family: var(--o-serif, Fraunces, Georgia, serif);
+    font-size: clamp(28px, 3vw, 36px);
+    font-weight: 400;
+    line-height: 1.15;
+    color: var(--o-ink, #1c1b1a) !important;
+}
+
+.pl-cards {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px;
+}
+
+.pl-card {
+    display: flex;
+    flex-direction: column;
+    padding: 36px 32px 40px;
+    background: var(--o-surface, #ffffff);
+    border: 1px solid var(--o-hair, #e1dcd3);
+    border-radius: 24px;
+    scroll-margin-top: 96px;
+}
+
+.pl-card-head {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 28px;
+}
+
+.pl-card-head svg {
+    flex: 0 0 auto;
+    width: 44px;
+    height: 44px;
+}
+
+.pl-card-name {
+    margin: 0;
+    font-family: var(--o-serif, Fraunces, Georgia, serif);
+    font-size: 24px;
+    font-weight: 400;
+    line-height: 1.2;
+    color: var(--o-ink, #1c1b1a) !important;
+}
+
+.pl-list,
+.pl-never-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.pl-list li {
+    position: relative;
+    margin: 0 0 14px;
+    padding-left: 24px;
+    font-size: 16px;
+    line-height: 1.55;
+    color: var(--o-stone, #4a4741);
+}
+
+.pl-list li::before {
+    content: "";
+    position: absolute;
+    left: 2px;
+    top: 0.62em;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--o-olive, #5c6f5d);
+}
+
+/* ---------- Never list ---------- */
+.pl-never-section {
+    padding: 96px 0 32px;
+}
+
+.pl-never {
+    padding: 48px 40px;
+    background: var(--o-surface, #ffffff);
+    border: 1px solid var(--o-hair, #e1dcd3);
+    border-radius: 24px;
+}
+
+.pl-never-title {
+    margin: 0 0 28px;
+    font-family: var(--o-serif, Fraunces, Georgia, serif);
+    font-size: clamp(26px, 2.8vw, 32px);
+    font-weight: 400;
+    line-height: 1.2;
+    color: var(--o-ink, #1c1b1a) !important;
+}
+
+.pl-never-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px 40px;
+}
+
+.pl-never-list li {
+    position: relative;
+    padding: 18px 0 18px 36px;
+    border-top: 1px solid var(--o-hair, #e1dcd3);
+    font-size: 17px;
+    line-height: 1.5;
+    color: var(--o-stone, #4a4741);
+}
+
+.pl-never-list li::before {
+    content: "\2715";
+    position: absolute;
+    left: 0;
+    top: 18px;
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--o-gold, #af751b);
+}
+
+/* ---------- Closing CTA band ---------- */
+.pl-band-wrap {
+    padding: 80px 0 112px;
+}
+
+.pl-band {
+    padding: 80px 32px;
+    text-align: center;
+    background: var(--o-ink-band, #19191c);
+    border-radius: 32px;
+}
+
+.pl-band .pl-band-title {
+    margin: 0 auto;
+    max-width: 20ch;
+    font-family: var(--o-serif, Fraunces, Georgia, serif);
+    font-size: clamp(32px, 4.4vw, 52px);
+    font-weight: 300;
+    line-height: 1.1;
+    letter-spacing: -0.01em;
+    color: #ffffff !important;
+}
+
+.pl-band .pl-band-desc {
+    max-width: 34em;
+    margin: 20px auto 0;
+    font-size: 17px;
+    line-height: 1.6;
+    color: var(--o-mute, #a8a5a0) !important;
+}
+
+.pl-band-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 36px;
+}
+
+.pl-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 48px;
+    padding: 0 28px;
+    border-radius: 9999px;
+    font-family: var(--font-sans, Inter, sans-serif);
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.pl-btn-primary {
+    background: var(--o-blue, #1c1b1a);
+    color: #ffffff !important;
+    border: 1px solid var(--o-blue, #1c1b1a);
+}
+
+.pl-btn-primary:hover {
+    background: var(--o-blue-dark, #34322f);
+    border-color: var(--o-blue-dark, #34322f);
+}
+
+.pl-btn-ghost {
+    background: transparent;
+    color: #ffffff !important;
+    border: 1px solid rgba(255, 255, 255, 0.36);
+}
+
+.pl-btn-ghost:hover {
+    border-color: #ffffff;
+}
+
+.pl-btn:focus-visible {
+    outline: 2px solid #ffffff;
+    outline-offset: 3px;
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 960px) {
+    .pl-cards {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .pl-card {
+        padding: 32px 28px 36px;
+    }
+}
+
+@media (max-width: 700px) {
+    .pl-never-list {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media (max-width: 600px) {
+    .pl-wrap {
+        padding: 0 16px;
+    }
+
+    .pl-hero {
+        padding: 64px 0 48px;
+    }
+
+    .pl-card,
+    .pl-never,
+    .pl-band {
+        border-radius: 20px;
+    }
+
+    .pl-band {
+        padding: 56px 20px;
+        border-radius: 24px;
+    }
+
+    .pl-never {
+        padding: 36px 22px;
+    }
+
+    .pl-never-section {
+        padding-top: 64px;
+    }
+
+    .pl-band-wrap {
+        padding: 64px 0 72px;
+    }
+
+    .pl-band-actions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .pl-btn {
+        width: 100%;
+        padding: 0 20px;
+    }
+}
+
+/* Narrow phones: the shared header's action buttons are tightened so the
+   bar fits 375-430px without widening the page. Links stay visible. */
+@media (max-width: 600px) {
+    .mkt-nav-actions { gap: 6px !important; }
+    .mkt-nav-actions .mkt-nav-login { padding: 6px 10px !important; font-size: 13px !important; }
+    .mkt-nav-actions .mkt-btn-sm { padding: 7px 12px !important; font-size: 13px !important; }
+    .mkt-nav-actions .mkt-nav-profile-btn { width: 36px !important; height: 36px !important; }
+}

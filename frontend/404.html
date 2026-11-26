@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Page not found · Zorva</title>
+    <meta name="robots" content="noindex">
+    <link rel="stylesheet" href="/static/style.css?v=2.2">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/oura.css?v=1.2">
+    <style>
+        .nf-main {
+            box-sizing: border-box;
+            min-height: calc(100vh - 140px);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 72px 24px 96px;
+            background: var(--o-canvas);
+        }
+        .nf-mark {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 44px;
+            height: 44px;
+            border-radius: 14px;
+            background: var(--o-stone);
+            color: #fff;
+            font-family: var(--o-serif);
+            font-size: 20px;
+            margin-bottom: 28px;
+        }
+        .nf-code {
+            display: inline-block;
+            padding: 6px 14px;
+            border: 1px solid var(--o-hair);
+            border-radius: 9999px;
+            background: var(--o-surface);
+            color: var(--o-ink);
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            margin: 0 0 22px;
+        }
+        .nf-main h1 {
+            margin: 0 0 16px;
+            max-width: 18ch;
+            font-size: clamp(36px, 5vw, 56px) !important;
+        }
+        .nf-main .mkt-page-subtitle {
+            margin: 0 0 36px;
+            max-width: 44ch;
+            font-size: 18px;
+            line-height: 1.5;
+        }
+        .nf-actions {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        .nf-actions .mkt-btn {
+            min-height: 46px;
+            padding: 12px 26px;
+            font-size: 15px;
+            font-weight: 600;
+            border-radius: 9999px !important;
+        }
+        .nf-actions .mkt-btn:focus-visible {
+            outline: 3px solid rgba(42, 114, 222, 0.45);
+            outline-offset: 3px;
+        }
+        @media (max-width: 480px) {
+            .nf-main { padding: 48px 16px 72px; }
+            .nf-actions .mkt-btn { width: 100%; box-sizing: border-box; }
+        }
+    </style>
+</head>
+<body class="mkt-body">
+    <header class="mkt-nav">
+        <div class="mkt-nav-container">
+            <a href="/" class="mkt-brand"><span class="mkt-brand-name">ZORVA</span></a>
+            <nav class="mkt-nav-links">
+                <a href="/features" class="mkt-nav-link">Features</a>
+                <a href="/platforms" class="mkt-nav-link">Platforms</a>
+                <a href="/how-it-works" class="mkt-nav-link">How it works</a>
+                <a href="/pricing" class="mkt-nav-link">Pricing</a>
+            </nav>
+            <div class="mkt-nav-actions">
+                <a href="/app/" class="mkt-nav-login">Open app</a>
+                <a href="/signup" class="mkt-btn mkt-btn-sm mkt-btn-primary">Get started</a>
+            </div>
+        </div>
+    </header>
+    <main class="nf-main">
+        <span class="nf-mark" aria-hidden="true">Z</span>
+        <span class="nf-code">404</span>
+        <h1 class="mkt-page-title">This page wandered off</h1>
+        <p class="mkt-page-subtitle">The page you were looking for doesn't exist or has moved.</p>
+        <div class="nf-actions">
+            <a href="/" class="mkt-btn mkt-btn-primary">Back to home</a>
+            <a href="/app/" class="mkt-btn mkt-btn-secondary">Open the app</a>
+        </div>
+    </main>
+</body>
+</html>

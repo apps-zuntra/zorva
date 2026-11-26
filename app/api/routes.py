@@ -5,7 +5,7 @@ import zipfile
 from datetime import datetime, timezone, timedelta
 from pathlib import Path
 from typing import List, Optional
-from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response, status
+from fastapi import APIRouter, Body, Depends, HTTPException, Query, Request, Response, status
 from fastapi.responses import FileResponse
 
 from app.config import settings
@@ -46,8 +46,24 @@ system_router = APIRouter(prefix="/system", tags=["system"])
 
 
 @router.post("", response_model=Meeting, status_code=status.HTTP_201_CREATED)
-async def create_meeting(payload: MeetingCreate, current_user: User = Depends(get_current_user)):
-    """Create a new meeting using the supplied meeting URL or Zoom credentials."""
+async def create_meeting(
+    payload: Optional[MeetingCreate] = Body(default=None),
+    current_user: User = Depends(get_current_user),
+):
+    """Create a new meeting using the supplied meeting URL or Zoom credentials.
+
+    With no URL (and no Zoom meeting_id) a scratch note is created instead: platform UNKNOWN,
+    empty meet_url, status IDLE, usable for typing notes without a bot.
+    """
+    payload = payload or MeetingCreate()
+    if not payload.meet_url and not payload.meeting_id:
+        scratch = db.create_meeting(
+            meet_url="",
+            platform=MeetingPlatform.UNKNOWN,
+            user_id=current_user.id,
+            title=(payload.title or None),
+        )
+        return scratch
     try:
         effective_url = payload.get_effective_meet_url()
         platform = payload.platform or detect_platform(effective_url)
@@ -58,6 +74,7 @@ async def create_meeting(payload: MeetingCreate, current_user: User = Depends(ge
             platform=platform,
             user_id=meeting_user_id,
             meeting_account_id=payload.meeting_account_id,
+            title=payload.title,
         )
         effective_display_name = payload.display_name
         is_zoom_or_teams = platform in (MeetingPlatform.ZOOM, MeetingPlatform.TEAMS, "ZOOM", "TEAMS")
@@ -211,6 +228,12 @@ async def start_meeting_bot(meeting_id: str, current_user: User = Depends(get_cu
             detail=f"Meeting '{meeting_id}' not found",
         )
 
+    if not meeting.meet_url:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="This is a scratch note with no meeting URL; the bot cannot join it.",
+        )
+
     # Prevent starting if already active
     active_states = {
         BotState.LAUNCHING_BROWSER,
@@ -268,10 +291,18 @@ async def stop_meeting_bot(meeting_id: str, current_user: User = Depends(get_cur
 async def list_meetings(
     limit: int = Query(default=50, ge=1, le=100),
     offset: int = Query(default=0, ge=0),
+    q: Optional[str] = Query(default=None, max_length=200),
+    folder_id: Optional[str] = None,
+    trashed: bool = False,
     current_user: User = Depends(get_current_user),
 ):
-    """List previous meetings ordered by creation date for the authenticated user."""
-    return db.list_meetings(limit=limit, offset=offset, user_id=current_user.id)
+    """List meetings for the authenticated user (trash hidden unless trashed=true)."""
+    if folder_id and not db.get_folder(folder_id, current_user.id):
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Folder not found")
+    return db.list_meetings(
+        limit=limit, offset=offset, user_id=current_user.id,
+        q=q, folder_id=folder_id, trashed=trashed,
+    )
 
 
 @router.get("/{meeting_id}", response_model=Meeting)

@@ -1,0 +1,303 @@
+/* ==========================================================================
+   How it works page: document-first, calm. Loads after style.css,
+   how-it-works.css and oura.css. The old timeline styles are no longer used.
+   ========================================================================== */
+
+.hw-wrap {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 0 16px;
+}
+
+.hw-visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+.hw-eyebrow {
+    margin: 0 0 20px;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--o-olive) !important;
+}
+
+/* ---------- Hero ---------- */
+.hw-hero {
+    padding: 88px 0 72px;
+    text-align: center;
+}
+
+.hw-hero h1 {
+    max-width: 17ch;
+    margin: 0 auto;
+    font-family: var(--o-serif) !important;
+    font-weight: 300 !important;
+    font-size: clamp(44px, 7vw, 84px) !important;
+    line-height: 1.04 !important;
+    letter-spacing: -0.02em !important;
+    color: var(--o-ink) !important;
+}
+
+.hw-lede {
+    max-width: 56ch;
+    margin: 24px auto 0;
+    font-size: 19px;
+    line-height: 1.55;
+    color: var(--o-stone) !important;
+}
+
+/* ---------- Four-step story ---------- */
+.hw-steps {
+    display: grid;
+    gap: 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.hw-step {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 56px;
+    align-items: center;
+    padding: 64px 0;
+    border-top: 1px solid var(--o-hair);
+}
+
+.hw-step:last-child {
+    border-bottom: 1px solid var(--o-hair);
+}
+
+.hw-step:nth-child(even) .hw-step-text {
+    order: 2;
+}
+
+.hw-num {
+    display: block;
+    margin-bottom: 14px;
+    font-family: var(--o-serif);
+    font-size: 40px;
+    font-weight: 300;
+    line-height: 1;
+    color: var(--o-gold);
+}
+
+.hw-step-title {
+    margin: 0 0 16px !important;
+    font-family: var(--o-serif) !important;
+    font-weight: 400 !important;
+    font-size: clamp(28px, 3.2vw, 38px) !important;
+    line-height: 1.15 !important;
+    color: var(--o-ink) !important;
+}
+
+.hw-step-text p {
+    margin: 0;
+    max-width: 44ch;
+    font-size: 17px;
+    line-height: 1.65;
+    color: var(--o-stone) !important;
+}
+
+.hw-art {
+    margin: 0;
+    padding: 28px;
+    background: var(--o-surface);
+    border: 1px solid var(--o-hair);
+    border-radius: 24px;
+}
+
+.hw-art svg {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+/* ---------- Under the hood ---------- */
+.hw-hood {
+    padding: 48px 0 96px;
+}
+
+.hw-hood h2 {
+    max-width: 22ch;
+    margin: 0 0 40px !important;
+    font-family: var(--o-serif) !important;
+    font-weight: 300 !important;
+    font-size: clamp(34px, 4.6vw, 52px) !important;
+    line-height: 1.1 !important;
+    color: var(--o-ink) !important;
+}
+
+.hw-cards {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px;
+}
+
+.hw-card {
+    min-width: 0;
+    padding: 32px 28px;
+    background: var(--o-surface) !important;
+    border: 1px solid var(--o-hair) !important;
+    border-radius: 24px;
+    box-shadow: none !important;
+}
+
+.hw-card h3 {
+    margin: 0 0 12px !important;
+    font: 600 20px/1.25 var(--font-sans) !important;
+    color: var(--o-ink) !important;
+}
+
+.hw-card p {
+    margin: 0;
+    font-size: 16px;
+    line-height: 1.6;
+    color: var(--o-stone) !important;
+}
+
+/* ---------- CTA band (dark) ---------- */
+.zb-band {
+    max-width: 1080px;
+    margin: 0 auto 96px;
+    padding: 0 16px;
+}
+
+.zb-band-inner {
+    padding: 72px 32px;
+    border-radius: 24px;
+    background: var(--o-ink-band);
+    text-align: center;
+}
+
+.zb-band h2 {
+    max-width: 18ch;
+    margin: 0 auto 16px !important;
+    font-family: var(--o-serif) !important;
+    font-weight: 300 !important;
+    font-size: clamp(34px, 5vw, 60px) !important;
+    line-height: 1.08 !important;
+    color: #ffffff !important;
+}
+
+.zb-band p {
+    max-width: 48ch;
+    margin: 0 auto 32px;
+    font-size: 18px;
+    line-height: 1.55;
+    color: #cfcac2 !important;
+}
+
+.zb-band-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+}
+
+.zb-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 48px;
+    padding: 0 24px;
+    border: 1px solid transparent;
+    border-radius: 9999px;
+    font: 600 15px/1 var(--font-sans);
+    text-decoration: none;
+}
+
+.zb-btn-blue {
+    background: var(--o-blue);
+    color: #ffffff !important;
+}
+
+.zb-btn-blue:hover {
+    background: var(--o-blue-dark);
+}
+
+.zb-btn-line {
+    border-color: rgba(255, 255, 255, 0.4);
+    color: #ffffff !important;
+}
+
+.zb-btn-line:hover {
+    border-color: #ffffff;
+}
+
+.zb-btn:focus-visible {
+    outline: 2px solid #ffffff;
+    outline-offset: 3px;
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 900px) {
+    .hw-step {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 32px;
+        padding: 48px 0;
+    }
+
+    .hw-step:nth-child(even) .hw-step-text {
+        order: 0;
+    }
+
+    .hw-cards {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media (max-width: 480px) {
+    .hw-hero {
+        padding: 56px 0 48px;
+    }
+
+    .hw-hero h1 {
+        font-size: 44px !important;
+    }
+
+    .hw-lede {
+        font-size: 17px;
+    }
+
+    .hw-art {
+        padding: 16px;
+        border-radius: 20px;
+    }
+
+    .hw-hood {
+        padding: 24px 0 72px;
+    }
+
+    .hw-card {
+        padding: 26px 22px;
+    }
+
+    .zb-band {
+        margin-bottom: 72px;
+    }
+
+    .zb-band-inner {
+        padding: 48px 22px;
+    }
+}
+
+/* Shared header: keep the action row inside a 390px phone (markup unchanged). */
+@media (max-width: 480px) {
+    .mkt-nav-actions {
+        gap: 6px;
+    }
+
+    .mkt-nav-actions > .mkt-nav-login {
+        display: none;
+    }
+}

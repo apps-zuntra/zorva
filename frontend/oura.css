@@ -1,0 +1,271 @@
+/* Oura-inspired theme (VoltAgent/awesome-design-md oura/DESIGN.md).
+   Warm-paper canvas, thin high-contrast serif display, grotesque body,
+   pill buttons, 24px cards, a single action-blue CTA, ink footer band.
+   Fraunces/Inter stand in for the proprietary Editorial New / AkkuratLL.
+   Loaded LAST on every page. */
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,100;9..144,300;9..144,400&display=swap');
+
+:root {
+    --o-blue: #1c1b1a;
+    --o-blue-dark: #34322f;
+    --o-stone: #4a4741;
+    --o-canvas: #f7f1e8;
+    --o-surface: #ffffff;
+    --o-grey: #ececec;
+    --o-silver: #cccac7;
+    --o-ink: #1c1b1a;
+    --o-ink-band: #19191c;
+    --o-ash: #838280;
+    --o-mute: #a8a5a0;
+    --o-hair: #e1dcd3;
+    --o-error: #e33a22;
+    --o-gold: #af751b;
+    --o-olive: #5c6f5d;
+    --o-serif: 'Fraunces', 'Newsreader', Georgia, serif;
+    --o-shadow: 0 8px 30px rgba(74, 71, 65, .10);
+
+    --bg-site: var(--o-canvas);
+    --bg-main: var(--o-canvas);
+    --bg-card: var(--o-surface);
+    --bg-card-hover: #fbf8f3;
+    --bg-input: var(--o-surface);
+    --border-color: var(--o-hair);
+    --border-focus: var(--o-blue);
+    --text-main: var(--o-ink);
+    --text-muted: var(--o-ash);
+    --primary: var(--o-blue);
+    --primary-hover: var(--o-blue-dark);
+    --radius-sm: 8px;
+    --radius-md: 12px;
+    --radius-lg: 24px;
+    --font-sans: 'Inter', 'Hanken Grotesk', -apple-system, 'Helvetica Neue', Arial, sans-serif;
+}
+
+html, body, body.mkt-body, body:not(.mkt-body) { background: var(--o-canvas) !important; color: var(--o-ink); }
+::selection { background: var(--o-blue); color: #fff; }
+
+/* ---------- Display type: thin serif ---------- */
+.mkt-hero-title, .mkt-page-title, .mkt-pricing-title, .mkt-section-title,
+.mkt-banner-title, .mkt-cta-title, .mkt-how-title, .mkt-integration-title,
+.features-hero h1, h1 {
+    font-family: var(--o-serif) !important;
+    font-weight: 300 !important;
+    text-transform: none !important;
+    letter-spacing: -0.01em !important;
+    line-height: 1.08 !important;
+    color: var(--o-ink) !important;
+    white-space: normal !important;
+    max-width: 100% !important;
+}
+.mkt-hero-title { font-size: clamp(48px, 8vw, 110px) !important; }
+.mkt-page-title, .mkt-pricing-title, .mkt-section-title, .mkt-how-title,
+.mkt-integration-title, .mkt-cta-title, #features .mkt-section-title {
+    font-size: clamp(34px, 5vw, 68px) !important;
+}
+.mkt-banner-title { font-size: clamp(30px, 3.6vw, 48px) !important; }
+.mkt-hero-subdescription, .mkt-hero-description, .mkt-section-subtitle, .mkt-page-subtitle,
+.mkt-pricing-subtitle, .mkt-how-subtitle, .mkt-integration-subtitle, .features-hero p {
+    font-family: var(--o-serif); font-weight: 300 !important; color: var(--o-stone) !important; opacity: 1;
+}
+h2, h3, h4, .mkt-card-title, .mkt-platform-card-title, .mkt-step-title,
+.mkt-workflow-tech-title, .card-title { color: var(--o-ink) !important; font-weight: 500; }
+p, .mkt-card-desc, .mkt-platform-card-desc, .card-desc, li, label { color: var(--o-stone); }
+.mkt-section-tag, .mkt-platform-label, .eyebrow {
+    text-transform: uppercase; font-weight: 700; font-size: 12px; letter-spacing: 1px; color: var(--o-ink) !important;
+}
+
+/* ---------- Nav ---------- */
+.mkt-nav { background: var(--o-canvas) !important; border-bottom: 1px solid var(--o-hair) !important; box-shadow: none !important; backdrop-filter: none !important; }
+.mkt-brand-name { color: var(--o-stone) !important; font-weight: 600; letter-spacing: .18em; }
+.mkt-nav-link { color: var(--o-stone) !important; font-weight: 400; font-size: 14px; }
+.mkt-nav-link:hover, .mkt-nav-link.active { color: var(--o-ink) !important; }
+.mkt-nav-profile-btn { background: var(--o-surface) !important; border: 1px solid var(--o-hair) !important; color: var(--o-stone) !important; border-radius: 9999px !important; }
+.mkt-profile-dropdown { background: var(--o-surface) !important; border: 1px solid var(--o-hair) !important; border-radius: 16px !important; box-shadow: var(--o-shadow) !important; }
+
+/* ---------- Buttons: pills; blue primary, stone secondary ---------- */
+.btn, .mkt-btn, .btn-primary, .btn-secondary, .btn-ghost, .btn-danger, .btn-warning,
+.mkt-btn-primary, .mkt-btn-secondary, .mkt-nav-login, button[type="submit"], .auth-submit-btn {
+    border-radius: 9999px !important; font-weight: 600 !important; box-shadow: none !important; text-shadow: none !important;
+}
+.btn-primary, .mkt-btn-primary, button[type="submit"], .auth-submit-btn {
+    background: var(--o-blue) !important; color: #fff !important; border: 1px solid var(--o-blue) !important;
+}
+.btn-primary:hover:not(:disabled), .mkt-btn-primary:hover, button[type="submit"]:hover, .auth-submit-btn:hover {
+    background: var(--o-blue-dark) !important; border-color: var(--o-blue-dark) !important; transform: none !important;
+}
+.btn-secondary, .mkt-btn-secondary { background: var(--o-stone) !important; color: #fff !important; border: 1px solid var(--o-stone) !important; }
+.btn-secondary:hover:not(:disabled), .mkt-btn-secondary:hover { background: var(--o-ink) !important; }
+.btn-ghost, .mkt-nav-login { background: transparent !important; color: var(--o-stone) !important; border: 1px solid var(--o-stone) !important; }
+.btn-ghost:hover, .mkt-nav-login:hover { background: var(--o-stone) !important; color: #fff !important; }
+.btn-danger { background: var(--o-error) !important; color: #fff !important; border-color: var(--o-error) !important; }
+
+/* ---------- Cards: white, hairline, 24px ---------- */
+.card, .mkt-card, .mkt-platform-card, .mkt-workflow-card, .profile-card, .toolbar-card,
+.tabs-card, .audio-player-card, .auth-card, .mkt-pricing-card, .pricing-card {
+    background: var(--o-surface) !important; border: 1px solid var(--o-hair) !important;
+    border-radius: 24px !important; box-shadow: none !important; color: var(--o-ink);
+}
+.mkt-pricing-card.mkt-card-popular { background: var(--o-surface) !important; border: 2px solid var(--o-stone) !important; box-shadow: var(--o-shadow) !important; }
+.mkt-hero-glow { display: none !important; }
+
+/* ---------- Inputs ---------- */
+input, select, textarea {
+    background: var(--o-surface) !important; color: var(--o-ink) !important;
+    border: 1px solid var(--o-silver) !important; border-radius: 12px !important;
+}
+input:focus, select:focus, textarea:focus { border-color: var(--o-blue) !important; outline: 2px solid rgba(175,117,11,.25) !important; box-shadow: none !important; }
+input::placeholder, textarea::placeholder { color: var(--o-mute); }
+
+/* ---------- Badges, pills, toggles ---------- */
+.badge, .chip, .mkt-badge, .mkt-pricing-badge, .popular-badge { border-radius: 9999px !important; font-weight: 700; }
+.mkt-toggle-pill, .mkt-toggle-btn { border-radius: 9999px !important; }
+.mkt-toggle-pill { background: var(--o-surface) !important; border: 1px solid var(--o-silver) !important; }
+.mkt-toggle-btn { color: var(--o-stone) !important; }
+.mkt-toggle-btn.active { background: var(--o-stone) !important; color: #fff !important; }
+
+/* ---------- Surfaces: cream everywhere, ink footer ---------- */
+.mkt-hero, .mkt-section, .mkt-section-alt, .mkt-workspace-section, main, .auth-page-wrapper,
+.features-page, .features-hero, .features-grid-container, .mkt-platform-strip, .mkt-pricing-section,
+.mkt-platform-integration-section, .mkt-how-it-works-section, .app-container, .app-header,
+.mkt-workspace-banner, .mkt-workspace-banner-content { background: var(--o-canvas) !important; }
+.mkt-section-alt { background: #f1e9dd !important; }
+.mkt-footer { background: var(--o-ink-band) !important; border-top: 0 !important; }
+.mkt-footer, .mkt-footer * { color: var(--o-mute); }
+.mkt-footer .mkt-brand-name, .mkt-footer-col-title { color: #fff !important; }
+.mkt-footer a:hover { color: #fff; }
+
+/* ---------- Page wrappers that hard-code black ---------- */
+.features-page, .platforms-page, .hiw-page, .how-it-works-page, body > main, .hiw-container,
+[class*="platforms-"][class$="page"], [class^="hiw-"][class$="container"] { background: var(--o-canvas) !important; }
+.features-panel, .features-preview-history { background: var(--o-surface) !important; border: 1px solid var(--o-hair) !important; border-radius: 24px !important; box-shadow: none !important; }
+.features-panel-title, .features-hero-title { color: var(--o-ink) !important; }
+.features-hero-title { font-family: var(--o-serif) !important; font-weight: 300 !important; }
+.features-panel-desc, .features-hero-subtitle { color: var(--o-stone) !important; }
+.features-panel-num { color: var(--o-ash) !important; }
+.features-waveform-bar { background: var(--o-stone) !important; }
+.features-waveform-dot { background: var(--o-error) !important; }
+.features-history-bar { background: var(--o-hair) !important; }
+
+/* CTA band = Oura "ink world" */
+.mkt-cta-banner { background: var(--o-ink-band) !important; border-radius: 40px !important; box-shadow: none !important; border: 0 !important; }
+.mkt-cta-banner .mkt-cta-title { color: #fff !important; }
+.mkt-cta-banner .mkt-cta-desc, .mkt-cta-banner p { color: var(--o-mute) !important; }
+.mkt-cta-banner .mkt-btn-secondary { background: var(--o-canvas) !important; color: var(--o-stone) !important; border-color: var(--o-canvas) !important; }
+
+/* Pricing */
+.mkt-price-val, .mkt-price-currency { color: var(--o-ink) !important; }
+.mkt-price-period, .mkt-pricing-card-desc, .mkt-price-billing { color: var(--o-ash) !important; }
+.mkt-pricing-card li, .mkt-pricing-card li span, .mkt-pricing-card span { color: var(--o-stone); }
+.mkt-pricing-card .mkt-badge-popular, .mkt-popular-badge { background: var(--o-stone) !important; color: #fff !important; }
+.mkt-toggle-pill { background: var(--o-surface) !important; }
+.mkt-toggle-btn { color: var(--o-stone) !important; background: transparent !important; }
+.mkt-toggle-btn.active { background: var(--o-stone) !important; color: #fff !important; }
+
+/* Workspace / app panels */
+.step-label, .mkt-step-label, .hiw-step-desc, .item-url, .auth-terms, .badge { color: var(--o-ash) !important; }
+.toolbar-title, .tab-btn.active, .tab-content strong, .tab-content li, strong { color: var(--o-ink) !important; }
+.tab-btn { color: var(--o-stone) !important; }
+.tab-btn.active { background: var(--o-canvas) !important; border-color: var(--o-silver) !important; border-radius: 9999px !important; }
+.badge-completed { color: var(--o-olive) !important; border-color: var(--o-olive) !important; background: #eef1e6 !important; }
+.auth-divider span, .auth-divider, [class*="divider"] span { color: var(--o-ash) !important; background: transparent !important; }
+.mkt-step-title, .hiw-step-title { color: var(--o-ink) !important; }
+
+.platforms-integration-centered, .hiw-timeline-section { background: var(--o-canvas) !important; }
+.features-card { background: var(--o-surface) !important; border: 1px solid var(--o-hair) !important; border-radius: 24px !important; box-shadow: none !important; }
+.features-card-title { color: var(--o-ink) !important; }
+.features-card p, .features-card-desc { color: var(--o-stone) !important; }
+.features-waveform-timer, .features-history-header, .features-history-header * { color: var(--o-stone) !important; }
+.mkt-toggle-pill .mkt-toggle-btn:not(.active) { color: var(--o-stone) !important; }
+.mkt-toggle-pill, .mkt-toggle-pill * { text-shadow: none; }
+.mkt-page-title, .mkt-page-subtitle { background: transparent !important; }
+
+.mkt-page-hero, .mkt-page-hero-container { background: var(--o-canvas) !important; }
+.mkt-pricing-toggle { background: var(--o-surface) !important; border: 1px solid var(--o-silver) !important; box-shadow: none !important; }
+.mkt-pricing-toggle .mkt-toggle-pill { background: var(--o-stone) !important; border: 0 !important; box-shadow: none !important; }
+.mkt-pricing-toggle .mkt-toggle-btn, .mkt-pricing-toggle .mkt-toggle-btn.active { background: transparent !important; }
+.mkt-pricing-toggle .mkt-toggle-btn { color: var(--o-stone) !important; }
+.mkt-pricing-toggle .mkt-toggle-btn.active { color: #fff !important; }
+.mkt-save-badge { background: #eef1e6 !important; color: var(--o-olive) !important; border: 1px solid var(--o-olive) !important; }
+.mkt-check-icon { color: var(--o-olive) !important; }
+.mkt-pricing-card.mkt-card-popular .mkt-popular-badge, .mkt-popular-tag { box-shadow: none !important; }
+
+/* ---------- Details: earth-tone accents instead of red ---------- */
+.waveform-bar { background: var(--o-gold) !important; }
+.transcription-mock-box { background: var(--o-canvas) !important; border: 1px solid var(--o-hair) !important; border-radius: 12px !important; }
+.transcription-mock-box, .transcription-entry { color: var(--o-ink) !important; }
+.transcription-timestamp { color: var(--o-gold) !important; }
+.features-card-full span, .features-card span { color: var(--o-stone); }
+.features-card svg { color: var(--o-stone); }
+.auth-brand-logo { background: var(--o-stone) !important; box-shadow: none !important; border-radius: 16px !important; }
+.auth-card a, .auth-footer a, a.auth-link, .auth-switch a { color: var(--o-stone) !important; text-decoration: underline; font-weight: 600; }
+.tab-content li, .tab-content p, .tab-content span, #summary-content li, .markdown-body li, .markdown-body p { color: var(--o-stone) !important; }
+.tab-content strong, .markdown-body strong, .markdown-body h1, .markdown-body h2, .markdown-body h3 { color: var(--o-ink) !important; }
+.btn-danger:disabled, .btn-danger[disabled] { opacity: .5; }
+.item-title, .meeting-item-title { color: var(--o-ink) !important; }
+.browser-indicator-item, .browser-indicator-item span, .browser-indicator-icon { color: var(--o-stone) !important; opacity: 1 !important; }
+.browser-indicators { border-top-color: var(--o-hair) !important; }
+
+/* ---------- Home pictures ---------- */
+.mkt-hero { min-height: 0 !important; padding-bottom: 0 !important; align-items: flex-start !important; }
+.o-hero-figure { width: 100%; max-width: 1100px; margin: 56px auto 0; }
+.o-hero-figure img { display: block; width: 100%; height: auto; border-radius: 32px; }
+.o-pictures { background: var(--o-canvas); padding: 96px 32px; }
+.o-pictures-grid { max-width: 1200px; margin: 0 auto; display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+.o-picture { background: var(--o-surface); border: 1px solid var(--o-hair); border-radius: 24px; overflow: hidden; }
+.o-picture img { display: block; width: 100%; height: auto; }
+.o-picture figcaption { padding: 20px 24px 28px; color: var(--o-stone); font-size: 16px; line-height: 1.5; }
+.o-picture .eyebrow { display: block; margin-bottom: 6px; }
+@media (max-width: 900px) { .o-pictures-grid { grid-template-columns: 1fr; } .o-hero-figure { margin-top: 32px; } .o-pictures { padding: 56px 20px; } }
+
+/* ---------- No eyebrow labels, no forced uppercase ---------- */
+[class*="eyebrow"], .mkt-section-tag, .mkt-platform-label { display: none !important; }
+.mkt-body *, body * { text-transform: none !important; }
+
+/* ---------- Photography: harmonise with the cream palette ---------- */
+.o-photo, .o-banner { margin: 0; overflow: hidden; border-radius: 32px; background: var(--o-hair); }
+.o-photo img, .o-banner img { display: block; width: 100%; height: 100%; object-fit: cover; filter: sepia(.14) saturate(.92) contrast(.98); }
+.o-split-grid { display: grid; grid-template-columns: 1.1fr 1fr; gap: 64px; align-items: center; }
+.o-split-reverse { grid-template-columns: .8fr 1fr; }
+.o-split-reverse .o-photo { order: 2; }
+.o-split-copy p { font-size: 18px; line-height: 1.6; color: var(--o-stone); margin: 16px 0 28px; max-width: 46ch; }
+.o-photo { aspect-ratio: 4 / 3; }
+.o-photo-tall { aspect-ratio: 4 / 5; max-height: 640px; }
+.o-banner { max-width: 1200px; height: clamp(240px, 36vw, 460px); margin: 0 auto 96px; }
+@media (max-width: 860px) {
+  .o-split-grid, .o-split-reverse { grid-template-columns: 1fr; gap: 28px; }
+  .o-split-reverse .o-photo { order: 0; }
+  .o-banner { margin: 0 20px 64px; border-radius: 24px; }
+}
+.o-split-copy .mkt-btn { padding: 13px 26px; font-size: 15px; line-height: 1.2; display: inline-flex; align-items: center; justify-content: center; }
+.ft-art .o-photo-img { width: 100%; height: 100%; max-height: 520px; object-fit: cover; border-radius: 28px; filter: sepia(.14) saturate(.92) contrast(.98); }
+
+/* ---------- One button size system (fixes squashed buttons) ---------- */
+.mkt-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 13px 26px; font-size: 15px; font-weight: 600; line-height: 1.2; min-height: 46px; border-radius: 9999px; text-decoration: none; white-space: nowrap; cursor: pointer; }
+.mkt-btn-sm { padding: 9px 18px; min-height: 38px; font-size: 14px; }
+.mkt-btn-lg { padding: 15px 32px; min-height: 54px; font-size: 16px; }
+.mkt-btn-secondary { background: var(--o-surface) !important; color: var(--o-ink) !important; border: 1px solid var(--o-silver) !important; }
+.mkt-btn-secondary:hover { background: var(--o-canvas) !important; color: var(--o-ink) !important; }
+.mkt-btn-primary { background: var(--o-blue) !important; color: #fff !important; border: 1px solid var(--o-blue) !important; }
+.mkt-btn-primary:hover { background: var(--o-blue-dark) !important; border-color: var(--o-blue-dark) !important; }
+.mkt-cta-banner .mkt-btn-secondary, .o-dark .mkt-btn-secondary { background: transparent !important; color: #fff !important; border-color: rgba(255,255,255,.55) !important; }
+
+/* ---------- Rich ink palette for actions (decided after colour R&D) ---------- */
+:root { --o-accent: #af751b; }
+:focus-visible { outline: 2px solid var(--o-accent) !important; outline-offset: 2px; }
+.mkt-btn-primary, .btn-primary { background: #1c1b1a !important; border-color: #1c1b1a !important; color: #fff !important; box-shadow: 0 1px 0 rgba(255,255,255,.08) inset, 0 6px 16px rgba(28,27,26,.18) !important; }
+.mkt-btn-primary:hover, .btn-primary:hover:not(:disabled) { background: #34322f !important; border-color: #34322f !important; transform: translateY(-1px); }
+.mkt-btn-secondary, .mkt-nav-login, .btn-ghost { background: transparent !important; color: #1c1b1a !important; border: 1px solid #1c1b1a !important; box-shadow: none !important; }
+.mkt-btn-secondary:hover, .mkt-nav-login:hover, .btn-ghost:hover { background: #1c1b1a !important; color: #fff !important; }
+/* on dark bands the primary flips to cream so it still pops */
+.mkt-cta-banner .mkt-btn-primary, .o-dark .mkt-btn-primary, [class*="final"] .mkt-btn-primary, [class*="band"] .mkt-btn-primary { background: #f7f1e8 !important; color: #1c1b1a !important; border-color: #f7f1e8 !important; }
+.mkt-cta-banner .mkt-btn-primary:hover, [class*="final"] .mkt-btn-primary:hover, [class*="band"] .mkt-btn-primary:hover { background: #fff !important; }
+::selection { background: #1c1b1a; color: #fff; }
+
+/* account dropdown readable on its white panel */
+.mkt-profile-dropdown, .mkt-profile-dropdown * { color: #1c1b1a; }
+.mkt-profile-email, .mkt-profile-dropdown .muted { color: #838280 !important; }
+.mkt-profile-item { border-radius: 10px; }
+.mkt-profile-item:hover { background: #f7f1e8 !important; }
+.mkt-profile-item-logout, .mkt-profile-item-logout * { color: #e33a22 !important; }
+.mkt-profile-divider { background: #e1dcd3 !important; border-color: #e1dcd3 !important; }
+.mkt-pricing-toggle .mkt-toggle-pill { background: #1c1b1a !important; }

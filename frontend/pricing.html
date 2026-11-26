@@ -4,10 +4,13 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Pricing — ZORVA</title>
+    <meta name="description" content="Zorva pricing: start free, upgrade to Professional or Enterprise when meetings pile up. Monthly or annual billing.">
     <link rel="stylesheet" href="/static/style.css?v=2.3">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/oura.css?v=1.2">
+    <link rel="stylesheet" href="/static/pricing-new.css?v=1.2">
 </head>
 <body class="mkt-body">
 
@@ -27,6 +30,7 @@
 
             <div class="mkt-nav-actions">
                 <a href="/login" class="mkt-nav-login">Log in</a>
+                <a href="/app/" class="mkt-nav-login">Open app</a>
                 <a href="/signup" class="mkt-btn mkt-btn-sm mkt-btn-primary">Get started</a>
 
                 <!-- Profile Menu Container -->
@@ -129,247 +133,143 @@
         </div>
     </header>
 
-    <!-- Pricing Section (Premium Interactive 3-Card Grid & Annual Toggle) -->
-    <section class="mkt-section mkt-pricing-section" id="pricing">
-        <div class="mkt-section-container">
-            <div class="mkt-pricing-header">
-                <h2 class="mkt-pricing-title">Simple, Transparent Pricing</h2>
-                <p class="mkt-pricing-subtitle">
-                    Choose the plan that works for you.<br>
-                    All plans include access to the Zorva meeting automation platform.
-                </p>
-            </div>
 
-            <!-- Billing Frequency Toggle -->
+    <main class="pp-main">
+    <section class="pp-hero">
+        <div class="pp-wrap">
+            <h1>Start with a notepad. Upgrade when meetings pile up.</h1>
+            <p class="pp-lede">Every plan gives you the same notes-first editor. The difference is how many meetings Zorva can join for you, how far back your history goes, and what your team gets.</p>
+        </div>
+    </section>
+
+    <section class="mkt-section mkt-pricing-section" id="pricing">
+        <div class="mkt-section-container pp-wrap">
             <div class="mkt-pricing-toggle-wrap">
                 <div class="mkt-pricing-toggle" role="radiogroup" aria-label="Billing frequency">
-                    <button type="button" class="mkt-toggle-btn active" data-billing="monthly" role="radio"
-                        aria-checked="true">
-                        Monthly
-                    </button>
-                    <button type="button" class="mkt-toggle-btn" data-billing="annual" role="radio"
-                        aria-checked="false">
+                    <button type="button" class="mkt-toggle-btn active" data-billing="monthly" role="radio" aria-checked="true">Monthly</button>
+                    <button type="button" class="mkt-toggle-btn" data-billing="annual" role="radio" aria-checked="false">
                         Annual
                         <span class="mkt-save-badge">Save 20%</span>
                     </button>
                     <div class="mkt-toggle-pill" aria-hidden="true"></div>
                 </div>
-                <canvas id="mkt-confetti-canvas" class="mkt-confetti-canvas" aria-hidden="true"></canvas>
             </div>
 
-            <!-- Pricing Cards Grid -->
             <div class="mkt-pricing-grid" id="pricing-cards-container">
-                <!-- Card 1: STARTER -->
-                <div class="mkt-pricing-card" data-plan="starter">
-                    <h3 class="mkt-plan-name">STARTER</h3>
+                <article class="mkt-pricing-card" data-plan="starter">
+                    <h2 class="mkt-plan-name">Starter</h2>
                     <div class="mkt-price-box">
                         <span class="mkt-price-currency" style="display: none;">$</span>
                         <span class="mkt-price-val" data-plan="starter">Free</span>
                         <span class="mkt-price-period">/ month</span>
                     </div>
                     <div class="mkt-price-sublabel" data-plan="starter">Billed monthly</div>
-
-                    <ul class="mkt-pricing-features">
-                        <li>
-                            <svg class="mkt-check-icon" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
-                                <path fill-rule="evenodd"
-                                    d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
-                                    clip-rule="evenodd" />
-                            </svg>
-                            <span>Limited meetings per month</span>
-                        </li>
-                        <li>
-                            <svg class="mkt-check-icon" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
-                                <path fill-rule="evenodd"
-                                    d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
-                                    clip-rule="evenodd" />
-                            </svg>
-                            <span>Automatic meeting joining</span>
-                        </li>
-                        <li>
-                            <svg class="mkt-check-icon" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
-                                <path fill-rule="evenodd"
-                                    d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
-                                    clip-rule="evenodd" />
-                            </svg>
-                            <span>Meeting audio capture</span>
-                        </li>
-                        <li>
-                            <svg class="mkt-check-icon" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
-                                <path fill-rule="evenodd"
-                                    d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
-                                    clip-rule="evenodd" />
-                            </svg>
-                            <span>Meeting transcription</span>
-                        </li>
-                        <li>
-                            <svg class="mkt-check-icon" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
-                                <path fill-rule="evenodd"
-                                    d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
-                                    clip-rule="evenodd" />
-                            </svg>
-                            <span>Basic AI meeting summaries</span>
-                        </li>
-                        <li>
-                            <svg class="mkt-check-icon" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
-                                <path fill-rule="evenodd"
-                                    d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
-                                    clip-rule="evenodd" />
-                            </svg>
-                            <span>Meeting history</span>
-                        </li>
-                    </ul>
-
-                    <hr class="mkt-pricing-divider">
+                    <p class="mkt-pricing-card-desc">For individuals trying out a notes-first way to run meetings.</p>
                     <a href="/signup" class="mkt-btn-pricing mkt-btn-secondary">Start Free Trial</a>
-                    <p class="mkt-pricing-card-desc">For individuals exploring automated meeting assistance.</p>
-                </div>
+                    <hr class="mkt-pricing-divider">
+                    <ul class="mkt-pricing-features">
+                        <li><svg class="mkt-check-icon" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" /></svg><span>Notes-first editor</span></li>
+                        <li><svg class="mkt-check-icon" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" /></svg><span>Limited meetings per month</span></li>
+                        <li><svg class="mkt-check-icon" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" /></svg><span>Automatic joining and transcription</span></li>
+                        <li><svg class="mkt-check-icon" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" /></svg><span>Basic AI summaries</span></li>
+                        <li><svg class="mkt-check-icon" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" /></svg><span>Folders and meeting history</span></li>
+                    </ul>
+                </article>
 
-                <!-- Card 2: PROFESSIONAL (Popular Highlight) -->
-                <div class="mkt-pricing-card mkt-card-popular" data-plan="professional">
+                <article class="mkt-pricing-card mkt-card-popular" data-plan="professional">
                     <span class="mkt-popular-badge">Popular</span>
-                    <h3 class="mkt-plan-name">PROFESSIONAL</h3>
+                    <h2 class="mkt-plan-name">Professional</h2>
                     <div class="mkt-price-box">
                         <span class="mkt-price-currency">$</span>
                         <span class="mkt-price-val" data-plan="professional">10</span>
                         <span class="mkt-price-period">/ month</span>
                     </div>
                     <div class="mkt-price-sublabel" data-plan="professional">Billed monthly</div>
-
-                    <ul class="mkt-pricing-features">
-                        <li>
-                            <svg class="mkt-check-icon" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
-                                <path fill-rule="evenodd"
-                                    d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
-                                    clip-rule="evenodd" />
-                            </svg>
-                            <span>Higher monthly meeting allowance</span>
-                        </li>
-                        <li>
-                            <svg class="mkt-check-icon" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
-                                <path fill-rule="evenodd"
-                                    d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
-                                    clip-rule="evenodd" />
-                            </svg>
-                            <span>Automatic meeting joining</span>
-                        </li>
-                        <li>
-                            <svg class="mkt-check-icon" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
-                                <path fill-rule="evenodd"
-                                    d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
-                                    clip-rule="evenodd" />
-                            </svg>
-                            <span>Full meeting transcription</span>
-                        </li>
-                        <li>
-                            <svg class="mkt-check-icon" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
-                                <path fill-rule="evenodd"
-                                    d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
-                                    clip-rule="evenodd" />
-                            </svg>
-                            <span>AI-generated summaries and notes</span>
-                        </li>
-                        <li>
-                            <svg class="mkt-check-icon" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
-                                <path fill-rule="evenodd"
-                                    d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
-                                    clip-rule="evenodd" />
-                            </svg>
-                            <span>Searchable meeting history</span>
-                        </li>
-                        <li>
-                            <svg class="mkt-check-icon" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
-                                <path fill-rule="evenodd"
-                                    d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
-                                    clip-rule="evenodd" />
-                            </svg>
-                            <span>Audio playback</span>
-                        </li>
-                        <li>
-                            <svg class="mkt-check-icon" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
-                                <path fill-rule="evenodd"
-                                    d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
-                                    clip-rule="evenodd" />
-                            </svg>
-                            <span>Markdown, JSON and ZIP exports</span>
-                        </li>
-                    </ul>
-
-                    <hr class="mkt-pricing-divider">
+                    <p class="mkt-pricing-card-desc">For people who run several meetings a week and want every decision traceable.</p>
                     <a href="/signup" class="mkt-btn-pricing mkt-btn-primary">Get Started</a>
-                    <p class="mkt-pricing-card-desc">For professionals with frequent meetings.</p>
-                </div>
+                    <hr class="mkt-pricing-divider">
+                    <ul class="mkt-pricing-features">
+                        <li><svg class="mkt-check-icon" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" /></svg><span>Higher monthly meeting allowance</span></li>
+                        <li><svg class="mkt-check-icon" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" /></svg><span>Full transcripts with audio playback</span></li>
+                        <li><svg class="mkt-check-icon" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" /></svg><span>Templates for recurring meetings</span></li>
+                        <li><svg class="mkt-check-icon" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" /></svg><span>Source quotes on generated lines</span></li>
+                        <li><svg class="mkt-check-icon" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" /></svg><span>Ask questions across your notes</span></li>
+                        <li><svg class="mkt-check-icon" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" /></svg><span>Searchable history</span></li>
+                        <li><svg class="mkt-check-icon" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" /></svg><span>Export as Markdown, JSON or ZIP</span></li>
+                    </ul>
+                </article>
 
-                <!-- Card 3: ENTERPRISE -->
-                <div class="mkt-pricing-card" data-plan="enterprise">
-                    <h3 class="mkt-plan-name">ENTERPRISE</h3>
+                <article class="mkt-pricing-card" data-plan="enterprise">
+                    <h2 class="mkt-plan-name">Enterprise</h2>
                     <div class="mkt-price-box">
                         <span class="mkt-price-currency">$</span>
                         <span class="mkt-price-val" data-plan="enterprise">30</span>
                         <span class="mkt-price-period">/ month</span>
                     </div>
                     <div class="mkt-price-sublabel" data-plan="enterprise">Billed monthly</div>
-
-                    <ul class="mkt-pricing-features">
-                        <li>
-                            <svg class="mkt-check-icon" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
-                                <path fill-rule="evenodd"
-                                    d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
-                                    clip-rule="evenodd" />
-                            </svg>
-                            <span>Everything in Professional</span>
-                        </li>
-                        <li>
-                            <svg class="mkt-check-icon" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
-                                <path fill-rule="evenodd"
-                                    d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
-                                    clip-rule="evenodd" />
-                            </svg>
-                            <span>Team-oriented usage options</span>
-                        </li>
-                        <li>
-                            <svg class="mkt-check-icon" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
-                                <path fill-rule="evenodd"
-                                    d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
-                                    clip-rule="evenodd" />
-                            </svg>
-                            <span>Higher meeting capacity</span>
-                        </li>
-                        <li>
-                            <svg class="mkt-check-icon" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
-                                <path fill-rule="evenodd"
-                                    d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
-                                    clip-rule="evenodd" />
-                            </svg>
-                            <span>Centralized meeting management</span>
-                        </li>
-                        <li>
-                            <svg class="mkt-check-icon" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
-                                <path fill-rule="evenodd"
-                                    d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
-                                    clip-rule="evenodd" />
-                            </svg>
-                            <span>Customized onboarding</span>
-                        </li>
-                        <li>
-                            <svg class="mkt-check-icon" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
-                                <path fill-rule="evenodd"
-                                    d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
-                                    clip-rule="evenodd" />
-                            </svg>
-                            <span>Priority support</span>
-                        </li>
-                    </ul>
-
-                    <hr class="mkt-pricing-divider">
+                    <p class="mkt-pricing-card-desc">For teams that share meetings and need one place to manage them.</p>
                     <a href="mailto:sales@zorva.ai" class="mkt-btn-pricing mkt-btn-secondary">Contact Sales</a>
-                    <p class="mkt-pricing-card-desc">For teams and organizations managing multiple meetings.</p>
-                </div>
+                    <hr class="mkt-pricing-divider">
+                    <ul class="mkt-pricing-features">
+                        <li><svg class="mkt-check-icon" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" /></svg><span>Everything in Professional</span></li>
+                        <li><svg class="mkt-check-icon" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" /></svg><span>Higher meeting capacity</span></li>
+                        <li><svg class="mkt-check-icon" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" /></svg><span>Longer meeting history</span></li>
+                        <li><svg class="mkt-check-icon" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" /></svg><span>Team features and centralized management</span></li>
+                        <li><svg class="mkt-check-icon" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" /></svg><span>Customized onboarding</span></li>
+                        <li><svg class="mkt-check-icon" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" /></svg><span>Priority support</span></li>
+                    </ul>
+                </article>
             </div>
         </div>
     </section>
 
-    <!-- Marketing Footer (SaaS Multi-Column Layout) -->
+    <section class="pp-faq" aria-labelledby="pp-faq-title">
+        <h2 id="pp-faq-title">Questions, answered plainly</h2>
+
+        <details>
+            <summary>Does Zorva join as a bot?</summary>
+            <p>Yes. Zorva opens the call in its own browser session with its camera and microphone off, and asks to be let in like any other guest. Your host sees it arrive and can decline it.</p>
+        </details>
+
+        <details>
+            <summary>What about privacy?</summary>
+            <p>Transcripts and notes are stored against your account and shown only to you, unless you share them. The audio is turned into text by a speech-to-text model and your notes are written by a language model. Read the privacy policy before you record sensitive meetings, and check your organization's rules first.</p>
+        </details>
+
+        <details>
+            <summary>Which platforms?</summary>
+            <p>Google Meet, Zoom and Microsoft Teams. The Platforms page lists what each one needs from you.</p>
+        </details>
+
+        <details>
+            <summary>Can I export?</summary>
+            <p>Professional and Enterprise can export notes as Markdown, JSON or ZIP. Starter is for trying Zorva out, so export is not included on that plan.</p>
+        </details>
+
+        <details>
+            <summary>What happens to my transcripts?</summary>
+            <p>They stay in your account for as long as you keep them. Export anything you want to keep elsewhere. If you need a transcript removed, contact support and we will handle it.</p>
+        </details>
+
+        <details>
+            <summary>Can I cancel anytime?</summary>
+            <p>Billing is still being finished, so for now cancellation is handled by hand: email sales@zorva.ai and we will end your plan. Annual plans are paid up front, so read the terms before you choose one.</p>
+        </details>
+    </section>
+
+    <section class="zb-band" aria-labelledby="pp-cta-title">
+        <div class="zb-band-inner">
+            <h2 id="pp-cta-title">Take your next meeting down to one page</h2>
+            <p>Start with the free plan, jot a few notes during your next call, and let Zorva merge them with the transcript.</p>
+            <div class="zb-band-actions">
+                <a href="/signup" class="zb-btn zb-btn-blue">Get started</a>
+                <a href="/how-it-works" class="zb-btn zb-btn-line">See how it works</a>
+            </div>
+        </div>
+    </section>
+    </main>
+
+    <!-- Marketing Footer -->
     <footer class="mkt-footer">
         <div class="mkt-footer-container">
             <!-- Main Footer Area -->
@@ -447,4 +347,3 @@
     <script src="/static/profile-menu.js"></script>
 </body>
 </html>
-

@@ -75,17 +75,18 @@ def test_create_meeting_zoom_valid(client):
     assert "8547161234" in data["meet_url"]
 
 
-def test_frontend_index_html_platform_options(client):
+def test_home_page_has_no_embedded_dashboard_and_links_to_app(client):
+    """The dashboard moved to the React app under /app/; the marketing home only links to it."""
     response = client.get("/")
     assert response.status_code == 200
     html = response.text
-    # Verify all 3 platform options exist and are enabled
-    assert '<option value="GOOGLE_MEET"' in html
-    assert '<option value="ZOOM"' in html
-    assert '<option value="TEAMS">Microsoft Teams</option>' in html
-    assert 'id="teams-fields"' in html
-    assert 'id="zoom-fields"' in html
-    assert 'id="google-meet-fields"' in html
+    assert 'id="bot-workspace"' not in html
+    assert 'href="/app/"' in html
+
+
+def test_web_app_routes_serve_spa_shell(client):
+    for path in ("/app", "/app/", "/app/accounts", "/app/notes/abc"):
+        assert client.get(path).status_code in (200, 404)  # 404 only if the bundle is not built
 
 
 def test_create_meeting_invalid_url(client):

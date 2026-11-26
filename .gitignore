@@ -57,3 +57,5 @@ scripts/migrate_legacy_meetings.py
 tests/diagnose_meet_ui.py
 tests/verify_layer2_e2e.py
 tests/verify_real_capture.py
+# private reference screenshots of other products: never ship
+replica/screens/
