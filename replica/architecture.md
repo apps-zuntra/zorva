@@ -1,7 +1,7 @@
 # Architecture: Zorva Notepad (Granola-inspired slice)
 
 ## Stack (existing, kept)
-- Backend: FastAPI + SQLite (`data/meetings.db`), existing transcription (faster-whisper) and Gemini summarization. One DB, no new services. Why: already running, zero new infra.
+- Backend: FastAPI + Supabase Postgres in production (SQLite locally; schema in `supabase/migrations/`), Deepgram Nova-3 transcription with faster-whisper fallback, Gemini summarization. One DB.
 - Web app: React 18 + Vite (`webapp/`), served at `/app/`, build to `frontend/app/`.
 - Marketing: static HTML/CSS in `frontend/`.
 - Auth: existing cookie sessions. Access rule: **one authorization check per query in the data layer** (`user_id` must match the meeting/folder owner); never return another user's rows.

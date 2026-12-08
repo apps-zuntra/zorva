@@ -8,7 +8,7 @@ from app.config import settings
 from app.database import db, BotState, MeetingPlatform
 from app.audio.capture import AudioCapture
 from app.audio.processor import AudioProcessor
-from app.transcription.whisper_service import whisper_service
+from app.transcription.deepgram_service import transcriber as whisper_service
 from app.summarization.ollama_service import ollama_service
 from app.meet.browser import MeetBrowser
 from app.meet.joiner import MeetJoiner, MeetJoinException, MeetAccessDeniedException

@@ -12,15 +12,20 @@ class Settings(BaseSettings):
     app_host: str = "127.0.0.1"
     app_port: int = 8000
     debug: bool = True
+    cors_origins: str = "*"
 
     # Google Meet Bot settings
     bot_display_name: str = "AI Meeting Bot"
     chrome_user_data_dir: str = "./data/browser_profile"
     headless: bool = False
 
-    # Storage and paths
+    # Storage and database ("sqlite" for local dev, "supabase" for production)
     data_dir: str = "./data"
     database_url: str = "sqlite:///./data/meetings.db"
+    db_provider: str = "sqlite"
+    supabase_url: str = ""
+    supabase_db_url: str = ""  # Postgres connection string (Supabase > Connect > Transaction pooler)
+    supabase_service_role_key: str = ""
 
     # Audio Capture settings (Phase 3)
     audio_sample_rate: int = 16000
@@ -28,7 +33,11 @@ class Settings(BaseSettings):
     audio_device_index: Optional[int] = None
     audio_enable_whisper_resample: bool = True
 
-    # Speech-to-Text settings (Phase 4)
+    # Speech-to-Text settings ("deepgram" for production, "whisper" for local fallback)
+    stt_provider: str = "deepgram"
+    deepgram_api_key: str = ""
+    deepgram_model: str = "nova-3"
+    deepgram_language: str = "multi"
     whisper_model: str = "base"
     whisper_device: str = "auto"
     whisper_compute_type: str = "default"
@@ -63,6 +72,10 @@ class Settings(BaseSettings):
     def browser_profile_dir(self) -> Path:
         p = Path(self.chrome_user_data_dir)
         return p if p.is_absolute() else (BASE_DIR / p).resolve()
+
+    @property
+    def database_label(self) -> str:
+        return "supabase-postgres" if self.db_provider.lower() == "supabase" else str(self.db_file_path)
 
     @property
     def db_file_path(self) -> Path:

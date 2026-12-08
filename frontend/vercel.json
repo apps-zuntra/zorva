@@ -40,6 +40,30 @@
             "destination": "https://YOUR-BACKEND-HOST/health"
         },
         {
+            "source": "/folders/:path*",
+            "destination": "https://YOUR-BACKEND-HOST/folders/:path*"
+        },
+        {
+            "source": "/folders",
+            "destination": "https://YOUR-BACKEND-HOST/folders"
+        },
+        {
+            "source": "/chat/:path*",
+            "destination": "https://YOUR-BACKEND-HOST/chat/:path*"
+        },
+        {
+            "source": "/chat",
+            "destination": "https://YOUR-BACKEND-HOST/chat"
+        },
+        {
+            "source": "/templates/:path*",
+            "destination": "https://YOUR-BACKEND-HOST/templates/:path*"
+        },
+        {
+            "source": "/templates",
+            "destination": "https://YOUR-BACKEND-HOST/templates"
+        },
+        {
             "source": "/app/:path*",
             "destination": "/app/index.html"
         },

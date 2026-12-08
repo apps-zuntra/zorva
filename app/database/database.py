@@ -13,7 +13,14 @@ class Database:
         self.db_path = db_path or settings.db_file_path
         self._lock = threading.Lock()
 
-    def _get_connection(self) -> sqlite3.Connection:
+    @property
+    def is_postgres(self) -> bool:
+        return settings.db_provider.lower() == "supabase"
+
+    def _get_connection(self):
+        if self.is_postgres:
+            from app.database.pg import PgConnection
+            return PgConnection(settings.supabase_db_url)
         self.db_path.parent.mkdir(parents=True, exist_ok=True)
         conn = sqlite3.connect(str(self.db_path), check_same_thread=False)
         conn.row_factory = sqlite3.Row
@@ -23,6 +30,12 @@ class Database:
         """Initialize SQLite tables, perform schema migrations safely, and seed defaults."""
         settings.meetings_dir.mkdir(parents=True, exist_ok=True)
         settings.browser_profile_dir.mkdir(parents=True, exist_ok=True)
+
+        if self.is_postgres:
+            from app.database.pg import run_migrations
+            with self._lock:
+                run_migrations(settings.supabase_db_url)
+            return
 
         with self._lock:
             conn = self._get_connection()

@@ -1,187 +1,163 @@
-# AI Meeting Bot
+# Zorva
 
-An AI-powered meeting assistant built with Python, FastAPI, Playwright, Faster-Whisper, and Google Gemini. It automates meeting participation, captures system audio, transcribes conversations, and generates structured meeting notes and summaries.
+**An AI notepad for meetings.** Jot rough notes while a meeting runs. Zorva's bot joins Google Meet, Zoom or
+Microsoft Teams, records and transcribes the call, then turns your notes plus the transcript into clean,
+structured notes you can search, chat with and share.
+
+Zorva is an independent product in the same category as Granola. It shares no code, copy or assets with it.
+
+## Why Zorva
+
+| | Zorva | Typical notepad apps |
+|---|---|---|
+| Your notes steer the AI | Yes: your jottings are the spine of the result | Often transcript-first |
+| Bot joins the call | Meet, Zoom, Teams | Usually local-audio only |
+| Speaker labels | Deepgram diarization | Varies |
+| Templates | Built-in + your own | Limited |
+| Ask across meetings | Yes (chat over a note) | Paid tiers |
+| Your data | Your Supabase project, your keys | Vendor cloud |
 
 ## Features
 
-- Browser automation using Playwright.
-- Automated meeting joining and meeting monitoring.
-- Windows WASAPI loopback audio capture using PyAudioWPatch.
-- Audio processing, normalization, and resampling using NumPy and SciPy.
-- Speech-to-text transcription using Faster-Whisper.
-- AI-generated meeting notes and summaries using Google Gemini.
-- Evidence-based extraction of discussion points, decisions, action items, next steps, and open questions.
-- SQLite database for meeting records.
-- Web dashboard for viewing meeting transcripts, notes, summaries, and audio.
-- Audio playback and Markdown, JSON, and ZIP exports.
-- Meeting history and reprocessing capabilities.
+- **Notepad web app** (`/app`): autosaving notes, one-click *Enhance*, folders, search, trash/restore.
+- **Meeting bot**: Playwright drives Chrome into Meet, Zoom or Teams and records the audio.
+- **Transcription**: Deepgram Nova-3 with speaker diarization and punctuation. Falls back to local
+  faster-whisper automatically if Deepgram is unreachable or unconfigured.
+- **AI notes**: Gemini produces summaries, decisions, action items and open questions, grounded in the transcript.
+- **Templates**: general, 1:1, stand-up, interview, sales call, customer discovery, plus custom templates.
+- **Chat**: ask questions about a meeting and get answers tied to what was said.
+- **Exports**: Markdown, JSON, ZIP; audio playback.
+- **Auth**: email/password with hashed credentials and server-side cookie sessions.
 
-## Technology Stack
+## Architecture
 
-| Component | Technology |
+```
+Browser ──► Vercel (marketing site + React app at /app)
+              │  rewrites /meetings /accounts /folders /chat /templates /health
+              ▼
+        FastAPI backend (one instance: it owns the Chrome bot + audio)
+          ├── Supabase Postgres   users, sessions, meetings, folders, templates
+          ├── Deepgram            speech-to-text (fallback: faster-whisper)
+          ├── Gemini              notes, summaries, chat
+          └── data/ volume        audio, transcripts, notes files
+```
+
+| Layer | Choice |
 |---|---|
-| Backend | Python, FastAPI |
-| ASGI Server | Uvicorn |
-| Browser Automation | Playwright |
-| Audio Capture | PyAudioWPatch, Windows WASAPI |
-| Audio Processing | NumPy, SciPy |
-| Speech Recognition | Faster-Whisper |
-| AI Summarization | Google Gemini API |
-| Database | SQLite |
-| Frontend | HTML, CSS, JavaScript |
-| Testing | Pytest |
+| API | Python 3.10+, FastAPI, Uvicorn |
+| Database | **Supabase Postgres** (SQLite for local dev) |
+| Speech-to-text | **Deepgram** Nova-3 (faster-whisper fallback) |
+| LLM | Google Gemini |
+| Bot | Playwright + Chrome, platform adapters in `app/platforms/` |
+| Web app | React 18 + Vite (`webapp/`, built to `frontend/app/`) |
+| Marketing | Static HTML/CSS (`frontend/`) |
 
-## Project Structure
-
-```text
-ai-meeting-bot/
-├── app/
-│   ├── api/
-│   │   ├── auth.py
-│   │   └── routes.py
-│   ├── audio/
-│   │   ├── base.py
-│   │   ├── capture.py
-│   │   └── processor.py
-│   ├── database/
-│   │   ├── database.py
-│   │   └── models.py
-│   ├── meet/
-│   │   ├── browser.py
-│   │   ├── coordinator.py
-│   │   ├── joiner.py
-│   │   └── monitor.py
-│   ├── platforms/
-│   ├── teams/
-│   ├── zoom/
-│   ├── summarization/
-│   │   ├── base.py
-│   │   ├── evidence.py
-│   │   ├── gemini_service.py
-│   │   └── ollama_service.py
-│   ├── transcription/
-│   │   └── whisper_service.py
-│   ├── config.py
-│   └── main.py
-├── frontend/
-├── tests/
-├── requirements.txt
-├── run.py
-├── run.bat
-├── run.ps1
-└── README.md
-```
-
-## Prerequisites
-
-- Windows (WASAPI loopback) or macOS (optional [BlackHole](https://existential.audio/blackhole/) + `brew install portaudio && pip install pyaudio` for system audio loopback; falls back to mock capture otherwise).
-- Python 3.10 or later.
-- Google Gemini API key.
-- Google Chrome.
-- Internet connection for Gemini API access and browser automation.
-
-## Installation
-
-### 1. Clone the repository
+## Quick start (local)
 
 ```bash
-git clone <YOUR_GITHUB_REPOSITORY_URL>
-cd zorva
-```
-
-### 2. Create and activate a virtual environment
-
-**macOS / Linux:**
-```bash
-python3 -m venv .venv
-source .venv/bin/activate
-```
-
-**Windows (PowerShell):**
-```powershell
-python -m venv .venv
-.\.venv\Scripts\Activate.ps1
-```
-
-### 3. Install dependencies
-
-```bash
-python -m pip install --upgrade pip
+git clone <repo> && cd zorva
+python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
-```
-
-### 4. Install Playwright browser dependencies
-
-```bash
 playwright install chromium
+cp .env.example .env        # add GEMINI_API_KEY (and DEEPGRAM_API_KEY if you have one)
+python run.py               # http://localhost:8000
 ```
 
-### 5. Configure environment variables
+Local defaults to SQLite and works without Deepgram (uses Whisper). See [DEV.md](DEV.md) for the web app dev loop.
 
-Create a `.env` file in the project root.
+## Production setup
 
-```env
-GEMINI_API_KEY=your_gemini_api_key
-GEMINI_MODEL=gemini-3.5-flash
+### 1. Supabase (database)
+1. Create a project at supabase.com.
+2. **Connect → Transaction pooler**: copy the Postgres connection string.
+3. Set in the backend environment:
+   ```
+   DB_PROVIDER=supabase
+   SUPABASE_DB_URL=postgresql://postgres.<ref>:<password>@<region>.pooler.supabase.com:6543/postgres
+   ```
+4. Start the backend. It applies [supabase/migrations/](supabase/migrations/) on boot (idempotent). Or run the SQL
+   yourself with `supabase db push`.
+
+Security model: every table has **Row Level Security enabled with no policies**, so the public anon key can read
+nothing. Only the backend, connecting with the database credential, touches data, and it scopes every query to the
+signed-in user. Never put `SUPABASE_DB_URL` or the service-role key in the frontend.
+
+### 2. Deepgram (speech-to-text)
 ```
-
-Keep your API key private. Never commit your `.env` file to GitHub.
-
-## Running the Application
-
-**macOS / Linux:**
-```bash
-./run.sh
+STT_PROVIDER=deepgram
+DEEPGRAM_API_KEY=...
+DEEPGRAM_MODEL=nova-3
 ```
+Transcripts keep `[HH:MM:SS] Speaker N: text` lines and structured JSON. On any Deepgram failure (after 3 retries)
+the app logs an error and uses local Whisper, so a meeting is never lost.
 
-**Windows (PowerShell):**
-```powershell
-.\run.ps1
+### 3. Deploy
+Frontend on Vercel, backend in Docker on a host with a persistent disk. Full steps and the go-live checklist:
+[DEPLOY.md](DEPLOY.md).
+
+## Configuration
+
+| Variable | Purpose | Default |
+|---|---|---|
+| `GEMINI_API_KEY` | Notes, Enhance, chat | required |
+| `DB_PROVIDER` | `sqlite` or `supabase` | `sqlite` |
+| `SUPABASE_DB_URL` | Postgres connection string | |
+| `STT_PROVIDER` | `deepgram` or `whisper` | `deepgram` |
+| `DEEPGRAM_API_KEY` / `DEEPGRAM_MODEL` | Deepgram credentials / model | `nova-3` |
+| `WHISPER_MODEL` / `WHISPER_DEVICE` | Local fallback | `base` / `auto` |
+| `DATA_DIR` | Audio, transcripts, notes | `./data` |
+| `BOT_DISPLAY_NAME` | Name the bot shows in calls | `Zorva Notetaker` |
+| `CORS_ORIGINS` | Allowed origins (set to your domain) | `*` |
+
+Full list in [.env.example](.env.example).
+
+## Project layout
+
 ```
-
-Or run directly with your virtual environment's Python (`python run.py`).
-
-Open the application in your browser:
-
-```text
-http://127.0.0.1:8000
+app/
+  api/            auth, meetings, notepad (folders, templates, chat) routes
+  audio/          capture and processing
+  database/       Database class, Postgres adapter (pg.py)
+  meet/ zoom/ teams/ platforms/   bot adapters
+  summarization/  Gemini notes and summaries
+  transcription/  Deepgram + Whisper fallback
+webapp/           React app source
+frontend/         marketing site + built app
+supabase/migrations/   production schema
+replica/          product recon, architecture, design notes
+tests/            pytest suite
 ```
-
-## How It Works
-
-1. Submit a meeting link through the application.
-2. Playwright launches the browser and handles meeting entry.
-3. The application captures system audio using Windows WASAPI loopback.
-4. Audio is processed and prepared for transcription.
-5. Faster-Whisper converts the recorded audio into a timestamped transcript.
-6. Google Gemini extracts and validates relevant meeting evidence.
-7. The application generates structured meeting notes and a summary.
-8. Results are stored and displayed in the dashboard.
-
-## AI Summarization
-
-The active summarization implementation uses Google Gemini through the `google-genai` package.
-
-The `ollama_service.py` module is retained as a compatibility wrapper for existing imports. The actual Gemini implementation is in `gemini_service.py`.
-
-A valid `GEMINI_API_KEY` is required for real Gemini API inference.
 
 ## Testing
 
-Run the test suite:
-
-```powershell
-python -m pytest tests/
+```bash
+pytest -q --ignore=tests/test_live_join_and_screenshot.py --ignore=tests/test_live_meet_capture.py
 ```
+The two ignored files join real meetings and need credentials. Current suite: 216 tests passing, SQLite-backed.
 
-The project currently has 199 tests collected. This is a collection count, not a claim that all 199 tests have passed.
+## Known limitations (read before launch)
 
-## Data and Configuration
+- **Postgres path is unit-tested only.** The SQL dialect translation is tested, but the full API suite has
+  not been run against a live Supabase project. Run one end-to-end pass on a staging project first.
+- **One backend instance.** The bot and its audio are tied to one machine; do not scale horizontally yet.
+- **Linux audio capture is unverified** (Windows WASAPI and macOS BlackHole are the proven paths). See DEPLOY.md.
+- Audio, transcripts and notes still live on disk under `DATA_DIR`, not in Supabase Storage. Back that volume up.
+- Timestamps are stored as ISO-8601 UTC text, not `timestamptz`.
+- Billing, teams/workspaces and mobile apps are not built.
 
-Application data is stored locally under the `data/` directory, including meeting records, audio recordings, transcripts, notes, summaries, browser profiles, and the SQLite database.
+## Roadmap
 
-Environment variables and local data should not be committed to the repository.
+1. Supabase Storage for audio/transcripts, so the backend can run on a diskless host.
+2. Postgres full-text search replacing the in-Python scan.
+3. Live (streaming) Deepgram transcription during the call, for real-time notes.
+4. Calendar auto-join (Google/Outlook), Stripe billing, workspaces and shared folders.
+5. Calendar-less quick-record from the browser and a desktop/mobile client.
+
+## Legal
+
+Recording requires consent. Announce the bot in each meeting and follow local recording laws. Zorva must not
+be used to record people without their knowledge.
 
 ## License
 
-No license has been specified yet.
+Proprietary. All rights reserved.

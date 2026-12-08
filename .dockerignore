@@ -1,0 +1,9 @@
+.git
+.venv
+data
+webapp/node_modules
+replica
+tests
+**/__pycache__
+**/._*
+.env

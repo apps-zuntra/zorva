@@ -24,3 +24,7 @@ faster-whisper>=1.0.0
 
 # Gemini API Summarization
 google-genai>=1.0.0
+
+# Supabase Postgres (DB_PROVIDER=supabase)
+psycopg[binary]>=3.2.0
+psycopg-pool>=3.2.0

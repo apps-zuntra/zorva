@@ -36,7 +36,7 @@ from app.api.auth import (
     SESSION_DURATION_DAYS,
 )
 from app.meet import coordinator
-from app.transcription.whisper_service import whisper_service
+from app.transcription.deepgram_service import transcriber as whisper_service
 from app.summarization.ollama_service import ollama_service
 from app.platforms import detect_platform
 

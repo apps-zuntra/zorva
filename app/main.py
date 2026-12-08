@@ -35,7 +35,7 @@ FRONTEND_DIR = Path(__file__).resolve().parent.parent / "frontend"
 async def lifespan(app: FastAPI):
     logger.info("Initializing AI Meeting Bot database and storage directories...")
     db.init_db()
-    logger.info(f"Database ready at: {settings.db_file_path}")
+    logger.info(f"Database ready: {settings.database_label}")
     logger.info(f"Meetings directory: {settings.meetings_dir}")
     logger.info(f"Browser profile directory: {settings.browser_profile_dir}")
     yield
@@ -192,12 +192,21 @@ async def http_exception_handler(request: Request, exc: StarletteHTTPException):
     return await fastapi_http_exception_handler(request, exc)
 
 
+def _db_ok() -> bool:
+    try:
+        db.get_user("__health__")
+        return True
+    except Exception:
+        return False
+
+
 @app.get("/health", tags=["system"])
 async def health_check():
     return {
         "status": "ok",
         "bot_name": settings.bot_display_name,
-        "database": settings.db_file_path.exists(),
+        "database": _db_ok(),
+        "stt_provider": settings.stt_provider,
         "ollama_url": settings.ollama_base_url,
     }
 
