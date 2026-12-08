@@ -16,7 +16,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 WORKDIR /srv/zorva
 COPY requirements.txt .
 # playwright is already in the base image at the matching version
-RUN pip install -r requirements.txt && pip install pyaudio
+RUN pip install -r requirements.txt && pip install pyaudio \
+    && playwright install --with-deps chromium
 
 COPY app ./app
 COPY frontend ./frontend
@@ -24,7 +25,6 @@ COPY run.py .
 COPY deploy/entrypoint.sh /entrypoint.sh
 RUN chmod +x /entrypoint.sh && mkdir -p /data
 
-VOLUME ["/data"]
+# Railway forbids VOLUME; attach a Railway Volume mounted at /data instead.
 EXPOSE 8000
-HEALTHCHECK --interval=30s --timeout=5s --start-period=40s CMD curl -fsS http://127.0.0.1:8000/health || exit 1
 ENTRYPOINT ["/entrypoint.sh"]

@@ -38,6 +38,28 @@ as the recording source.
 ### Option B: a Windows VM (matches the audio path that already exists in the code)
 Use `run.ps1`. Windows WASAPI loopback is what the code was built around.
 
+### Option C: Railway (recommended for the backend)
+`railway.json` + `Dockerfile` are Railway-ready (Docker build, `/health` check, one replica, `$PORT` honoured).
+1. Railway > New Project > Deploy from GitHub repo > `apps-zuntra/zorva`, branch `main` (or the feature branch).
+2. Service > **Volumes** > add one mounted at `/data` (audio, transcripts, notes, browser profile).
+3. Service > **Variables**:
+   ```
+   DB_PROVIDER=supabase
+   SUPABASE_DB_URL=postgresql://postgres.<ref>:<pw>@<region>.pooler.supabase.com:6543/postgres
+   STT_PROVIDER=deepgram
+   DEEPGRAM_API_KEY=...
+   GEMINI_API_KEY=...
+   CORS_ORIGINS=https://<your-vercel-domain>
+   DEBUG=false
+   ```
+   (`DATA_DIR=/data` and `CHROME_USER_DATA_DIR=/data/browser_profile` are already set in the image.)
+4. Service > Settings > Networking > **Generate Domain**, then put that URL into `frontend/vercel.json`
+   in place of `YOUR-BACKEND-HOST`.
+5. Keep **one replica** (the bot is tied to one machine). Check `https://<domain>/health` returns `database: true`.
+Caveats: Railway containers have no real audio device. The PulseAudio virtual sink is unverified there, so test one
+real meeting before launch. The first Google sign-in for the bot account also needs a signed-in profile copied into
+`/data/browser_profile` (no VNC on Railway).
+
 ### Known risk: audio capture on Linux (verify first!)
 `app/audio/capture.py` supports Windows loopback and macOS (BlackHole). On Linux it falls back to the default
 input via PyAudio. The Dockerfile sets a PulseAudio null sink monitor as the default source, but **nobody has

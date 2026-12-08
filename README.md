@@ -92,7 +92,7 @@ Transcripts keep `[HH:MM:SS] Speaker N: text` lines and structured JSON. On any 
 the app logs an error and uses local Whisper, so a meeting is never lost.
 
 ### 3. Deploy
-Frontend on Vercel, backend in Docker on a host with a persistent disk. Full steps and the go-live checklist:
+Frontend on Vercel, backend on Railway (Docker + a Volume at `/data`; config in `railway.json`). Full steps and the go-live checklist:
 [DEPLOY.md](DEPLOY.md).
 
 ## Configuration
