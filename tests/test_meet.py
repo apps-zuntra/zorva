@@ -118,3 +118,33 @@ def test_windows_event_loop_policy():
             f"Expected WindowsProactorEventLoopPolicy on Windows, got {type(policy)}"
         )
 
+
+
+@pytest.mark.anyio
+async def test_continue_as_guest_clicks_when_gate_visible():
+    """If Meet shows 'Continue as guest', the joiner clicks it."""
+    page = MagicMock()
+    page.wait_for_timeout = AsyncMock()
+    loc = MagicMock()
+    loc.first = loc
+    loc.is_visible = AsyncMock(return_value=True)
+    loc.click = AsyncMock()
+    page.locator.return_value = loc
+
+    assert await MeetJoiner(display_name="TestBot").continue_as_guest(page, wait_sec=0) is True
+    loc.click.assert_awaited_once()
+
+
+@pytest.mark.anyio
+async def test_continue_as_guest_skips_when_signed_in():
+    """If the gate is not shown (signed in), nothing is clicked."""
+    page = MagicMock()
+    page.wait_for_timeout = AsyncMock()
+    loc = MagicMock()
+    loc.first = loc
+    loc.is_visible = AsyncMock(return_value=False)
+    loc.click = AsyncMock()
+    page.locator.return_value = loc
+
+    await MeetJoiner(display_name="TestBot").continue_as_guest(page, wait_sec=0)
+    loc.click.assert_not_awaited()
