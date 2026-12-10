@@ -98,12 +98,17 @@ MEET_SELECTORS: Dict[str, List[str]] = {
     # Indicators that entry was denied or call is unavailable
     "denied_indicator": [
         '//span[contains(text(), "You can\'t join this")]',
+        '//span[contains(text(), "You can\u2019t join this")]',
         '//div[contains(text(), "You can\'t join this")]',
+        '//div[contains(text(), "You can\u2019t join this")]',
         '//h1[contains(text(), "You can\'t join this")]',
+        '//h1[contains(text(), "You can\u2019t join this")]',
         '//div[contains(text(), "Someone in the call denied your request")]',
         '//span[contains(text(), "Someone in the call denied your request")]',
         '*:has-text("You can\'t join this video call")',
+        '*:has-text("You can\u2019t join this video call")',
         '*:has-text("You can\'t join this call")',
+        '*:has-text("You can\u2019t join this call")',
         '*:has-text("denied your request")',
     ],
     # In-meeting confirmation indicators (presence of in-call control bar)
@@ -477,6 +482,8 @@ class MeetJoiner:
                         raise MeetJoinException("Browser was closed.")
                     if await page.locator(denied_sel).first.is_visible(timeout=300):
                         raise MeetAccessDeniedException("Bot access was denied by meeting host or policy.")
+                except MeetAccessDeniedException:
+                    raise
                 except (PlaywrightTimeoutError, Exception) as e:
                     if "closed" in str(e).lower():
                         raise MeetJoinException("Browser was closed.")
