@@ -41,3 +41,10 @@ Bot-free device audio capture,capture,skip,yes,no,Zorva uses a meeting bot inste
 Mobile apps / Apple Watch / voice typing,platforms,skip,yes,no,
 SSO SCIM HIPAA audit retention policies,enterprise,skip,yes,no,
 32-language transcription,transcription,skip,yes,no,Whisper handles multilingual separately
+"Never-lose recording: chunked upload, retry, resume, recover last meeting",reliability,must,no,no,fixes.md #1 about 10/36 low-star
+Keep audio and click a note line to hear that moment,trust,must,no,no,fixes.md #2
+Email/Apple/Microsoft/Google sign-in; calendar optional,auth,must,no,no,fixes.md #3
+Consent notice in call + re-announce on join + retention controls,privacy,should,no,no,fixes.md #4
+No history paywall; full export and import,data,should,no,no,fixes.md #5
+Summary length control and editable raw note,editor,could,no,no,fixes.md #6
+Mobile and in-person/phone-call recording,platform,could,no,no,fixes.md #7
