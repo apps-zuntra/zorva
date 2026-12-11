@@ -118,3 +118,61 @@ def test_windows_event_loop_policy():
             f"Expected WindowsProactorEventLoopPolicy on Windows, got {type(policy)}"
         )
 
+
+
+@pytest.mark.anyio
+async def test_continue_as_guest_clicks_when_gate_visible():
+    """If Meet shows 'Continue as guest', the joiner clicks it."""
+    page = MagicMock()
+    page.wait_for_timeout = AsyncMock()
+    loc = MagicMock()
+    loc.first = loc
+    loc.is_visible = AsyncMock(return_value=True)
+    loc.click = AsyncMock()
+    page.locator.return_value = loc
+
+    assert await MeetJoiner(display_name="TestBot").continue_as_guest(page, wait_sec=0) is True
+    loc.click.assert_awaited_once()
+
+
+@pytest.mark.anyio
+async def test_continue_as_guest_skips_when_signed_in():
+    """If the gate is not shown (signed in), nothing is clicked."""
+    page = MagicMock()
+    page.wait_for_timeout = AsyncMock()
+    loc = MagicMock()
+    loc.first = loc
+    loc.is_visible = AsyncMock(return_value=False)
+    loc.click = AsyncMock()
+    page.locator.return_value = loc
+
+    await MeetJoiner(display_name="TestBot").continue_as_guest(page, wait_sec=0)
+    loc.click.assert_not_awaited()
+
+
+@pytest.mark.anyio
+async def test_confirm_in_meeting_denied_raises_quickly():
+    """Denied join (including curly apostrophe text) must raise MeetAccessDeniedException immediately."""
+    import time
+
+    assert any("'" in s for s in MEET_SELECTORS["denied_indicator"])
+    assert any("\u2019" in s for s in MEET_SELECTORS["denied_indicator"])
+
+    page = MagicMock()
+    page.is_closed = MagicMock(return_value=False)
+
+    denied_loc = MagicMock()
+    denied_loc.first = denied_loc
+    denied_loc.is_visible = AsyncMock(return_value=True)
+
+    other_loc = MagicMock()
+    other_loc.first = other_loc
+    other_loc.is_visible = AsyncMock(return_value=False)
+
+    curly_selector = '*:has-text("You can\u2019t join this call")'
+    page.locator.side_effect = lambda sel: denied_loc if sel == curly_selector else other_loc
+
+    start = time.monotonic()
+    with pytest.raises(MeetAccessDeniedException):
+        await MeetJoiner(display_name="TestBot").confirm_in_meeting(page, timeout_sec=120)
+    assert (time.monotonic() - start) < 2.0

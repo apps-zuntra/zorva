@@ -20,6 +20,11 @@ MEET_SELECTORS: Dict[str, List[str]] = {
         '[aria-label*="Dismiss" i]',
         '[aria-label*="Got it" i]',
     ],
+    # Gate shown to signed-out visitors: "Continue as guest" / "Sign in with Google"
+    "guest_continue": [
+        'button:has-text("Continue as guest")',
+        '[aria-label="Continue as guest"]',
+    ],
     # Name input field (shown if not logged into Google account)
     "name_input": [
         'input[aria-label*="Your name" i]',
@@ -93,12 +98,17 @@ MEET_SELECTORS: Dict[str, List[str]] = {
     # Indicators that entry was denied or call is unavailable
     "denied_indicator": [
         '//span[contains(text(), "You can\'t join this")]',
+        '//span[contains(text(), "You can\u2019t join this")]',
         '//div[contains(text(), "You can\'t join this")]',
+        '//div[contains(text(), "You can\u2019t join this")]',
         '//h1[contains(text(), "You can\'t join this")]',
+        '//h1[contains(text(), "You can\u2019t join this")]',
         '//div[contains(text(), "Someone in the call denied your request")]',
         '//span[contains(text(), "Someone in the call denied your request")]',
         '*:has-text("You can\'t join this video call")',
+        '*:has-text("You can\u2019t join this video call")',
         '*:has-text("You can\'t join this call")',
+        '*:has-text("You can\u2019t join this call")',
         '*:has-text("denied your request")',
     ],
     # In-meeting confirmation indicators (presence of in-call control bar)
@@ -149,6 +159,10 @@ class MeetJoiner:
         # 1. Dismiss initial popups if any
         await self.dismiss_popups(page)
 
+        # 1b. Signed-out visitors must pick "Continue as guest" before the name box and
+        # Ask to join button appear
+        await self.continue_as_guest(page)
+
         # 2. Check if name input is required and fill it
         await self.set_display_name(page)
 
@@ -172,6 +186,7 @@ class MeetJoiner:
             await self.set_display_name(page)
             clicked = await self.click_join_button(page)
             if not clicked:
+                await self.log_join_diagnostics(page)
                 raise MeetJoinException("Could not find or click the 'Join now' or 'Ask to join' button.")
 
         # 6. Confirm bot has entered the meeting (or is in lobby waiting for host)
@@ -195,6 +210,44 @@ class MeetJoiner:
                     await page.wait_for_timeout(400)
             except Exception:
                 continue
+
+    async def continue_as_guest(self, page: Page, wait_sec: int = 20) -> bool:
+        """Click "Continue as guest" if Meet shows the signed-out gate.
+
+        The gate can appear several seconds after the page opens, so we poll for up to
+        `wait_sec` seconds. We stop early if the Join / Ask to join button is already
+        visible (meaning there is no gate, e.g. the bot is signed in).
+        """
+        deadline = asyncio.get_event_loop().time() + wait_sec
+        while True:
+            for selector in MEET_SELECTORS["guest_continue"]:
+                try:
+                    btn = page.locator(selector).first
+                    if await btn.is_visible():
+                        logger.info("Meet is asking to sign in. Clicking 'Continue as guest'.")
+                        try:
+                            await btn.click(timeout=5000)
+                        except Exception as click_err:
+                            # The button can be partly covered by Meet's header; click it via the page itself
+                            logger.info(f"Normal click failed ({click_err}); using direct DOM click.")
+                            await btn.evaluate("el => el.click()")
+                        await page.wait_for_timeout(1500)
+                        return True
+                except Exception as e:
+                    logger.debug(f"Guest selector {selector} not usable: {e}")
+
+            for selector in ('button:has-text("Ask to join")', 'button:has-text("Join now")'):
+                try:
+                    if await page.locator(selector).first.is_visible():
+                        logger.info("No sign-in gate: join button already available.")
+                        return False
+                except Exception:
+                    pass
+
+            if asyncio.get_event_loop().time() >= deadline:
+                logger.info("No 'Continue as guest' button appeared; continuing.")
+                return False
+            await page.wait_for_timeout(1000)
 
     async def set_display_name(self, page: Page) -> None:
         """Set the bot's name if the pre-join name field is present."""
@@ -362,22 +415,56 @@ class MeetJoiner:
         except Exception as e:
             logger.debug(f"In-meeting mute safety check notice: {e}")
 
-    async def click_join_button(self, page: Page) -> bool:
-        """Locate and click the Join / Ask to join button."""
-        for selector in MEET_SELECTORS["join_button"]:
-            try:
-                button = page.locator(selector).first
-                if await button.is_visible(timeout=3000):
-                    btn_text = await button.inner_text()
-                    logger.info(f"Found join button ('{btn_text.strip()}') using selector: {selector}")
-                    # If button has disabled attribute, wait up to 3s for it to become enabled
-                    await page.wait_for_timeout(500)
-                    await button.click()
-                    logger.info("Join button clicked successfully!")
-                    return True
-            except Exception:
-                continue
-        return False
+    async def click_join_button(self, page: Page, wait_sec: int = 30) -> bool:
+        """Wait up to `wait_sec` seconds for the Join / Ask to join button, then click it.
+
+        Note: Playwright's is_visible() ignores any timeout and answers instantly, so we
+        poll in a loop ourselves. This lets Meet finish its "Getting ready..." screen.
+        """
+        deadline = asyncio.get_event_loop().time() + wait_sec
+        while True:
+            for selector in MEET_SELECTORS["join_button"]:
+                try:
+                    button = page.locator(selector).first
+                    if await button.is_visible():
+                        btn_text = await button.inner_text()
+                        logger.info(f"Found join button ('{btn_text.strip()}') using selector: {selector}")
+                        # click() itself waits (up to 5s) for the button to be enabled
+                        await button.click(timeout=5000)
+                        logger.info("Join button clicked successfully!")
+                        return True
+                except Exception as e:
+                    logger.debug(f"Join selector {selector} not usable yet: {e}")
+            if asyncio.get_event_loop().time() >= deadline:
+                return False
+            await page.wait_for_timeout(1000)
+
+    async def log_join_diagnostics(self, page: Page) -> None:
+        """Log what the pre-join page looks like when joining fails (no URL path, no cookies)."""
+        try:
+            from urllib.parse import urlsplit
+            logger.error(f"[join-diag] host={urlsplit(page.url).netloc} title={await page.title()!r}")
+            buttons = page.locator("button")
+            count = await buttons.count()
+            logger.error(f"[join-diag] {count} buttons on page (showing up to 30)")
+            for i in range(min(count, 30)):
+                b = buttons.nth(i)
+                try:
+                    text = (await b.inner_text(timeout=500)).strip().replace("\n", " ")[:60]
+                    aria = await b.get_attribute("aria-label", timeout=500)
+                    logger.error(
+                        f"[join-diag] #{i} text={text!r} aria={aria!r} "
+                        f"visible={await b.is_visible()} enabled={await b.is_enabled()}"
+                    )
+                except Exception:
+                    continue
+            shot_dir = settings.resolved_data_dir / "debug"
+            shot_dir.mkdir(parents=True, exist_ok=True)
+            shot = shot_dir / "join_failure.png"
+            await page.screenshot(path=str(shot))
+            logger.error(f"[join-diag] screenshot saved to {shot}")
+        except Exception as e:
+            logger.error(f"[join-diag] could not collect diagnostics: {e}")
 
     async def confirm_in_meeting(self, page: Page, timeout_sec: int = 120) -> None:
         """Poll until either in-meeting indicator is found or error/denial is detected."""
@@ -395,6 +482,8 @@ class MeetJoiner:
                         raise MeetJoinException("Browser was closed.")
                     if await page.locator(denied_sel).first.is_visible(timeout=300):
                         raise MeetAccessDeniedException("Bot access was denied by meeting host or policy.")
+                except MeetAccessDeniedException:
+                    raise
                 except (PlaywrightTimeoutError, Exception) as e:
                     if "closed" in str(e).lower():
                         raise MeetJoinException("Browser was closed.")
