@@ -11,7 +11,7 @@ function Results({ q }) {
   if (list === null) return <Loading />;
   return (
     <>
-      <p className="muted small" role="status" aria-live="polite" style={{ margin: "12px 0" }}>
+      <p className="muted small search-status" role="status" aria-live="polite">
         {list.length === 0 ? `No notes match "${q}". Try a shorter word, check the spelling, or search for a name instead.` : `${list.length} ${list.length === 1 ? "result" : "results"}`}
       </p>
       {list.length > 0 && <NoteList meetings={list} grouped={false} />}
@@ -32,8 +32,8 @@ export default function Search() {
   return (
     <div className="doc">
       <h1 className="doc-title">Search</h1>
-      <p className="page-sub" style={{ marginBottom: 12 }}>Find any note by its title, what you typed, or what was said.</p>
-      <form onSubmit={submit} role="search" className="ask-box" style={{ marginTop: 12 }}>
+      <p className="page-sub search-sub">Find any note by its title, what you typed, or what was said.</p>
+      <form onSubmit={submit} role="search" className="ask-box ask-box-tight">
         <input type="search" aria-label="Search notes" placeholder="Search titles, notes and transcripts" value={text} onChange={(e) => setText(e.target.value)} />
         <button type="submit" className="btn btn-primary">Search</button>
       </form>

@@ -1,4 +1,4 @@
-.acc-steps{list-style:none;display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin:0 0 28px;padding:18px 20px;background:#fff;border-radius:18px}
+.acc-steps{list-style:none;display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin:0 0 24px;padding:18px 20px;background:#fff;border:1px solid var(--hair);border-radius:18px;box-shadow:0 1px 3px rgba(28,27,26,.04)}
 .acc-steps li{display:flex;gap:10px;align-items:flex-start;font-size:14px;color:var(--stone);line-height:1.45}
 .acc-steps b{flex:none;width:24px;height:24px;border-radius:50%;background:var(--pale);display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;color:var(--ink)}
 .acc-list{display:flex;flex-direction:column;gap:14px}
@@ -20,5 +20,6 @@
 .acc-form{margin-bottom:20px;max-width:560px}
 .acc-check{display:flex;align-items:center;gap:10px;cursor:pointer;color:var(--ink);font-size:14.5px;font-weight:500}
 .acc-check input{width:auto}
+.acc-hint{margin-left:26px}
 .spin.dark{border-color:var(--ash);border-right-color:transparent;margin-right:0}
 @media(max-width:800px){.acc-steps{grid-template-columns:1fr}}

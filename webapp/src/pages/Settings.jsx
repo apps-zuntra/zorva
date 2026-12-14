@@ -64,31 +64,33 @@ export default function Settings() {
       <h1 className="doc-title">Settings</h1>
       <p className="page-sub">Your profile and the state of the Zorva services.</p>
 
-      <form className="card" onSubmit={save} style={{ marginBottom: 24 }}>
-        <h2 style={{ fontSize: 20, marginBottom: 16 }}>Profile</h2>
-        <div className="field"><label htmlFor="s-name">Full name</label><input id="s-name" value={name} maxLength={100} onChange={(e) => setName(e.target.value)} /></div>
-        <div className="field"><label htmlFor="s-email">Email</label><input id="s-email" value={user?.email || ""} readOnly disabled /></div>
-        {fb && (fb.ok ? <p className="small" style={{ color: "var(--olive)", marginBottom: 16 }}>{fb.text}</p> : <div className="alert" style={{ marginBottom: 16 }}>{fb.text}</div>)}
-        <button className="btn btn-primary" disabled={saving}>{saving ? "Saving…" : "Save changes"}</button>
-      </form>
+      <div className="settings-stack">
+        <form className="card" onSubmit={save}>
+          <h2 className="card-title">Profile</h2>
+          <div className="field"><label htmlFor="s-name">Full name</label><input id="s-name" value={name} maxLength={100} onChange={(e) => setName(e.target.value)} /></div>
+          <div className="field"><label htmlFor="s-email">Email</label><input id="s-email" value={user?.email || ""} readOnly disabled /></div>
+          {fb && (fb.ok ? <p className="fb-ok">{fb.text}</p> : <div className="alert doc-alert">{fb.text}</div>)}
+          <button className="btn btn-primary" disabled={saving}>{saving ? "Saving…" : "Save changes"}</button>
+        </form>
 
-      <div className="card" style={{ marginBottom: 24 }}>
-        <div className="row spread" style={{ marginBottom: 12 }}>
-          <h2 style={{ fontSize: 20 }}>System status</h2>
-          <button className="btn btn-ghost btn-sm" onClick={loadStatus} disabled={status.loading}>Refresh</button>
+        <div className="card">
+          <div className="row spread settings-head">
+            <h2 className="card-title">System status</h2>
+            <button className="btn btn-ghost btn-sm" onClick={loadStatus} disabled={status.loading}>Refresh</button>
+          </div>
+          {status.loading && <div className="muted">Loading status…</div>}
+          {status.error && <div className="alert doc-alert">{status.error}</div>}
+          {status.data && <KV data={status.data} />}
+          {health && <>
+            <h3 className="section-title settings-sub">Health</h3>
+            <KV data={health} />
+          </>}
         </div>
-        {status.loading && <div className="muted">Loading status…</div>}
-        {status.error && <div className="alert">{status.error}</div>}
-        {status.data && <KV data={status.data} />}
-        {health && <>
-          <h3 className="section-title" style={{ margin: "20px 0 4px" }}>Health</h3>
-          <KV data={health} />
-        </>}
-      </div>
 
-      <div className="card row spread">
-        <div><h2 style={{ fontSize: 20 }}>Session</h2><div className="muted small">Sign out of Zorva on this browser.</div></div>
-        <button className="btn" onClick={logout}>Log out</button>
+        <div className="card row spread settings-session">
+          <div><h2 className="card-title">Session</h2><div className="muted small">Sign out of Zorva on this browser.</div></div>
+          <button className="btn" onClick={logout}>Log out</button>
+        </div>
       </div>
     </div>
   );

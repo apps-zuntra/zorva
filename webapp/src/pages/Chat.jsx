@@ -28,15 +28,15 @@ export default function Chat() {
   return (
     <div className="doc">
       <h1 className="doc-title">Ask your notes</h1>
-      <p className="muted notes-sub">Answers come from your meetings, with the quotes they were drawn from.</p>
+      <p className="page-sub">Answers come from your meetings, with the quotes they were drawn from.</p>
       <div className="msg-list" aria-live="polite">
         {msgs.map((m, i) => m.role === "user" ? <div key={i} className="msg-user">{m.text}</div>
           : m.role === "error" ? <div key={i} className="alert" role="alert">{m.text}</div>
-          : <div key={i}><div className="answer">{m.text}</div><Citations citations={m.citations} /></div>)}
-        {busy && <p className="muted">Thinking...</p>}
+          : <div key={i} className="ans-panel msg-assistant"><div className="answer">{m.text}</div><Citations citations={m.citations} /></div>)}
+        {busy && <p className="muted small">Thinking...</p>}
         <div ref={endRef} />
       </div>
-      <form className="ask-box" onSubmit={(e) => { e.preventDefault(); ask(q); }} style={msgs.length ? undefined : { marginTop: 48 }}>
+      <form className={`ask-box${msgs.length ? "" : " ask-box-empty"}`} onSubmit={(e) => { e.preventDefault(); ask(q); }}>
         <input aria-label="Ask your notes" placeholder="Ask anything about your meetings..." value={q} onChange={(e) => setQ(e.target.value)} />
         <button type="submit" className="btn btn-primary" disabled={busy || !q.trim()}>Ask</button>
       </form>
