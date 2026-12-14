@@ -3,6 +3,7 @@ import { NavLink, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../auth.jsx";
 import { api } from "../api.js";
 import Icon from "./Icons.jsx";
+import { useTour } from "./onboarding/TourContext.jsx";
 
 // Calm document-first shell. Other pages refresh the folder list with
 // window.dispatchEvent(new Event("folders:changed")).
@@ -11,6 +12,7 @@ const cls = ({ isActive }) => "nav-item" + (isActive ? " active" : "");
 
 export default function Layout({ children }) {
   const { user, logout } = useAuth();
+  const tour = useTour();
   const navigate = useNavigate();
   const loc = useLocation();
   const [folders, setFolders] = useState([]);
@@ -29,7 +31,12 @@ export default function Layout({ children }) {
   useEffect(() => {
     loadFolders();
     window.addEventListener("folders:changed", loadFolders);
-    return () => window.removeEventListener("folders:changed", loadFolders);
+    const focusFolder = () => { setCollapsed(false); setOpen(true); setAdding(true); };
+    window.addEventListener("folders:focus-new", focusFolder);
+    return () => {
+      window.removeEventListener("folders:changed", loadFolders);
+      window.removeEventListener("folders:focus-new", focusFolder);
+    };
   }, [loadFolders]);
 
   useEffect(() => { setOpen(false); }, [loc.pathname]);
@@ -62,7 +69,13 @@ export default function Layout({ children }) {
     e.preventDefault();
     const name = newName.trim();
     if (!name) return;
-    try { await api.post("/folders", { name }); setNewName(""); setAdding(false); loadFolders(); } catch (err) { alert(err.message); }
+    try {
+      await api.post("/folders", { name });
+      setNewName("");
+      setAdding(false);
+      loadFolders();
+      window.dispatchEvent(new Event("folders:changed"));
+    } catch (err) { alert(err.message); }
   };
   const submitSearch = (e) => {
     e.preventDefault();
@@ -71,14 +84,22 @@ export default function Layout({ children }) {
   const name = user?.full_name || user?.email || "";
   const initials = (name.match(/\b\w/g) || ["Z"]).slice(0, 2).join("").toUpperCase();
 
+  const effectiveCollapsed = collapsed && !tour?.tourSidebarOpen;
+  const effectiveOpen = open || !!tour?.tourSidebarOpen;
+
   return (
-    <div className={"shell" + (collapsed ? " collapsed" : "") + (open ? " open" : "")}>
+    <div className={"shell" + (effectiveCollapsed ? " collapsed" : "") + (effectiveOpen ? " open" : "")}>
       <button type="button" className="icon-btn menu-btn" aria-label="Open menu" aria-expanded={open} onClick={() => setOpen(true)}><Icon name="menu" size={18} /></button>
+      {effectiveCollapsed && (
+        <button type="button" className="icon-btn expand-btn" aria-label="Expand sidebar" title="Expand sidebar" aria-expanded={false} onClick={() => setCollapsed(false)}>
+          <Icon name="panel" size={17} />
+        </button>
+      )}
       {open && <button type="button" className="scrim" aria-label="Close menu" onClick={() => setOpen(false)} />}
       <aside className="sidebar" aria-label="Sidebar">
         <div className="side-top">
           <a className="brand" href="/">Zorva</a>
-          <button className="icon-btn" aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"} onClick={() => (open ? setOpen(false) : setCollapsed((c) => !c))}>
+          <button type="button" className="icon-btn" aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"} title={open ? "Close menu" : collapsed ? "Expand sidebar" : "Collapse sidebar"} aria-expanded={!effectiveCollapsed} onClick={() => (open ? setOpen(false) : setCollapsed((c) => !c))}>
             <Icon name="panel" size={17} />
           </button>
         </div>
@@ -104,7 +125,7 @@ export default function Layout({ children }) {
             <form onSubmit={addFolder} style={{ padding: "2px 4px 6px" }}><input autoFocus placeholder="Folder name" aria-label="Folder name" value={newName} onChange={(e) => setNewName(e.target.value)} onKeyDown={(e) => e.key === "Escape" && setAdding(false)} /></form>
           )}
           <nav className="side-nav" aria-label="Folders">
-            {folders.length === 0 && !adding && <div className="muted small side-empty">No folders yet</div>}
+            {folders.length === 0 && !adding && <div className="muted small side-empty">No folders yet — click + to group notes by topic.</div>}
             {folders.map((f) => (
               <NavLink key={f.id} to={`/folders/${f.id}`} className={cls}>
                 <Icon name="folder" />

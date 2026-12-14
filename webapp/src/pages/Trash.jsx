@@ -19,8 +19,8 @@ export default function Trash() {
   return (
     <div className="doc">
       <h1 className="doc-title">Trash</h1>
-      <p className="muted notes-sub">Restore a note or delete it for good.</p>
-      <div aria-live="assertive">{err && <div className="alert" role="alert" style={{ margin: "12px 0" }}>{err}</div>}</div>
+      <p className="page-sub">Restore a note or delete it for good.</p>
+      <div aria-live="assertive">{err && <div className="alert doc-alert" role="alert">{err}</div>}</div>
       {error ? <LoadError message={error} onRetry={reload} />
         : list === null ? <Loading />
         : list.length === 0 ? <div className="empty"><p>Trash is empty. Notes you delete from Home show up here and can be restored.</p><Link className="btn btn-primary" to="/">Back to notes</Link></div>

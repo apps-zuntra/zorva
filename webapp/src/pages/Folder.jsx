@@ -6,6 +6,7 @@ import AskBox from "../components/notes/AskBox.jsx";
 import { LoadError, Loading } from "../components/notes/Status.jsx";
 import useMeetings from "../components/notes/useMeetings.js";
 import { notifyFolders } from "../components/notes/util.js";
+import { Tip } from "../components/onboarding/Onboarding.jsx";
 import "../components/notes/notes.css";
 
 export default function Folder() {
@@ -52,7 +53,7 @@ export default function Folder() {
             onBlur={saveName} onKeyDown={(e) => { if (e.key === "Enter") saveName(); if (e.key === "Escape") setRenaming(false); }} />
         ) : (
           <h1 className="doc-title">
-            <button type="button" className="title-btn doc-title" style={{ marginBottom: 0 }} title="Rename folder" aria-label={`Folder ${name || ""}. Rename`}
+            <button type="button" className="title-btn doc-title folder-title-btn" title="Rename folder" aria-label={`Folder ${name || ""}. Rename`}
               onClick={() => { setDraft(name || ""); setRenaming(true); }}>{name ?? " "}</button>
           </h1>
         )}
@@ -64,8 +65,13 @@ export default function Folder() {
           </span>
         ) : <button type="button" className="btn-text" onClick={() => setConfirmDel(true)}>Delete folder</button>}
       </div>
-      <p className="page-sub" style={{ marginBottom: 8 }}>Notes you filed here. Ask a question below to search only this folder.</p>
-      <div aria-live="assertive">{err && <div className="alert" role="alert" style={{ margin: "12px 0" }}>{err}</div>}</div>
+      <p className="page-sub folder-sub">Notes you filed here. Ask a question below to search only this folder.</p>
+      {list && list.length > 0 && (
+        <Tip id="folder-usage">
+          Notes in a folder stay on Home too—removing one here only takes it out of this folder. Ask a question below to search across just these notes.
+        </Tip>
+      )}
+      <div aria-live="assertive">{err && <div className="alert doc-alert" role="alert">{err}</div>}</div>
       {error ? <LoadError message={error} onRetry={reload} />
         : list === null ? <Loading />
         : list.length === 0 ? <div className="empty"><p>This folder is empty. On Home, hover a note and press the folder icon (Add to folder) to put it here.</p><button type="button" className="btn btn-primary" onClick={() => navigate("/")}>Go to Home</button></div>

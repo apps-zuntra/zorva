@@ -1,6 +1,8 @@
 import React from "react";
 import { Routes, Route, Navigate, useParams } from "react-router-dom";
 import { AuthProvider, RequireAuth } from "./auth.jsx";
+import { TourProvider } from "./components/onboarding/TourContext.jsx";
+import TourOverlay from "./components/onboarding/TourOverlay.jsx";
 import Layout from "./components/Layout.jsx";
 import Home from "./pages/Home.jsx";
 import Note from "./pages/Note.jsx";
@@ -22,23 +24,26 @@ export default function App() {
   return (
     <AuthProvider>
       <RequireAuth>
-        <Layout>
-          <Routes>
-            <Route path="/" element={<Home />} />
-            <Route path="/notes/:id" element={<Note />} />
-            <Route path="/folders/:id" element={<Folder />} />
-            <Route path="/trash" element={<Trash />} />
-            <Route path="/search" element={<Search />} />
-            <Route path="/chat" element={<Chat />} />
-            <Route path="/join" element={<Meetings />} />
-            <Route path="/meetings" element={<Navigate to="/join" replace />} />
-            <Route path="/meetings/:id" element={<LegacyMeetingRedirect />} />
-            <Route path="/accounts" element={<Accounts />} />
-            <Route path="/help" element={<Help />} />
-            <Route path="/settings" element={<Settings />} />
-            <Route path="*" element={<Navigate to="/" replace />} />
-          </Routes>
-        </Layout>
+        <TourProvider>
+          <Layout>
+            <Routes>
+              <Route path="/" element={<Home />} />
+              <Route path="/notes/:id" element={<Note />} />
+              <Route path="/folders/:id" element={<Folder />} />
+              <Route path="/trash" element={<Trash />} />
+              <Route path="/search" element={<Search />} />
+              <Route path="/chat" element={<Chat />} />
+              <Route path="/join" element={<Meetings />} />
+              <Route path="/meetings" element={<Navigate to="/join" replace />} />
+              <Route path="/meetings/:id" element={<LegacyMeetingRedirect />} />
+              <Route path="/accounts" element={<Accounts />} />
+              <Route path="/help" element={<Help />} />
+              <Route path="/settings" element={<Settings />} />
+              <Route path="*" element={<Navigate to="/" replace />} />
+            </Routes>
+          </Layout>
+          <TourOverlay />
+        </TourProvider>
       </RequireAuth>
     </AuthProvider>
   );
