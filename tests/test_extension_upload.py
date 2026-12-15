@@ -1,14 +1,18 @@
 """Automated tests verifying browser extension CSRF origin validation."""
 
+import json
 import shutil
+from pathlib import Path
 
 import pytest
 from fastapi import HTTPException
 from starlette.requests import Request
 
+import app.processing as processing_mod
 from app.api.auth import verify_csrf_origin
 from app.audio.processor import AudioProcessor, AudioProcessorException
 from app.config import settings
+from app.database import BotState, db
 from app.transcription.deepgram_service import DeepgramService
 
 
@@ -148,3 +152,98 @@ def test_deepgram_wav_default_unchanged(monkeypatch, tmp_path):
 
     assert recorded["headers"]["Content-Type"] == "audio/wav"
     assert "multichannel" not in recorded["params"]
+
+
+@pytest.fixture
+def isolated_db(tmp_path, monkeypatch):
+    """Isolate SQLite DB and meeting artifacts under pytest tmp_path."""
+    monkeypatch.setattr(settings, "data_dir", str(tmp_path / "data"))
+    monkeypatch.setattr(db, "db_path", tmp_path / "test_extension_upload.db")
+    db.init_db()
+    return tmp_path
+
+
+def _setup_upload_meeting(tmp_path: Path) -> tuple[str, Path]:
+    """Create a meeting row and dummy meeting_upload.webm file inside tmp_path."""
+    meeting = db.create_meeting(meet_url="https://meet.google.com/abc-defg-hij")
+    meeting_dir = db.ensure_meeting_folders(meeting.id)
+    audio_path = meeting_dir / "audio" / "meeting_upload.webm"
+    audio_path.write_bytes(b"fake-webm-audio")
+    return meeting.id, audio_path
+
+
+def _patch_processing_services(monkeypatch, transcribe_fn) -> None:
+    """Replace transcriber and ollama_service on app.processing with test doubles."""
+    class FakeTranscriber:
+        def transcribe(self, path, **kwargs):
+            return transcribe_fn(path, **kwargs)
+
+        def save_transcript_files(self, result, target_dir):
+            target_dir.mkdir(parents=True, exist_ok=True)
+            txt_path = target_dir / "transcript.txt"
+            json_path = target_dir / "transcript.json"
+            txt_path.write_text(result["text"], encoding="utf-8")
+            json_path.write_text(json.dumps(result), encoding="utf-8")
+            return txt_path, json_path
+
+    class FakeOllama:
+        def generate_notes(self, transcript_text):
+            return f"# Notes\n\n{transcript_text}"
+
+        def generate_summary(self, transcript_text):
+            return f"Summary: {transcript_text}"
+
+    monkeypatch.setattr(processing_mod, "transcriber", FakeTranscriber())
+    monkeypatch.setattr(processing_mod, "ollama_service", FakeOllama())
+
+
+def test_processing_happy_path(isolated_db, monkeypatch):
+    meeting_id, audio_path = _setup_upload_meeting(isolated_db)
+    seen_kwargs = {}
+
+    def fake_transcribe(_path, **kwargs):
+        seen_kwargs.update(kwargs)
+        return {"text": "[00:00:01] Me: hello", "segments": [], "provider": "fake"}
+
+    _patch_processing_services(monkeypatch, fake_transcribe)
+
+    processing_mod.run_post_processing(meeting_id, audio_path)
+
+    updated = db.get_meeting(meeting_id)
+    assert seen_kwargs.get("multichannel") is True
+    assert updated.status == BotState.COMPLETED
+    assert updated.transcript_txt_path and Path(updated.transcript_txt_path).exists()
+    assert updated.transcript_json_path and Path(updated.transcript_json_path).exists()
+    assert updated.notes_path and Path(updated.notes_path).exists()
+    assert updated.summary_path and Path(updated.summary_path).exists()
+
+
+def test_processing_transcription_failure(isolated_db, monkeypatch):
+    meeting_id, audio_path = _setup_upload_meeting(isolated_db)
+
+    def failing_transcribe(_path, **_kwargs):
+        raise RuntimeError("boom")
+
+    _patch_processing_services(monkeypatch, failing_transcribe)
+
+    processing_mod.run_post_processing(meeting_id, audio_path)
+
+    updated = db.get_meeting(meeting_id)
+    assert updated.status == BotState.ERROR
+    assert "Transcription failed" in (updated.error_message or "")
+
+
+def test_processing_no_speech_sets_error(isolated_db, monkeypatch):
+    meeting_id, audio_path = _setup_upload_meeting(isolated_db)
+
+    def silent_transcribe(_path, **_kwargs):
+        return {"text": "[00:00:00] (No speech detected in audio)", "segments": [], "provider": "fake"}
+
+    _patch_processing_services(monkeypatch, silent_transcribe)
+
+    processing_mod.run_post_processing(meeting_id, audio_path)
+
+    updated = db.get_meeting(meeting_id)
+    assert updated.status == BotState.ERROR
+    assert "No speech" in (updated.error_message or "")
+
