@@ -5,10 +5,11 @@ import zipfile
 from datetime import datetime, timezone, timedelta
 from pathlib import Path
 from typing import List, Optional
-from fastapi import APIRouter, Body, Depends, HTTPException, Query, Request, Response, status
+from fastapi import APIRouter, BackgroundTasks, Body, Depends, HTTPException, Query, Request, Response, status
 from fastapi.responses import FileResponse
 
 from app.config import settings
+from app.processing import run_post_processing
 from app.database import db, BotState, Meeting, MeetingPlatform
 from app.database.models import (
     MeetingCreate,
@@ -285,6 +286,58 @@ async def stop_meeting_bot(meeting_id: str, current_user: User = Depends(get_cur
         started_at=updated.started_at,
         ended_at=updated.ended_at,
     )
+
+
+UPLOAD_TYPES = {
+    "audio/webm": ".webm",
+    "audio/ogg": ".ogg",
+    "audio/wav": ".wav",
+    "audio/mp4": ".m4a",
+}
+
+
+@router.post(
+    "/{meeting_id}/upload-audio",
+    response_model=MeetingStatusResponse,
+    status_code=status.HTTP_202_ACCEPTED,
+)
+async def upload_meeting_audio(
+    meeting_id: str,
+    request: Request,
+    background_tasks: BackgroundTasks,
+    current_user: User = Depends(get_current_user),
+):
+    """Receive a recording made by the browser extension and start processing."""
+    meeting = db.get_meeting(meeting_id)
+    if not meeting or meeting.user_id != current_user.id:
+        raise HTTPException(status_code=404, detail=f"Meeting '{meeting_id}' not found")
+    if meeting.status != BotState.IDLE:
+        raise HTTPException(status_code=409, detail="This meeting already has a recording or a bot run.")
+    ctype = request.headers.get("content-type", "").split(";")[0].strip().lower()
+    ext = UPLOAD_TYPES.get(ctype)
+    if not ext:
+        raise HTTPException(status_code=415, detail=f'Unsupported audio type: {ctype or "none"}')
+    db.ensure_meeting_folders(meeting_id)
+    dest = settings.meetings_dir / meeting_id / "audio" / f"meeting_upload{ext}"
+    max_bytes = settings.max_upload_mb * 1024 * 1024
+    written = 0
+    try:
+        with open(dest, "wb") as f:
+            async for chunk in request.stream():
+                written += len(chunk)
+                if written > max_bytes:
+                    raise HTTPException(status_code=413, detail="Recording is too large.")
+                f.write(chunk)
+    except HTTPException:
+        dest.unlink(missing_ok=True)
+        raise
+    if written < 2048:
+        dest.unlink(missing_ok=True)
+        raise HTTPException(status_code=400, detail="Recording is empty or too short.")
+    db.update_artifacts(meeting_id, audio_path=str(dest))
+    db.update_status(meeting_id, BotState.MEETING_ENDED, ended_at=datetime.now().isoformat())
+    background_tasks.add_task(run_post_processing, meeting_id, dest)
+    return MeetingStatusResponse(id=meeting_id, status=BotState.MEETING_ENDED)
 
 
 @router.get("", response_model=List[Meeting])

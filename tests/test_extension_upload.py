@@ -6,13 +6,15 @@ from pathlib import Path
 
 import pytest
 from fastapi import HTTPException
+from fastapi.testclient import TestClient
 from starlette.requests import Request
 
 import app.processing as processing_mod
-from app.api.auth import verify_csrf_origin
+from app.api.auth import rate_limiter, verify_csrf_origin
 from app.audio.processor import AudioProcessor, AudioProcessorException
 from app.config import settings
 from app.database import BotState, db
+from app.main import app
 from app.transcription.deepgram_service import DeepgramService
 
 
@@ -160,6 +162,7 @@ def isolated_db(tmp_path, monkeypatch):
     monkeypatch.setattr(settings, "data_dir", str(tmp_path / "data"))
     monkeypatch.setattr(db, "db_path", tmp_path / "test_extension_upload.db")
     db.init_db()
+    rate_limiter._failures.clear()
     return tmp_path
 
 
@@ -246,4 +249,125 @@ def test_processing_no_speech_sets_error(isolated_db, monkeypatch):
     updated = db.get_meeting(meeting_id)
     assert updated.status == BotState.ERROR
     assert "No speech" in (updated.error_message or "")
+
+
+def _signup_and_create_meeting(email: str) -> tuple[TestClient, str]:
+    """Create a user, logged-in TestClient, and an owned IDLE meeting."""
+    client = TestClient(app)
+    signup_res = client.post(
+        "/system/signup",
+        json={
+            "full_name": "Extension Tester",
+            "email": email,
+            "password": "SecurePass123!",
+            "confirm_password": "SecurePass123!",
+        },
+    )
+    assert signup_res.status_code == 201
+    create_res = client.post("/meetings", json={"meet_url": "https://meet.google.com/ext-test-mtg"})
+    assert create_res.status_code == 201
+    return client, create_res.json()["id"]
+
+
+def _patch_run_post_processing(monkeypatch) -> list[tuple[str, Path]]:
+    """Patch app.api.routes.run_post_processing and record calls."""
+    calls: list[tuple[str, Path]] = []
+
+    def recorder(meeting_id: str, dest: Path) -> None:
+        calls.append((meeting_id, dest))
+
+    monkeypatch.setattr("app.api.routes.run_post_processing", recorder)
+    return calls
+
+
+def test_upload_rejects_unknown_type(isolated_db, monkeypatch):
+    client, meeting_id = _signup_and_create_meeting("u1@example.com")
+    calls = _patch_run_post_processing(monkeypatch)
+
+    res = client.post(
+        f"/meetings/{meeting_id}/upload-audio",
+        content=b"x" * 3000,
+        headers={"Content-Type": "text/plain"},
+    )
+
+    audio_dir = settings.meetings_dir / meeting_id / "audio"
+    assert res.status_code == 415
+    assert list(audio_dir.glob("meeting_upload*")) == []
+    assert calls == []
+
+
+def test_upload_rejects_tiny_file(isolated_db, monkeypatch):
+    client, meeting_id = _signup_and_create_meeting("u2@example.com")
+    calls = _patch_run_post_processing(monkeypatch)
+
+    res = client.post(
+        f"/meetings/{meeting_id}/upload-audio",
+        content=b"x" * 100,
+        headers={"Content-Type": "audio/webm"},
+    )
+
+    audio_dir = settings.meetings_dir / meeting_id / "audio"
+    assert res.status_code == 400
+    assert not (audio_dir / "meeting_upload.webm").exists()
+    assert calls == []
+
+
+def test_upload_too_large(isolated_db, monkeypatch):
+    monkeypatch.setattr(settings, "max_upload_mb", 0)
+    client, meeting_id = _signup_and_create_meeting("u3@example.com")
+    calls = _patch_run_post_processing(monkeypatch)
+
+    res = client.post(
+        f"/meetings/{meeting_id}/upload-audio",
+        content=b"x" * 5000,
+        headers={"Content-Type": "audio/webm"},
+    )
+
+    audio_dir = settings.meetings_dir / meeting_id / "audio"
+    assert res.status_code == 413
+    assert list(audio_dir.glob("meeting_upload*")) == []
+    assert calls == []
+
+
+def test_upload_ok_starts_processing(isolated_db, monkeypatch):
+    client, meeting_id = _signup_and_create_meeting("u4@example.com")
+    calls = _patch_run_post_processing(monkeypatch)
+
+    res = client.post(
+        f"/meetings/{meeting_id}/upload-audio",
+        content=b"x" * 5120,
+        headers={"Content-Type": "audio/webm;codecs=opus"},
+    )
+
+    assert res.status_code == 202
+    assert res.json()["status"] == BotState.MEETING_ENDED.value
+
+    updated = db.get_meeting(meeting_id)
+    assert updated.status == BotState.MEETING_ENDED
+    assert updated.audio_path is not None
+    dest = Path(updated.audio_path)
+    assert dest.exists()
+    assert dest.name == "meeting_upload.webm"
+    assert calls == [(meeting_id, dest)]
+
+
+def test_upload_twice_conflicts(isolated_db, monkeypatch):
+    client, meeting_id = _signup_and_create_meeting("u5@example.com")
+    _patch_run_post_processing(monkeypatch)
+
+    first = client.post(
+        f"/meetings/{meeting_id}/upload-audio",
+        content=b"x" * 5120,
+        headers={"Content-Type": "audio/webm;codecs=opus"},
+    )
+    assert first.status_code == 202
+
+    second = client.post(
+        f"/meetings/{meeting_id}/upload-audio",
+        content=b"x" * 5120,
+        headers={"Content-Type": "audio/webm;codecs=opus"},
+    )
+    assert second.status_code == 409
+    assert "already has a recording" in second.json()["detail"]
+
 
