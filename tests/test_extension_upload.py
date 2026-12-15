@@ -1,11 +1,15 @@
 """Automated tests verifying browser extension CSRF origin validation."""
 
+import shutil
+
 import pytest
 from fastapi import HTTPException
 from starlette.requests import Request
 
 from app.api.auth import verify_csrf_origin
+from app.audio.processor import AudioProcessor, AudioProcessorException
 from app.config import settings
+from app.transcription.deepgram_service import DeepgramService
 
 
 def make_post_request(origin: str, host: str = "localhost:8000") -> Request:
@@ -35,3 +39,112 @@ def test_csrf_blocks_unknown_extension(monkeypatch):
         verify_csrf_origin(request)
     assert exc_info.value.status_code == 403
     assert "Unknown extension" in exc_info.value.detail
+
+
+def _make_utterance(start: float, end: float, transcript: str, channel: int, speaker: int) -> dict:
+    """Build a Deepgram utterance item for unit tests."""
+    return {
+        "start": start,
+        "end": end,
+        "transcript": transcript,
+        "channel": channel,
+        "speaker": speaker,
+        "confidence": 0.9,
+    }
+
+
+def _make_dg_response(utterances: list) -> dict:
+    """Build a minimal Deepgram JSON payload."""
+    return {
+        "metadata": {"duration": 10},
+        "results": {"utterances": utterances, "channels": [{}]},
+    }
+
+
+def _patch_deepgram_post(monkeypatch) -> dict:
+    """Monkeypatch httpx.post in deepgram_service to capture headers and params."""
+    recorded = {}
+
+    class FakeResponse:
+        status_code = 200
+
+        def raise_for_status(self):
+            return None
+
+        def json(self):
+            return _make_dg_response([])
+
+    def fake_post(url, **kwargs):
+        recorded["headers"] = kwargs.get("headers")
+        recorded["params"] = kwargs.get("params")
+        return FakeResponse()
+
+    monkeypatch.setattr("app.transcription.deepgram_service.httpx.post", fake_post)
+    return recorded
+
+
+def test_parse_multichannel_labels():
+    data = _make_dg_response([
+        _make_utterance(5.0, 6.0, "I agree", channel=0, speaker=0),
+        _make_utterance(1.0, 2.0, "Hello everyone", channel=1, speaker=0),
+    ])
+
+    result = DeepgramService._parse(data, True)
+
+    assert [seg["start"] for seg in result["segments"]] == [1.0, 5.0]
+    assert [seg["speaker"] for seg in result["segments"]] == ["Them 1", "Me"]
+
+
+def test_parse_diarization_inside_tab_channel():
+    data = _make_dg_response([
+        _make_utterance(1.0, 2.0, "First", channel=1, speaker=0),
+        _make_utterance(2.0, 3.0, "Second", channel=1, speaker=1),
+        _make_utterance(3.0, 4.0, "Third", channel=1, speaker=2),
+        _make_utterance(4.0, 5.0, "Local mic", channel=0, speaker=0),
+    ])
+
+    result = DeepgramService._parse(data, True)
+
+    assert [seg["speaker"] for seg in result["segments"]] == ["Them 1", "Them 2", "Them 3", "Me"]
+
+
+def test_parse_mic_with_two_speakers():
+    data = _make_dg_response([
+        _make_utterance(1.0, 2.0, "First person on mic", channel=0, speaker=0),
+        _make_utterance(3.0, 4.0, "Second person on mic", channel=0, speaker=1),
+    ])
+
+    result = DeepgramService._parse(data, True)
+
+    assert [seg["speaker"] for seg in result["segments"]] == ["Me 1", "Me 2"]
+
+
+def test_convert_requires_ffmpeg(monkeypatch, tmp_path):
+    monkeypatch.setattr(shutil, "which", lambda _name: None)
+
+    with pytest.raises(AudioProcessorException) as exc_info:
+        AudioProcessor.convert_to_wav_mono_16k(tmp_path / "x.webm")
+
+    assert "ffmpeg" in str(exc_info.value).lower()
+
+
+def test_deepgram_webm_uses_webm_content_type_and_multichannel(monkeypatch, tmp_path):
+    recorded = _patch_deepgram_post(monkeypatch)
+    path = tmp_path / "a.webm"
+    path.write_bytes(b"webm-test-bytes")
+
+    DeepgramService(api_key="k").transcribe(path, multichannel=True)
+
+    assert recorded["headers"]["Content-Type"] == "audio/webm"
+    assert recorded["params"]["multichannel"] == "true"
+
+
+def test_deepgram_wav_default_unchanged(monkeypatch, tmp_path):
+    recorded = _patch_deepgram_post(monkeypatch)
+    path = tmp_path / "a.wav"
+    path.write_bytes(b"wav-test-bytes")
+
+    DeepgramService(api_key="k").transcribe(path)
+
+    assert recorded["headers"]["Content-Type"] == "audio/wav"
+    assert "multichannel" not in recorded["params"]
