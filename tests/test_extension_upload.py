@@ -10,7 +10,7 @@ from fastapi.testclient import TestClient
 from starlette.requests import Request
 
 import app.processing as processing_mod
-from app.api.auth import rate_limiter, verify_csrf_origin
+from app.api.auth import hash_session_token, rate_limiter, verify_csrf_origin
 from app.audio.processor import AudioProcessor, AudioProcessorException
 from app.config import settings
 from app.database import BotState, db
@@ -432,5 +432,38 @@ def test_rejected_upload_leaves_meeting_idle(isolated_db, monkeypatch):
 
     assert res.status_code == 400
     assert db.get_meeting(meeting_id).status == BotState.IDLE
+
+
+def test_extension_token_works_as_bearer(isolated_db):
+    client, meeting_id = _signup_and_create_meeting("ext_bearer@example.com")
+    tok_res = client.post("/system/extension-token")
+    assert tok_res.status_code == 200
+    token = tok_res.json().get("token")
+    assert token
+
+    bearer_client = TestClient(app)
+    res = bearer_client.get(
+        "/meetings",
+        headers={"Authorization": f"Bearer {token}", "x-enforce-auth": "true"},
+    )
+    assert res.status_code == 200
+    assert meeting_id in [m["id"] for m in res.json()]
+
+
+def test_extension_token_requires_login(isolated_db):
+    anon = TestClient(app)
+    res = anon.post("/system/extension-token", headers={"x-enforce-auth": "true"})
+    assert res.status_code == 401
+
+
+def test_extension_token_is_not_stored_in_plain_text(isolated_db):
+    client, _meeting_id = _signup_and_create_meeting("ext_hash@example.com")
+    res = client.post("/system/extension-token")
+    assert res.status_code == 200
+    raw_token = res.json()["token"]
+
+    row = db.get_session(hash_session_token(raw_token))
+    assert row is not None
+    assert all(raw_token not in str(v) for v in row.values())
 
 

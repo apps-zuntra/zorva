@@ -916,6 +916,21 @@ async def logout_system_user(request: Request, response: Response):
     return {"status": "ok", "is_signed_in": False, "message": "Logged out successfully."}
 
 
+@system_router.post("/extension-token")
+async def create_extension_token(request: Request, current_user: User = Depends(get_current_user)):
+    """Mint a long-lived token for the browser extension (shown once)."""
+    raw_token, token_hash = generate_session_token()
+    expires_at = (datetime.now(timezone.utc) + timedelta(days=30)).isoformat()
+    db.create_session(
+        token_hash=token_hash,
+        user_id=current_user.id,
+        expires_at=expires_at,
+        ip_address=get_client_ip(request),
+        user_agent="zorva-extension",
+    )
+    return {"token": raw_token, "expires_at": expires_at}
+
+
 @accounts_router.get("/{account_id}/auth-status")
 async def get_account_auth_status(account_id: str):
     """Returns whether the specified account browser profile has an authenticated Google account."""

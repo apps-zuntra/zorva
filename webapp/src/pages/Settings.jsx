@@ -37,6 +37,9 @@ export default function Settings() {
   const [fb, setFb] = useState(null);
   const [status, setStatus] = useState({ loading: true });
   const [health, setHealth] = useState(null);
+  const [extToken, setExtToken] = useState("");
+  const [extLoading, setExtLoading] = useState(false);
+  const [extError, setExtError] = useState("");
 
   useEffect(() => { setName(user?.full_name || ""); }, [user?.full_name]);
 
@@ -57,6 +60,18 @@ export default function Settings() {
     try { await api.patch("/system/profile", { full_name }); await refresh(); setFb({ ok: true, text: "Profile saved." }); }
     catch (ex) { setFb({ ok: false, text: ex.message || "Could not save profile" }); }
     finally { setSaving(false); }
+  };
+
+  const generateExtensionToken = async () => {
+    setExtLoading(true); setExtError("");
+    try {
+      const res = await api.post("/system/extension-token");
+      setExtToken(res?.token || "");
+    } catch (ex) {
+      setExtError(ex.message || "Could not generate extension token");
+    } finally {
+      setExtLoading(false);
+    }
   };
 
   return (
@@ -84,6 +99,21 @@ export default function Settings() {
           <h3 className="section-title" style={{ margin: "20px 0 4px" }}>Health</h3>
           <KV data={health} />
         </>}
+      </div>
+
+      <div className="card" style={{ marginBottom: 24 }}>
+        <h2 style={{ fontSize: 20, marginBottom: 16 }}>Browser extension</h2>
+        {extToken && (
+          <div className="field">
+            <label htmlFor="s-ext-token">Extension token</label>
+            <input id="s-ext-token" value={extToken} readOnly onFocus={(e) => e.target.select()} />
+            <p className="muted small" style={{ marginTop: 6 }}>Copy it now. It is shown once and works for 30 days.</p>
+          </div>
+        )}
+        {extError && <div className="alert" style={{ marginBottom: 16 }}>{extError}</div>}
+        <button type="button" className="btn btn-primary" onClick={generateExtensionToken} disabled={extLoading}>
+          {extLoading ? "Generating…" : "Generate extension token"}
+        </button>
       </div>
 
       <div className="card row spread">
