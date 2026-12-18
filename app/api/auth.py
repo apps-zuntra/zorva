@@ -151,6 +151,15 @@ def verify_csrf_origin(request: Request) -> None:
             detail="CSRF check failed: Missing Origin or Referer header.",
         )
 
+    if target.startswith("chrome-extension://"):
+        ext_id = target[len("chrome-extension://"):].split("/")[0]
+        if ext_id in settings.extension_id_set:
+            return
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="CSRF check failed: Unknown extension.",
+        )
+
     # Validate target origin against allowed hosts
     match = re.match(r"^https?://([^/:]+)", target)
     if not match:

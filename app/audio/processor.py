@@ -184,3 +184,18 @@ class AudioProcessor:
         except Exception as e:
             logger.error(f"Failed to convert audio for Whisper: {e}")
             raise AudioProcessorException(f"Audio conversion failed: {e}") from e
+
+    @staticmethod
+    def convert_to_wav_mono_16k(input_path: Path, output_path: Optional[Path] = None) -> Path:
+        """Convert any audio file (webm/opus, ogg, m4a) to 16 kHz mono WAV with ffmpeg."""
+        import shutil
+        import subprocess
+        in_p = Path(input_path)
+        out_p = Path(output_path) if output_path else in_p.parent / f"{in_p.stem}_16k.wav"
+        if shutil.which("ffmpeg") is None:
+            raise AudioProcessorException("ffmpeg is not installed or not on PATH.")
+        cmd = ["ffmpeg", "-y", "-i", str(in_p), "-ac", "1", "-ar", "16000", "-c:a", "pcm_s16le", str(out_p)]
+        r = subprocess.run(cmd, capture_output=True, text=True, timeout=900)
+        if r.returncode != 0 or not out_p.exists():
+            raise AudioProcessorException(f"ffmpeg failed: {r.stderr[-300:]}")
+        return out_p

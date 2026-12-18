@@ -12,6 +12,7 @@ from app.transcription.whisper_service import WhisperService, WhisperServiceExce
 logger = logging.getLogger(__name__)
 
 DEEPGRAM_URL = "https://api.deepgram.com/v1/listen"
+AUDIO_CONTENT_TYPES = {".wav": "audio/wav", ".webm": "audio/webm", ".ogg": "audio/ogg", ".m4a": "audio/mp4"}
 
 
 class DeepgramService:
@@ -23,7 +24,7 @@ class DeepgramService:
     def configured(self) -> bool:
         return bool(self.api_key)
 
-    def transcribe(self, audio_path: Path, language: Optional[str] = None) -> Dict[str, Any]:
+    def transcribe(self, audio_path: Path, language: Optional[str] = None, multichannel: bool = False) -> Dict[str, Any]:
         path = Path(audio_path)
         if not path.exists():
             raise WhisperServiceException(f"Audio file not found: {path}")
@@ -38,7 +39,10 @@ class DeepgramService:
             "utterances": "true",
             "language": language or settings.deepgram_language,
         }
-        headers = {"Authorization": f"Token {self.api_key}", "Content-Type": "audio/wav"}
+        if multichannel:
+            params["multichannel"] = "true"
+        content_type = AUDIO_CONTENT_TYPES.get(path.suffix.lower(), "audio/wav")
+        headers = {"Authorization": f"Token {self.api_key}", "Content-Type": content_type}
 
         data = None
         for attempt in range(3):
@@ -55,12 +59,18 @@ class DeepgramService:
                 if attempt == 2:
                     raise WhisperServiceException(f"Deepgram request failed: {e}") from e
                 time.sleep(2 ** attempt)
-        return self._parse(data or {})
+        return self._parse(data or {}, multichannel)
 
     @staticmethod
-    def _parse(data: Dict[str, Any]) -> Dict[str, Any]:
+    def _parse(data: Dict[str, Any], multichannel: bool = False) -> Dict[str, Any]:
         duration = float(data.get("metadata", {}).get("duration", 0.0) or 0.0)
-        utterances = data.get("results", {}).get("utterances") or []
+        utterances = sorted(
+            data.get("results", {}).get("utterances") or [],
+            key=lambda u: float(u["start"]),
+        )
+        speakers_per_channel = {}
+        for u in utterances:
+            speakers_per_channel.setdefault(int(u.get("channel") or 0), set()).add(u.get("speaker"))
         segments, lines = [], []
         for idx, u in enumerate(utterances):
             text = (u.get("transcript") or "").strip()
@@ -68,7 +78,17 @@ class DeepgramService:
                 continue
             start, end = float(u["start"]), float(u["end"])
             speaker = u.get("speaker")
-            label = f"Speaker {int(speaker) + 1}" if speaker is not None else None
+            channel = u.get("channel")
+            num = int(speaker) + 1 if speaker is not None else None
+            if multichannel and channel is not None:
+                ch = int(channel)
+                several = len(speakers_per_channel.get(ch, ())) > 1
+                if ch == 0:   # microphone
+                    label = f"Me {num}" if (several and num) else "Me"
+                else:         # meeting tab
+                    label = f"Them {num}" if num else "Them"
+            else:
+                label = f"Speaker {num}" if num else None
             segments.append({
                 "id": idx,
                 "start": round(start, 2),
@@ -102,13 +122,27 @@ class Transcriber:
         self.deepgram = DeepgramService()
         self.whisper = WhisperService()
 
-    def transcribe(self, audio_path: Path, **kwargs) -> Dict[str, Any]:
+    def transcribe(self, audio_path: Path, multichannel: bool = False, **kwargs) -> Dict[str, Any]:
+        logger.info(
+            "STT: provider setting=%s, deepgram key present=%s",
+            settings.stt_provider,
+            self.deepgram.configured,
+        )
         if settings.stt_provider.lower() == "deepgram" and self.deepgram.configured:
             try:
-                return self.deepgram.transcribe(audio_path)
+                result = self.deepgram.transcribe(audio_path, multichannel=multichannel)
+                logger.info("STT: transcribed with Deepgram")
+                return result
             except Exception as e:
                 logger.error(f"Deepgram failed, falling back to local Whisper: {e}")
-        return self.whisper.transcribe(audio_path, **kwargs)
+        logger.info("STT: transcribing with local Whisper")
+        path = Path(audio_path)
+        if path.suffix.lower() != ".wav":
+            from app.audio.processor import AudioProcessor
+            path = AudioProcessor.convert_to_wav_mono_16k(path)
+        result = self.whisper.transcribe(path, **kwargs)
+        result.setdefault("provider", "whisper")
+        return result
 
     def save_transcript_files(self, result, output_dir):
         return self.whisper.save_transcript_files(result, output_dir)

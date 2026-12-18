@@ -38,6 +38,11 @@ class Settings(BaseSettings):
     deepgram_api_key: str = ""
     deepgram_model: str = "nova-3"
     deepgram_language: str = "multi"
+
+    # Browser extension (Zorva Recorder)
+    extension_ids: str = ""   # comma-separated Chrome extension IDs allowed to call the API
+    max_upload_mb: int = 500  # reject uploads bigger than this
+
     whisper_model: str = "base"
     whisper_device: str = "auto"
     whisper_compute_type: str = "default"
@@ -67,6 +72,10 @@ class Settings(BaseSettings):
     @property
     def meetings_dir(self) -> Path:
         return self.resolved_data_dir / "meetings"
+
+    @property
+    def extension_id_set(self) -> set:
+        return {x.strip() for x in self.extension_ids.split(",") if x.strip()}
 
     @property
     def browser_profile_dir(self) -> Path:
