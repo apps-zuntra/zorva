@@ -122,7 +122,7 @@ class Transcriber:
         self.deepgram = DeepgramService()
         self.whisper = WhisperService()
 
-    def transcribe(self, audio_path: Path, **kwargs) -> Dict[str, Any]:
+    def transcribe(self, audio_path: Path, multichannel: bool = False, **kwargs) -> Dict[str, Any]:
         logger.info(
             "STT: provider setting=%s, deepgram key present=%s",
             settings.stt_provider,
@@ -130,13 +130,19 @@ class Transcriber:
         )
         if settings.stt_provider.lower() == "deepgram" and self.deepgram.configured:
             try:
-                result = self.deepgram.transcribe(audio_path)
+                result = self.deepgram.transcribe(audio_path, multichannel=multichannel)
                 logger.info("STT: transcribed with Deepgram")
                 return result
             except Exception as e:
                 logger.error(f"Deepgram failed, falling back to local Whisper: {e}")
         logger.info("STT: transcribing with local Whisper")
-        return self.whisper.transcribe(audio_path, **kwargs)
+        path = Path(audio_path)
+        if path.suffix.lower() != ".wav":
+            from app.audio.processor import AudioProcessor
+            path = AudioProcessor.convert_to_wav_mono_16k(path)
+        result = self.whisper.transcribe(path, **kwargs)
+        result.setdefault("provider", "whisper")
+        return result
 
     def save_transcript_files(self, result, output_dir):
         return self.whisper.save_transcript_files(result, output_dir)
