@@ -851,5 +851,26 @@ class Database:
 
         return self.get_meeting(meeting_id)
 
+    def fail_stuck_meetings(self) -> int:
+        """After a restart, mark meetings left mid-processing as ERROR so users can retry."""
+        stuck = (
+            BotState.MEETING_ENDED.value,
+            BotState.TRANSCRIBING.value,
+            BotState.GENERATING_NOTES.value,
+            BotState.GENERATING_SUMMARY.value,
+        )
+        marks = ", ".join("?" for _ in stuck)
+        sql = f"UPDATE meetings SET status = ?, error_message = ? WHERE status IN ({marks})"
+        params = (BotState.ERROR.value, "The server restarted while this meeting was processing. Press Retry.") + stuck
+        return self._run(sql, params, write=True)
+
+    def reset_for_retry(self, meeting_id: str) -> int:
+        """Move an ERROR meeting back to MEETING_ENDED. Returns 0 if the meeting was not in ERROR."""
+        return self._run(
+            "UPDATE meetings SET status = ?, error_message = NULL WHERE id = ? AND status = ?",
+            (BotState.MEETING_ENDED.value, meeting_id, BotState.ERROR.value),
+            write=True,
+        )
+
 
 db = Database()

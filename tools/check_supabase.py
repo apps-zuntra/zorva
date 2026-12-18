@@ -25,6 +25,10 @@ def _require_methods(*names: str) -> bool:
     return all(callable(getattr(db, name, None)) for name in names)
 
 
+class _Skip(Exception):
+    pass
+
+
 def main() -> int:
     if settings.db_provider.lower() != "supabase":
         print("DB_PROVIDER is not supabase - nothing checked")
@@ -50,6 +54,8 @@ def main() -> int:
             fn()
             passed += 1
             print(f"PASS {name}")
+        except _Skip as exc:
+            print(f"SKIP {name}: {exc}")
         except Exception as exc:
             failed += 1
             print(f"FAIL {name}: {_redact(f'{type(exc).__name__}: {exc}')}")
@@ -107,6 +113,38 @@ def main() -> int:
             sample_path = f"check/{meeting_id}/audio/meeting_upload.webm"
             updated = db.update_artifacts(meeting_id, audio_path=sample_path)
             assert updated and updated.audio_path == sample_path
+
+        def check_fail_stuck_meetings() -> None:
+            assert meeting_id, "meeting was not created"
+            stuck = (
+                BotState.MEETING_ENDED.value,
+                BotState.TRANSCRIBING.value,
+                BotState.GENERATING_NOTES.value,
+                BotState.GENERATING_SUMMARY.value,
+            )
+            n = db._run(
+                "SELECT COUNT(*) AS n FROM meetings WHERE status IN (?, ?, ?, ?) AND id != ?",
+                stuck + (meeting_id,),
+                one=True,
+            )["n"]
+            if n > 0:
+                raise _Skip(f"{n} real meeting(s) are mid-processing, not touching them")
+            count = db.fail_stuck_meetings()
+            assert count >= 1
+            refetched = db.get_meeting(meeting_id)
+            assert refetched and refetched.status == BotState.ERROR
+            assert "restarted" in (refetched.error_message or "")
+
+        def check_reset_for_retry() -> None:
+            assert meeting_id, "meeting was not created"
+            current = db.get_meeting(meeting_id)
+            if not current or current.status != BotState.ERROR:
+                db.update_status(meeting_id, BotState.ERROR, error_message="check")
+            assert db.reset_for_retry(meeting_id) == 1
+            refetched = db.get_meeting(meeting_id)
+            assert refetched and refetched.status == BotState.MEETING_ENDED
+            assert refetched.error_message is None
+            assert db.reset_for_retry(meeting_id) == 0
 
         def check_soft_delete_and_restore() -> None:
             assert user_id and meeting_id, "meeting was not created"
@@ -170,6 +208,8 @@ def main() -> int:
         run_check("list_meetings", ("list_meetings",), check_list_meetings)
         run_check("update_status", ("update_status",), check_update_status)
         run_check("update_artifacts", ("update_artifacts",), check_update_artifacts)
+        run_check("fail_stuck_meetings", ("fail_stuck_meetings",), check_fail_stuck_meetings)
+        run_check("reset_for_retry", ("reset_for_retry",), check_reset_for_retry)
         run_check("soft_delete_and_restore", ("update_meeting_fields", "list_meetings"), check_soft_delete_and_restore)
         run_check(
             "folder_and_duplicate_add",

@@ -340,6 +340,23 @@ async def upload_meeting_audio(
     return MeetingStatusResponse(id=meeting_id, status=BotState.MEETING_ENDED)
 
 
+@router.post("/{meeting_id}/retry-processing", response_model=MeetingStatusResponse, status_code=status.HTTP_202_ACCEPTED)
+async def retry_processing(meeting_id: str, background_tasks: BackgroundTasks, current_user: User = Depends(get_current_user)):
+    """Re-run transcript, notes and summary for a meeting that ended in ERROR."""
+    meeting = db.get_meeting(meeting_id)
+    if not meeting or meeting.user_id != current_user.id:
+        raise HTTPException(status_code=404, detail=f"Meeting '{meeting_id}' not found")
+    if meeting.status != BotState.ERROR:
+        raise HTTPException(status_code=409, detail="Only failed meetings can be retried.")
+    audio = find_recording(meeting_id)
+    if not audio:
+        raise HTTPException(status_code=404, detail="No recording found for this meeting.")
+    if db.reset_for_retry(meeting_id) == 0:
+        raise HTTPException(status_code=409, detail="Only failed meetings can be retried.")
+    background_tasks.add_task(run_post_processing, meeting_id, audio)
+    return MeetingStatusResponse(id=meeting_id, status=BotState.MEETING_ENDED)
+
+
 @router.get("", response_model=List[Meeting])
 async def list_meetings(
     limit: int = Query(default=50, ge=1, le=100),

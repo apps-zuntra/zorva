@@ -36,6 +36,12 @@ async def lifespan(app: FastAPI):
     logger.info("Initializing AI Meeting Bot database and storage directories...")
     db.init_db()
     logger.info(f"Database ready: {settings.database_label}")
+    try:
+        stuck = db.fail_stuck_meetings()
+        if stuck:
+            logger.warning(f"Marked {stuck} meeting(s) as ERROR: processing was interrupted by a restart.")
+    except Exception as e:
+        logger.error(f"Could not check for interrupted meetings: {e}")
     logger.info(f"Meetings directory: {settings.meetings_dir}")
     logger.info(f"Browser profile directory: {settings.browser_profile_dir}")
     yield
