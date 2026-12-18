@@ -59,3 +59,7 @@ tests/verify_layer2_e2e.py
 tests/verify_real_capture.py
 # private reference screenshots of other products: never ship
 replica/screens/
+
+# Browser extension key and Phase 0 test audio
+key.pem
+zorva-test.webm

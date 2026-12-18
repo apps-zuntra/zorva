@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Zorva Recorder</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      font-size: 13px;
+      line-height: 1.4;
+      color: #1c1b1a;
+      background: #f8f7f3;
+      width: 320px;
+      margin: 0;
+      padding: 14px;
+    }
+    h1 {
+      font-size: 15px;
+      margin: 0 0 8px;
+    }
+    p {
+      margin: 0 0 10px;
+    }
+    input[type="text"] {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 7px 9px;
+      margin-bottom: 10px;
+      border: 1px solid #d5d0c5;
+      border-radius: 6px;
+      font: inherit;
+      background: #fff;
+    }
+    label.consent {
+      display: flex;
+      gap: 8px;
+      align-items: flex-start;
+      margin-bottom: 10px;
+      cursor: pointer;
+    }
+    button {
+      display: block;
+      width: 100%;
+      padding: 8px 10px;
+      margin-bottom: 8px;
+      border: 1px solid #d5d0c5;
+      border-radius: 6px;
+      font: inherit;
+      cursor: pointer;
+      background: #fff;
+      color: #1c1b1a;
+    }
+    #toggle {
+      background: #1c1b1a;
+      color: #fff;
+      border-color: #1c1b1a;
+      font-weight: 600;
+    }
+    #toggle:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    .hint {
+      font-size: 12px;
+      color: #5d5a53;
+    }
+    #pending:empty {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <h1>Zorva Recorder</h1>
+  <p id="info"></p>
+  <input id="title" type="text" placeholder="Meeting title (optional)">
+  <label class="consent"><input type="checkbox" id="consent"> I have told everyone in this meeting that it is being recorded.</label>
+  <button id="copy" type="button">Copy a message for the meeting chat</button>
+  <p class="hint">Wear headphones so your microphone does not pick up meeting speakers.</p>
+  <button id="toggle" type="button">Start recording</button>
+  <p id="pending"></p>
+  <button id="retry" type="button" hidden>Retry upload</button>
+  <script src="store.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

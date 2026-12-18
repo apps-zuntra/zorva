@@ -1,0 +1,162 @@
+// Service worker: coordinates start/stop, lifecycle triggers and retries. It does NOT record audio itself.
+importScripts('store.js');
+const DEBUG_DOWNLOAD = true; // PHASE 0: set true to save a .webm instead of uploading
+const MEET_DETECTION = false; // PHASE 0: Meet state detection. Set false before 1f is built.
+const RETRY_ALARM = 'zorva-retry';
+const PROBE_ALARM = 'zorva-probe';
+const END_STATES = ['left', 'ended', 'removed', 'denied'];
+const REASON_TEXT = {
+  manual: 'Stopped.',
+  left: 'You left the meeting.',
+  ended: 'The meeting ended.',
+  removed: 'You were removed from the meeting.',
+  denied: 'Access to the meeting was denied.',
+  'denied-before-join': 'You were not admitted. Nothing was uploaded.',
+  'tab-closed': 'The tab was closed.',
+  'tab-navigated': 'The tab was reloaded or navigated away.',
+  'left-meet': 'The tab left Google Meet.',
+  'capture-stopped': 'Chrome stopped the capture.',
+  'capture-error': 'Chrome reported a capture error.',
+};
+
+const getSession = () => chrome.storage.session.get(['recording', 'tabId', 'joined', 'meetState', 'stopReason']);
+
+async function getConfig() {
+  const c = await chrome.storage.local.get(['backendUrl', 'token']);
+  return { backendUrl: (c.backendUrl || 'http://localhost:8000').replace(/\/$/, ''), token: c.token || '' };
+}
+
+async function ensureOffscreen() {
+  const ctx = await chrome.runtime.getContexts({ contextTypes: ['OFFSCREEN_DOCUMENT'] });
+  if (ctx.length === 0) {
+    await chrome.offscreen.createDocument({
+      url: 'offscreen.html',
+      reasons: ['USER_MEDIA'],
+      justification: 'Record meeting tab audio and microphone',
+    });
+  }
+}
+
+async function startRecording(tab, title) {
+  const { backendUrl, token } = await getConfig();
+  if (!DEBUG_DOWNLOAD && !token) throw new Error('No token yet. Open the extension options and paste your token.');
+  await ensureOffscreen();
+  const streamId = await chrome.tabCapture.getMediaStreamId({ targetTabId: tab.id });
+  await chrome.runtime.sendMessage({
+    target: 'offscreen', type: 'start', streamId,
+    tab: { url: tab.url, title: tab.title }, title, backendUrl, token, debugDownload: DEBUG_DOWNLOAD,
+  });
+  await chrome.storage.session.set({
+    recording: true, tabId: tab.id, joined: false, meetState: 'unknown',
+    probed: false, warning: '', stopReason: '', lastResult: '',
+  });
+  await chrome.action.setBadgeText({ text: 'REC' });
+  if (MEET_DETECTION) chrome.alarms.create(PROBE_ALARM, { delayInMinutes: 0.5 });
+}
+
+// The one path for every way a recording ends. Safe to call twice: the second call does nothing.
+async function stopRecording(reason, discard = false) {
+  const st = await getSession();
+  if (!st.recording || st.stopReason) return;
+  await chrome.storage.session.set({ stopReason: reason });
+  await chrome.action.setBadgeText({ text: '...' });
+  await chrome.runtime.sendMessage({ target: 'offscreen', type: 'stop', discard });
+}
+
+// A state reported by content-meet.js. Nothing here reads or counts other participants.
+async function onMeetState(tabId, state) {
+  const st = await getSession();
+  if (!st.recording || st.tabId !== tabId) return; // ignore any tab we are not recording
+  await chrome.storage.session.set({ meetState: state });
+  if (state === 'in_call') {
+    await chrome.storage.session.set({ joined: true });
+    await chrome.action.setBadgeText({ text: 'REC' });
+    return;
+  }
+  if (state === 'denied' && !st.joined) return stopRecording('denied-before-join', true); // never admitted: discard
+  if (END_STATES.includes(state)) return stopRecording(state);
+}
+
+async function retryPending() {
+  const { backendUrl, token } = await getConfig();
+  if (!token || DEBUG_DOWNLOAD) return;
+  const st = await getSession();
+  if (st.recording) return; // never during a live recording
+  if ((await ZorvaStore.listRecordings()).length === 0) return; // nothing waiting
+  await ensureOffscreen();
+  await chrome.runtime.sendMessage({ target: 'offscreen', type: 'retry-pending', backendUrl, token });
+}
+
+// ---- Chrome-native lifecycle triggers (no knowledge of Meet) ----
+chrome.tabs.onRemoved.addListener(async (tabId) => {
+  if (DEBUG_DOWNLOAD) return; // PHASE 0
+  const st = await getSession();
+  if (st.recording && st.tabId === tabId) await stopRecording('tab-closed');
+});
+
+chrome.tabs.onUpdated.addListener(async (tabId, change) => {
+  if (DEBUG_DOWNLOAD) return; // PHASE 0
+  const st = await getSession();
+  if (!st.recording || st.tabId !== tabId) return;
+  if (change.status === 'loading') await stopRecording('tab-navigated'); // reload or leaving the page
+  else if (change.url && !change.url.startsWith('https://meet.google.com/')) await stopRecording('left-meet');
+});
+
+chrome.tabCapture.onStatusChanged.addListener(async (info) => {
+  const st = await getSession();
+  if (st.recording && st.tabId === info.tabId && (info.status === 'stopped' || info.status === 'error')) {
+    await stopRecording('capture-' + info.status);
+  }
+});
+
+// ---- Alarms: upload retry, and the detector health check ----
+chrome.alarms.create(RETRY_ALARM, { periodInMinutes: 5 });
+chrome.alarms.onAlarm.addListener(async (a) => {
+  if (a.name === RETRY_ALARM) await retryPending();
+  if (a.name === PROBE_ALARM) {
+    const st = await getSession();
+    if (st.recording && st.meetState === 'unknown') { // the content script saw nothing it recognises
+      await chrome.storage.session.set({ probed: true });
+      await chrome.action.setBadgeText({ text: '?' });
+    }
+  }
+});
+
+chrome.runtime.onStartup.addListener(retryPending);
+
+chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
+  if (msg.target !== 'background') return;
+  (async () => {
+    try {
+      if (msg.type === 'start') {
+        await startRecording(msg.tab, msg.title);
+      } else if (msg.type === 'stop') {
+        await stopRecording('manual'); // the manual fallback, always works
+      } else if (msg.type === 'meet-state') {
+        if (sender.tab) await onMeetState(sender.tab.id, msg.state);
+      } else if (msg.type === 'mic-lost') {
+        await chrome.storage.session.set({ warning: 'The microphone was disconnected. Only the meeting audio is being recorded.' });
+      } else if (msg.type === 'retry') {
+        await retryPending();
+      } else if (msg.type === 'download') {
+        await chrome.downloads.download({ url: msg.url, filename: 'zorva-test.webm' });
+      } else if (msg.type === 'finished') {
+        const st = await chrome.storage.session.get('stopReason');
+        const why = REASON_TEXT[st.stopReason] || '';
+        let text;
+        if (msg.error === 'discarded') text = why;
+        else if (msg.ok) text = `${why} Uploaded. Notes are being generated.`.trim();
+        else text = `${why} ${msg.error} Your recording is saved in the browser and will be retried.`.trim();
+        await chrome.storage.session.set({ recording: false, lastResult: text, stopReason: '', warning: '' });
+        await chrome.action.setBadgeText({ text: msg.ok ? '' : '!' });
+        try { await chrome.offscreen.closeDocument(); } catch (e) { /* already closed */ }
+      }
+      sendResponse({ ok: true });
+    } catch (e) {
+      await chrome.storage.session.set({ recording: false, lastResult: String(e.message || e), stopReason: '' });
+      await chrome.action.setBadgeText({ text: '!' });
+      sendResponse({ ok: false, error: String(e.message || e) });
+    }
+  })();
+  return true; // keeps the message channel open for the async reply
+});

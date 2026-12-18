@@ -1,0 +1,31 @@
+{
+  "manifest_version": 3,
+  "name": "Zorva Recorder",
+  "version": "0.3.0",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA2PckcURTAm/5u4MYqzJHaOXLO+UcgcSPBANoQzenGpCPWgEPhRz04iEIhZXQnkxT5e82LOnGDl+as6uRDwptlLRMvhAhTo9lx8b8yVIi5l4wFmBRu2mtjQpsi8Yt0n2wqPf9rPevcRsBG+IVFsIsJDbzcuYmPOFLUnB8T2Fu9ElCkfR7/YJAtSM4rL4V2KdRiPvxPFYVoopNCprFfFK1VjJaAzjsid71iHGQYNbEoPIOWFDyrdo3ybN9fxgroFUK5vYqhgWq8ftliKjoZVoI2MZUZzPwIY1/QARvcl1tb3rmXn3V61MxGl/ZzsZf/We0QnY7OImzYZYankPqW1FITQIDAQAB",
+  "description": "Record your browser meeting audio and send it to Zorva for notes.",
+  "minimum_chrome_version": "116",
+  "permissions": [
+    "tabCapture",
+    "offscreen",
+    "storage",
+    "activeTab",
+    "alarms",
+    "downloads"
+  ],
+  "host_permissions": [
+    "http://localhost:8000/*",
+    "https://meet.google.com/*"
+  ],
+  "optional_host_permissions": [
+    "https://*/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Zorva Recorder"
+  },
+  "options_page": "options.html"
+}
