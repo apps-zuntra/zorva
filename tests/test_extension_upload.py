@@ -371,3 +371,66 @@ def test_upload_twice_conflicts(isolated_db, monkeypatch):
     assert "already has a recording" in second.json()["detail"]
 
 
+def test_audio_route_serves_webm(isolated_db):
+    client, meeting_id = _signup_and_create_meeting("audio_webm@example.com")
+    audio_file = settings.meetings_dir / meeting_id / "audio" / "meeting_upload.webm"
+    audio_file.parent.mkdir(parents=True, exist_ok=True)
+    audio_file.write_bytes(b"fake-webm-audio-data")
+
+    res = client.get(f"/meetings/{meeting_id}/audio")
+    assert res.status_code == 200
+    assert res.headers["content-type"].startswith("audio/webm")
+
+    head_res = client.head(f"/meetings/{meeting_id}/audio")
+    assert head_res.status_code == 200
+
+
+def test_audio_route_404_without_recording(isolated_db):
+    client, meeting_id = _signup_and_create_meeting("audio_missing@example.com")
+
+    res = client.get(f"/meetings/{meeting_id}/audio")
+    assert res.status_code == 404
+
+
+def test_upload_404_for_other_users_meeting(isolated_db, monkeypatch):
+    _client_a, meeting_id = _signup_and_create_meeting("owner_a@example.com")
+    client_b = TestClient(app)
+    signup_b = client_b.post(
+        "/system/signup",
+        json={
+            "full_name": "Other User",
+            "email": "other_b@example.com",
+            "password": "SecurePass123!",
+            "confirm_password": "SecurePass123!",
+        },
+    )
+    assert signup_b.status_code == 201
+    calls = _patch_run_post_processing(monkeypatch)
+
+    res = client_b.post(
+        f"/meetings/{meeting_id}/upload-audio",
+        content=b"x" * 5120,
+        headers={"Content-Type": "audio/webm"},
+    )
+
+    audio_dir = settings.meetings_dir / meeting_id / "audio"
+    assert res.status_code == 404
+    assert db.get_meeting(meeting_id).status == BotState.IDLE
+    assert list(audio_dir.glob("meeting_upload*")) == []
+    assert calls == []
+
+
+def test_rejected_upload_leaves_meeting_idle(isolated_db, monkeypatch):
+    client, meeting_id = _signup_and_create_meeting("idle_check@example.com")
+    _patch_run_post_processing(monkeypatch)
+
+    res = client.post(
+        f"/meetings/{meeting_id}/upload-audio",
+        content=b"x" * 100,
+        headers={"Content-Type": "audio/webm"},
+    )
+
+    assert res.status_code == 400
+    assert db.get_meeting(meeting_id).status == BotState.IDLE
+
+

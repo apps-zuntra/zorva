@@ -9,7 +9,7 @@ from fastapi import APIRouter, BackgroundTasks, Body, Depends, HTTPException, Qu
 from fastapi.responses import FileResponse
 
 from app.config import settings
-from app.processing import run_post_processing
+from app.processing import find_recording, run_post_processing
 from app.database import db, BotState, Meeting, MeetingPlatform
 from app.database.models import (
     MeetingCreate,
@@ -399,16 +399,10 @@ async def get_meeting_audio(meeting_id: str, current_user: User = Depends(get_cu
             detail=f"Meeting '{meeting_id}' not found",
         )
 
-    audio_path = None
     if meeting.audio_path and Path(meeting.audio_path).exists():
         audio_path = Path(meeting.audio_path)
     else:
-        # Check standard meeting audio directories
-        audio_dir = settings.meetings_dir / meeting_id / "audio"
-        for candidate in ["meeting_16k.wav", "meeting.wav"]:
-            if (audio_dir / candidate).exists():
-                audio_path = audio_dir / candidate
-                break
+        audio_path = find_recording(meeting_id)
 
     if not audio_path or not audio_path.exists():
         raise HTTPException(
@@ -416,10 +410,16 @@ async def get_meeting_audio(meeting_id: str, current_user: User = Depends(get_cu
             detail=f"Audio recording for meeting '{meeting_id}' not found",
         )
 
+    media_types = {
+        ".wav": "audio/wav",
+        ".webm": "audio/webm",
+        ".ogg": "audio/ogg",
+        ".m4a": "audio/mp4",
+    }
     return FileResponse(
         path=str(audio_path),
-        media_type="audio/wav",
-        filename=f"meeting_{meeting_id}.wav",
+        media_type=media_types.get(audio_path.suffix.lower(), "application/octet-stream"),
+        filename=f"meeting_{meeting_id}{audio_path.suffix}",
     )
 
 
