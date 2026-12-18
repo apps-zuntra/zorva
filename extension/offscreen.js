@@ -8,12 +8,13 @@ let stopping = false;
 let discardOnStop = false; // set when the user was never admitted: delete, do not upload
 let writes = Promise.resolve(); // keeps chunk writes in order
 const openStreams = [];
+const PERMANENT_STATUS = [400, 413, 415, 422];
 
 chrome.runtime.onMessage.addListener((msg) => {
   if (msg.target !== 'offscreen') return;
   if (msg.type === 'start') start(msg).catch((e) => fail(String(e.message || e)));
   if (msg.type === 'stop') stopRecording(!!msg.discard);
-  if (msg.type === 'retry-pending') retryPending(msg.backendUrl, msg.token);
+  if (msg.type === 'retry-pending') retryPending(msg.backendUrl, msg.token, !!msg.includeFailed);
 });
 
 function mono(ctx) { // forces a one-channel signal before it goes to one side
@@ -92,7 +93,7 @@ async function onStopped() {
   rec.endedAt = Date.now();
   await ZorvaStore.putRecording(rec);
   const r = await uploadRecording(rec.id, cfg.backendUrl, cfg.token, cfg.debugDownload);
-  finish(r.ok, r.error);
+  finish(r.ok, r.error, r.permanent);
 }
 
 // Creates the meeting on the first try, uploads, and deletes the local copy ONLY after the server answers 202.
@@ -113,7 +114,16 @@ async function uploadRecording(id, backendUrl, token, debugDownload) {
         body: JSON.stringify({ meet_url: rec.meetUrl, title: rec.title }),
         credentials: 'omit',
       });
-      if (!r.ok) throw new Error(`Could not create the meeting (HTTP ${r.status})`);
+      if (!r.ok) {
+        const errMsg = `Could not create the meeting (HTTP ${r.status})`;
+        if (PERMANENT_STATUS.includes(r.status)) {
+          rec.status = 'failed';
+          rec.lastError = errMsg;
+          await ZorvaStore.putRecording(rec);
+          return { ok: false, error: rec.lastError, permanent: true };
+        }
+        throw new Error(errMsg);
+      }
       rec.meetingId = (await r.json()).id;
       await ZorvaStore.putRecording(rec); // a retry never creates a second meeting
     }
@@ -127,7 +137,21 @@ async function uploadRecording(id, backendUrl, token, debugDownload) {
       await ZorvaStore.deleteRecording(id);
       return { ok: true };
     } // server already has it
-    if (!up.ok) throw new Error(`Upload failed (HTTP ${up.status}): ${await up.text()}`);
+    if (up.status === 404) {
+      rec.meetingId = null;
+      await ZorvaStore.putRecording(rec);
+      throw new Error(`Upload failed (HTTP ${up.status}): ${await up.text()}`);
+    }
+    if (!up.ok) {
+      const errMsg = `Upload failed (HTTP ${up.status}): ${await up.text()}`;
+      if (PERMANENT_STATUS.includes(up.status)) {
+        rec.status = 'failed';
+        rec.lastError = errMsg;
+        await ZorvaStore.putRecording(rec);
+        return { ok: false, error: rec.lastError, permanent: true };
+      }
+      throw new Error(errMsg);
+    }
     await ZorvaStore.deleteRecording(id);
     return { ok: true };
   } catch (e) {
@@ -137,12 +161,20 @@ async function uploadRecording(id, backendUrl, token, debugDownload) {
   }
 }
 
-async function retryPending(backendUrl, token) {
+async function retryPending(backendUrl, token, includeFailed = false) {
   const all = await ZorvaStore.listRecordings();
   // 'recording' entries from a crashed session count too (not the one running now)
-  const todo = all.filter((r) => r.status === 'pending' || (r.status === 'recording' && r.id !== recId));
+  const todo = all.filter((r) => (
+    r.status === 'pending'
+    || (r.status === 'recording' && r.id !== recId)
+    || (includeFailed && r.status === 'failed')
+  ));
   let failed = 0;
   for (const rec of todo) {
+    if (rec.status === 'failed') {
+      rec.status = 'pending';
+      await ZorvaStore.putRecording(rec);
+    }
     const r = await uploadRecording(rec.id, backendUrl, token, false);
     if (!r.ok) failed++;
   }
@@ -162,6 +194,6 @@ function fail(error) {
   finish(false, error);
 }
 
-function finish(ok, error) {
-  chrome.runtime.sendMessage({ target: 'background', type: 'finished', ok, error });
+function finish(ok, error, permanent) {
+  chrome.runtime.sendMessage({ target: 'background', type: 'finished', ok, error, permanent });
 }

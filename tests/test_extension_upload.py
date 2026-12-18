@@ -13,7 +13,7 @@ import app.processing as processing_mod
 from app.api.auth import hash_session_token, rate_limiter, verify_csrf_origin
 from app.audio.processor import AudioProcessor, AudioProcessorException
 from app.config import settings
-from app.database import BotState, db
+from app.database import BotState, MeetingPlatform, db
 from app.main import app
 from app.transcription.deepgram_service import DeepgramService
 
@@ -465,5 +465,29 @@ def test_extension_token_is_not_stored_in_plain_text(isolated_db):
     row = db.get_session(hash_session_token(raw_token))
     assert row is not None
     assert all(raw_token not in str(v) for v in row.values())
+
+
+def test_create_meeting_accepts_raw_meet_tab_url_and_title(isolated_db):
+    client = TestClient(app)
+    signup_res = client.post(
+        "/system/signup",
+        json={
+            "full_name": "Extension Tester",
+            "email": "h4@example.com",
+            "password": "SecurePass123!",
+            "confirm_password": "SecurePass123!",
+        },
+    )
+    assert signup_res.status_code == 201
+
+    meet_url = "https://meet.google.com/abc-defg-hij?authuser=1"
+    title = "Meet - abc-defg-hij"
+    res = client.post("/meetings", json={"meet_url": meet_url, "title": title})
+    assert res.status_code == 201
+    data = res.json()
+    assert data["meet_url"] == meet_url
+    assert data["title"] == title
+    assert data["platform"] == MeetingPlatform.GOOGLE_MEET.value
+    assert data["status"] == BotState.IDLE.value
 
 

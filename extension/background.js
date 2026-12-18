@@ -1,6 +1,6 @@
 // Service worker: coordinates start/stop, lifecycle triggers and retries. It does NOT record audio itself.
 importScripts('store.js');
-const DEBUG_DOWNLOAD = true; // PHASE 0: set true to save a .webm instead of uploading
+const DEBUG_DOWNLOAD = false; // Phase 1e: upload for real. If set to true again, add the "downloads" permission back to manifest.json.
 const MEET_DETECTION = false; // PHASE 0: Meet state detection. Set false before 1f is built.
 const RETRY_ALARM = 'zorva-retry';
 const PROBE_ALARM = 'zorva-probe';
@@ -77,25 +77,25 @@ async function onMeetState(tabId, state) {
   if (END_STATES.includes(state)) return stopRecording(state);
 }
 
-async function retryPending() {
+async function retryPending(includeFailed = false) {
   const { backendUrl, token } = await getConfig();
   if (!token || DEBUG_DOWNLOAD) return;
   const st = await getSession();
   if (st.recording) return; // never during a live recording
-  if ((await ZorvaStore.listRecordings()).length === 0) return; // nothing waiting
+  const recs = await ZorvaStore.listRecordings();
+  const todo = includeFailed ? recs : recs.filter((r) => r.status !== 'failed');
+  if (todo.length === 0) return; // nothing waiting
   await ensureOffscreen();
-  await chrome.runtime.sendMessage({ target: 'offscreen', type: 'retry-pending', backendUrl, token });
+  await chrome.runtime.sendMessage({ target: 'offscreen', type: 'retry-pending', backendUrl, token, includeFailed });
 }
 
 // ---- Chrome-native lifecycle triggers (no knowledge of Meet) ----
 chrome.tabs.onRemoved.addListener(async (tabId) => {
-  if (DEBUG_DOWNLOAD) return; // PHASE 0
   const st = await getSession();
   if (st.recording && st.tabId === tabId) await stopRecording('tab-closed');
 });
 
 chrome.tabs.onUpdated.addListener(async (tabId, change) => {
-  if (DEBUG_DOWNLOAD) return; // PHASE 0
   const st = await getSession();
   if (!st.recording || st.tabId !== tabId) return;
   if (change.status === 'loading') await stopRecording('tab-navigated'); // reload or leaving the page
@@ -110,7 +110,7 @@ chrome.tabCapture.onStatusChanged.addListener(async (info) => {
 });
 
 // ---- Alarms: upload retry, and the detector health check ----
-chrome.alarms.create(RETRY_ALARM, { periodInMinutes: 5 });
+chrome.alarms.get(RETRY_ALARM).then((a) => { if (!a) chrome.alarms.create(RETRY_ALARM, { periodInMinutes: 5 }); });
 chrome.alarms.onAlarm.addListener(async (a) => {
   if (a.name === RETRY_ALARM) await retryPending();
   if (a.name === PROBE_ALARM) {
@@ -137,7 +137,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
       } else if (msg.type === 'mic-lost') {
         await chrome.storage.session.set({ warning: 'The microphone was disconnected. Only the meeting audio is being recorded.' });
       } else if (msg.type === 'retry') {
-        await retryPending();
+        await retryPending(true);
       } else if (msg.type === 'download') {
         await chrome.downloads.download({ url: msg.url, filename: 'zorva-test.webm' });
       } else if (msg.type === 'finished') {
@@ -146,6 +146,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
         let text;
         if (msg.error === 'discarded') text = why;
         else if (msg.ok) text = `${why} Uploaded. Notes are being generated.`.trim();
+        else if (msg.permanent) text = `${why} ${msg.error} Your recording is kept in this browser, but Zorva will not retry it by itself. Open the popup and press Retry upload after fixing the problem.`.trim();
         else text = `${why} ${msg.error} Your recording is saved in the browser and will be retried.`.trim();
         await chrome.storage.session.set({ recording: false, lastResult: text, stopReason: '', warning: '' });
         await chrome.action.setBadgeText({ text: msg.ok ? '' : '!' });

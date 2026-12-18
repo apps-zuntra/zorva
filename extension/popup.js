@@ -1,4 +1,4 @@
-const PHASE0_ANY_TAB = true; // PHASE 0: treat any http/https tab as supported (platform = hostname)
+const PHASE0_ANY_TAB = false; // Phase 1e: Google Meet only.
 const SUPPORTED = ['Google Meet']; // Phase 2 adds 'Zoom (web)' and 'Teams (web)'
 const CHAT_MESSAGE = 'Heads up: I am recording the audio of this meeting with Zorva to write notes. Tell me if you do not want to be recorded.';
 const $ = (id) => document.getElementById(id);
@@ -32,9 +32,18 @@ async function render() {
   $('consent').onchange = refresh;
   refresh();
 
-  const pending = (await ZorvaStore.listRecordings()).length;
-  $('pending').textContent = pending ? `${pending} recording(s) saved in this browser, waiting to upload.` : '';
-  $('retry').hidden = !pending;
+  const allRecs = await ZorvaStore.listRecordings();
+  const waiting = allRecs.filter((r) => r.status === 'pending' || (!st.recording && r.status === 'recording')).length;
+  const failedRecs = allRecs.filter((r) => r.status === 'failed');
+  const failed = failedRecs.length;
+  const parts = [];
+  if (waiting > 0) parts.push(`${waiting} recording(s) saved in this browser, waiting to upload.`);
+  if (failed > 0) {
+    const errSnippet = String(failedRecs[0].lastError || '').slice(0, 120);
+    parts.push(`${failed} recording(s) could not be uploaded (${errSnippet}). They are kept in this browser. Press Retry upload to try again.`);
+  }
+  $('pending').textContent = parts.join(' ');
+  $('retry').hidden = waiting + failed === 0;
   $('retry').onclick = async () => {
     await chrome.runtime.sendMessage({ target: 'background', type: 'retry' });
     window.close();
