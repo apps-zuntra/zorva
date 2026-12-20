@@ -129,11 +129,27 @@ def main() -> int:
             )["n"]
             if n > 0:
                 raise _Skip(f"{n} real meeting(s) are mid-processing, not touching them")
-            count = db.fail_stuck_meetings()
-            assert count >= 1
-            refetched = db.get_meeting(meeting_id)
-            assert refetched and refetched.status == BotState.ERROR
-            assert "restarted" in (refetched.error_message or "")
+            completed = db.create_meeting(
+                meet_url="https://meet.google.com/zorva-check-completed",
+                user_id=user_id,
+                title=f"Zorva Check Completed {suffix}",
+            )
+            completed_id = completed.id
+            try:
+                db.update_status(completed_id, BotState.COMPLETED)
+                count = db.fail_stuck_meetings()
+                assert count >= 1
+                refetched = db.get_meeting(meeting_id)
+                assert refetched and refetched.status == BotState.ERROR
+                assert "restarted" in (refetched.error_message or "")
+                unchanged = db.get_meeting(completed_id)
+                assert unchanged and unchanged.status == BotState.COMPLETED
+            finally:
+                try:
+                    db.purge_meeting(completed_id)
+                except Exception:
+                    pass
+                shutil.rmtree(settings.meetings_dir / completed_id, ignore_errors=True)
 
         def check_reset_for_retry() -> None:
             assert meeting_id, "meeting was not created"
