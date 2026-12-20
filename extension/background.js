@@ -14,12 +14,24 @@ const REASON_TEXT = {
   'denied-before-join': 'You were not admitted. Nothing was uploaded.',
   'tab-closed': 'The tab was closed.',
   'tab-navigated': 'The tab was reloaded or navigated away.',
-  'left-meet': 'The tab left Google Meet.',
+  'left-meet': 'The tab left the meeting website.',
   'capture-stopped': 'Chrome stopped the capture.',
   'capture-error': 'Chrome reported a capture error.',
 };
 
-const getSession = () => chrome.storage.session.get(['recording', 'tabId', 'joined', 'meetState', 'stopReason']);
+const getSession = () => chrome.storage.session.get(['recording', 'tabId', 'platform', 'joined', 'meetState', 'stopReason']);
+
+function platformOfUrl(url) {
+  try {
+    const h = new URL(url).hostname;
+    if (h === 'meet.google.com') return 'meet';
+    if (h === 'zoom.us' || h.endsWith('.zoom.us')) return 'zoom';
+    if (h === 'teams.microsoft.com' || h === 'teams.live.com' || h === 'teams.cloud.microsoft') return 'teams';
+    return null;
+  } catch (e) {
+    return null;
+  }
+}
 
 async function getConfig() {
   const c = await chrome.storage.local.get(['backendUrl', 'token']);
@@ -46,12 +58,13 @@ async function startRecording(tab, title) {
     target: 'offscreen', type: 'start', streamId,
     tab: { url: tab.url, title: tab.title }, title, backendUrl, token, debugDownload: DEBUG_DOWNLOAD,
   });
+  const platform = platformOfUrl(tab.url);
   await chrome.storage.session.set({
-    recording: true, tabId: tab.id, joined: false, meetState: 'unknown',
+    recording: true, tabId: tab.id, platform, joined: false, meetState: 'unknown',
     probed: false, warning: '', stopReason: '', lastResult: '',
   });
   await chrome.action.setBadgeText({ text: 'REC' });
-  if (MEET_DETECTION) {
+  if (MEET_DETECTION && platform === 'meet') {
     chrome.alarms.create(PROBE_ALARM, { delayInMinutes: 0.5 });
     chrome.tabs.sendMessage(tab.id, { type: 'report-state' }).catch(() => {});
   }
@@ -102,7 +115,7 @@ chrome.tabs.onUpdated.addListener(async (tabId, change) => {
   const st = await getSession();
   if (!st.recording || st.tabId !== tabId) return;
   if (change.status === 'loading') await stopRecording('tab-navigated'); // reload or leaving the page
-  else if (change.url && !change.url.startsWith('https://meet.google.com/')) await stopRecording('left-meet');
+  else if (change.url && platformOfUrl(change.url) !== st.platform) await stopRecording('left-meet');
 });
 
 chrome.tabCapture.onStatusChanged.addListener(async (info) => {

@@ -1,5 +1,5 @@
 const PHASE0_ANY_TAB = false; // Phase 1e: Google Meet only.
-const SUPPORTED = ['Google Meet']; // Phase 2 adds 'Zoom (web)' and 'Teams (web)'
+const SUPPORTED = ['Google Meet', 'Zoom (web)', 'Teams (web)']; // Phase 2: Google Meet, Zoom (web), and Teams (web)
 const CHAT_MESSAGE = 'Heads up: I am recording the audio of this meeting with Zorva to write notes. Tell me if you do not want to be recorded.';
 const $ = (id) => document.getElementById(id);
 
@@ -7,23 +7,29 @@ function platformOf(url) {
   const h = new URL(url).hostname;
   if (PHASE0_ANY_TAB && url.startsWith('http')) return h; // PHASE 0
   if (h === 'meet.google.com') return 'Google Meet';
-  if (h.endsWith('zoom.us')) return 'Zoom (web)';
-  if (h === 'teams.microsoft.com' || h === 'teams.live.com') return 'Teams (web)';
+  if (h === 'zoom.us' || h.endsWith('.zoom.us')) return 'Zoom (web)';
+  if (h === 'teams.microsoft.com' || h === 'teams.live.com' || h === 'teams.cloud.microsoft') return 'Teams (web)';
   return null;
 }
 
 async function render() {
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
-  const st = await chrome.storage.session.get(['recording', 'lastResult', 'meetState', 'probed', 'warning']);
+  const st = await chrome.storage.session.get(['recording', 'platform', 'lastResult', 'meetState', 'probed', 'warning']);
   const platform = tab && tab.url ? platformOf(tab.url) : null;
   const supported = !!platform && (PHASE0_ANY_TAB || SUPPORTED.includes(platform)); // PHASE 0
   const btn = $('toggle');
   $('consent').parentElement.hidden = !!st.recording; // the box only matters before Start
   $('copy').hidden = !!st.recording;
   btn.textContent = st.recording ? 'Stop and send to Zorva' : 'Start recording';
+  const recInfo = (st.platform === 'zoom' || st.platform === 'teams')
+    ? 'Recording... Press Stop when the meeting ends. Closing or reloading the tab also stops it.'
+    : (st.meetState === 'unknown' && st.probed ? 'Recording. Zorva cannot read the meeting state: press Stop when the meeting ends.' : 'Recording...');
+  const readyInfo = supported
+    ? (platform === 'Google Meet' ? `Ready: ${platform}` : `Ready: ${platform}. Join in the browser, not the desktop app.`)
+    : 'Open a Google Meet, Zoom (web) or Teams (web) tab to record.';
   $('info').textContent = st.recording
-    ? (st.warning || (st.meetState === 'unknown' && st.probed ? 'Recording. Zorva cannot read the meeting state: press Stop when the meeting ends.' : 'Recording...'))
-    : (st.lastResult || (supported ? `Ready: ${platform}` : 'Open a Google Meet tab to record.'));
+    ? (st.warning || recInfo)
+    : (st.lastResult || readyInfo);
 
   function refresh() {
     btn.disabled = st.recording ? false : !(supported && $('consent').checked);
