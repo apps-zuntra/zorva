@@ -440,6 +440,28 @@ async def get_meeting_audio(meeting_id: str, current_user: User = Depends(get_cu
     )
 
 
+@router.delete("/{meeting_id}/audio")
+async def delete_meeting_audio(meeting_id: str, current_user: User = Depends(get_current_user)):
+    """Delete audio files for a meeting while keeping transcript, notes, and summary."""
+    meeting = db.get_meeting(meeting_id)
+    if not meeting or meeting.user_id != current_user.id:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"Meeting '{meeting_id}' not found",
+        )
+    if meeting.status not in (BotState.IDLE, BotState.COMPLETED, BotState.ERROR, BotState.STOPPED):
+        raise HTTPException(status_code=409, detail="Wait until processing has finished.")
+    audio_dir = settings.meetings_dir / meeting_id / "audio"
+    removed = 0
+    if audio_dir.exists():
+        for path in audio_dir.iterdir():
+            if path.is_file():
+                path.unlink()
+                removed += 1
+    db.update_artifacts(meeting_id, audio_path="")
+    return {"removed": removed}
+
+
 @router.get("/{meeting_id}/transcript")
 async def get_meeting_transcript(meeting_id: str, current_user: User = Depends(get_current_user)):
     """Get the meeting transcript text."""

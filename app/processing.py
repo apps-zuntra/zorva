@@ -1,5 +1,6 @@
 """Post-recording processing for uploaded audio: transcript -> notes -> summary."""
 import logging
+import time
 from pathlib import Path
 from typing import Optional
 
@@ -21,6 +22,19 @@ def find_recording(meeting_id: str) -> Optional[Path]:
         if (audio_dir / name).exists():
             return audio_dir / name
     return None
+
+
+def delete_old_audio(days: int) -> int:
+    """Delete audio files in meetings/*/audio/* older than `days` days. Returns files removed."""
+    if days <= 0 or not settings.meetings_dir.exists():
+        return 0
+    cutoff = time.time() - days * 86400
+    removed = 0
+    for path in settings.meetings_dir.glob("*/audio/*"):
+        if path.is_file() and path.stat().st_mtime < cutoff:
+            path.unlink()
+            removed += 1
+    return removed
 
 
 def run_post_processing(meeting_id: str, audio_path: Path) -> None:

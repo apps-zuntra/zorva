@@ -42,6 +42,7 @@ class Settings(BaseSettings):
     # Browser extension (Zorva Recorder)
     extension_ids: str = ""   # comma-separated Chrome extension IDs allowed to call the API
     max_upload_mb: int = 500  # reject uploads bigger than this
+    audio_retention_days: int = 0  # delete audio older than this at startup (0 = keep forever)
 
     whisper_model: str = "base"
     whisper_device: str = "auto"
