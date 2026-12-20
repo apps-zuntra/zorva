@@ -1,7 +1,7 @@
 // Service worker: coordinates start/stop, lifecycle triggers and retries. It does NOT record audio itself.
 importScripts('store.js');
 const DEBUG_DOWNLOAD = false; // Phase 1e: upload for real. If set to true again, add the "downloads" permission back to manifest.json.
-const MEET_DETECTION = false; // PHASE 0: Meet state detection. Set false before 1f is built.
+const MEET_DETECTION = true;
 const RETRY_ALARM = 'zorva-retry';
 const PROBE_ALARM = 'zorva-probe';
 const END_STATES = ['left', 'ended', 'removed', 'denied'];
@@ -51,7 +51,10 @@ async function startRecording(tab, title) {
     probed: false, warning: '', stopReason: '', lastResult: '',
   });
   await chrome.action.setBadgeText({ text: 'REC' });
-  if (MEET_DETECTION) chrome.alarms.create(PROBE_ALARM, { delayInMinutes: 0.5 });
+  if (MEET_DETECTION) {
+    chrome.alarms.create(PROBE_ALARM, { delayInMinutes: 0.5 });
+    chrome.tabs.sendMessage(tab.id, { type: 'report-state' }).catch(() => {});
+  }
 }
 
 // The one path for every way a recording ends. Safe to call twice: the second call does nothing.
