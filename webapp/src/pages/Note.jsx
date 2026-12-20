@@ -44,6 +44,7 @@ export default function Note() {
   const moreBtn = useRef(null), expBtn = useRef(null);
   const edRef = useRef(null);
   const [actionErr, setActionErr] = useState(null);
+  const [retrying, setRetrying] = useState(false);
   const [confirmDel, setConfirmDel] = useState(false);
   const menuRef = useRef(null);
 
@@ -128,6 +129,12 @@ export default function Note() {
     setActionErr(null);
     try { await api.post(`/meetings/${id}/stop`); const s = await api.get(`/meetings/${id}/status`); setStatus(s.status); }
     catch (e) { setActionErr(friendly(e)); }
+  };
+  const retryProcessing = async () => {
+    setRetrying(true); setActionErr(null);
+    try { await api.post(`/meetings/${id}/retry-processing`); const s = await api.get(`/meetings/${id}/status`); setStatus(s.status); }
+    catch (e) { setActionErr(friendly(e)); }
+    finally { setRetrying(false); }
   };
   const del = async () => {
     try { await api.del(`/meetings/${id}`); nav("/"); } catch (e) { setActionErr(friendly(e)); setConfirmDel(false); }
@@ -215,6 +222,11 @@ export default function Note() {
             {I(<path d="M4 10v4M8 6v12M12 3v18M16 7v10M20 10v4" />)}Transcript
           </button>
           {active && <button className="nt-pill nt-stop" onClick={stopBot}>Stop</button>}
+          {status === "ERROR" && (
+            <button type="button" className="nt-pill" disabled={retrying} onClick={retryProcessing}>
+              {retrying ? "Retrying..." : "Retry processing"}
+            </button>
+          )}
           <span className="nt-grow" />
           {copied ? <span className="nt-save" role="status">Copied</span> : tab === "mine" ? ind(notesSave) : ind(titleSave)}
         </div>
