@@ -156,6 +156,12 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
         await retryPending(true);
       } else if (msg.type === 'download') {
         await chrome.downloads.download({ url: msg.url, filename: 'zorva-test.webm' });
+      } else if (msg.type === 'retry-finished') {
+        const st = await chrome.storage.session.get('recording');
+        if (!st.recording) {
+          await chrome.action.setBadgeText({ text: msg.ok ? '' : '!' });
+          if (msg.ok) await chrome.storage.session.set({ lastResult: 'Saved recordings were uploaded.' });
+        }
       } else if (msg.type === 'finished') {
         const st = await chrome.storage.session.get('stopReason');
         const why = REASON_TEXT[st.stopReason] || '';
@@ -166,7 +172,9 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
         else text = `${why} ${msg.error} Your recording is saved in the browser and will be retried.`.trim();
         await chrome.storage.session.set({ recording: false, lastResult: text, stopReason: '', warning: '' });
         await chrome.action.setBadgeText({ text: msg.ok ? '' : '!' });
-        try { await chrome.offscreen.closeDocument(); } catch (e) { /* already closed */ }
+        if (!msg.busy) {
+          try { await chrome.offscreen.closeDocument(); } catch (e) { /* already closed */ }
+        }
       }
       sendResponse({ ok: true });
     } catch (e) {

@@ -5,6 +5,7 @@ let recId = null;
 let seq = 0;
 let cfg = null;
 let stopping = false;
+let retrying = false;
 let discardOnStop = false; // set when the user was never admitted: delete, do not upload
 let writes = Promise.resolve(); // keeps chunk writes in order
 const openStreams = [];
@@ -162,23 +163,29 @@ async function uploadRecording(id, backendUrl, token, debugDownload) {
 }
 
 async function retryPending(backendUrl, token, includeFailed = false) {
-  const all = await ZorvaStore.listRecordings();
-  // 'recording' entries from a crashed session count too (not the one running now)
-  const todo = all.filter((r) => (
-    r.status === 'pending'
-    || (r.status === 'recording' && r.id !== recId)
-    || (includeFailed && r.status === 'failed')
-  ));
+  if (retrying) return;
+  retrying = true;
   let failed = 0;
-  for (const rec of todo) {
-    if (rec.status === 'failed') {
-      rec.status = 'pending';
-      await ZorvaStore.putRecording(rec);
+  try {
+    const all = await ZorvaStore.listRecordings();
+    // 'recording' entries from a crashed session count too (not the one running now)
+    const todo = all.filter((r) => (
+      r.status === 'pending'
+      || (r.status === 'recording' && r.id !== recId)
+      || (includeFailed && r.status === 'failed')
+    ));
+    for (const rec of todo) {
+      if (rec.status === 'failed') {
+        rec.status = 'pending';
+        await ZorvaStore.putRecording(rec);
+      }
+      const r = await uploadRecording(rec.id, backendUrl, token, false);
+      if (!r.ok) failed++;
     }
-    const r = await uploadRecording(rec.id, backendUrl, token, false);
-    if (!r.ok) failed++;
+  } finally {
+    retrying = false;
   }
-  finish(failed === 0, failed ? `${failed} recording(s) still waiting to upload.` : undefined);
+  chrome.runtime.sendMessage({ target: 'background', type: 'retry-finished', ok: failed === 0 });
 }
 
 function cleanup() {
@@ -195,5 +202,5 @@ function fail(error) {
 }
 
 function finish(ok, error, permanent) {
-  chrome.runtime.sendMessage({ target: 'background', type: 'finished', ok, error, permanent });
+  chrome.runtime.sendMessage({ target: 'background', type: 'finished', ok, error, permanent, busy: retrying });
 }
