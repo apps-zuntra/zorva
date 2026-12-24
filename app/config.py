@@ -58,6 +58,7 @@ class Settings(BaseSettings):
     # Gemini API settings (Phase 5 — active LLM provider)
     gemini_api_key: str = ""
     gemini_model: str = "gemini-3.5-flash"
+    gemini_fallback_model: str = ""
 
     model_config = SettingsConfigDict(
         env_file=str(BASE_DIR / ".env"),
