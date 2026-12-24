@@ -6,7 +6,7 @@ const IN_CALL = [
   '[aria-label*="Chat with everyone" i]',
 ];
 const PHRASES = {
-  lobby: ['asking to join', 'waiting for host'],
+  lobby: ['asking to join', 'waiting for host', 'someone will let you in'],
   left: ['you left the meeting'],
   ended: ['the call ended', 'the host ended the meeting'],
   removed: ["you've been removed"],
@@ -20,12 +20,13 @@ let candidate = { state: null, since: 0 };
 let lastSent = null;
 
 function readState() {
-  // The control bar is present only while the user is in the call. Check it first, so chat
-  // messages and captions (page text too) are never read as an end-of-call message.
-  if (IN_CALL.some((sel) => document.querySelector(sel))) return 'in_call';
+  // Lobby text wins over the control bar: the waiting screen may also show "Leave call".
+  // While the control bar is present, never report an end state (chat and captions are page text too).
   const text = norm(document.body ? document.body.innerText : '');
+  const shows = (state) => PHRASES[state].some((p) => text.includes(p));
+  if (IN_CALL.some((sel) => document.querySelector(sel))) return shows('lobby') ? 'lobby' : 'in_call';
   for (const state of ['denied', 'removed', 'ended', 'left', 'lobby']) {
-    if (PHRASES[state].some((p) => text.includes(p))) return state;
+    if (shows(state)) return state;
   }
   return 'unknown';
 }
