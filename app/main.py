@@ -21,6 +21,7 @@ from app.api.notepad_routes import (
 )
 from app.config import settings
 from app.database import db
+from app.processing import delete_old_audio
 
 logging.basicConfig(
     level=logging.INFO if not settings.debug else logging.DEBUG,
@@ -36,6 +37,18 @@ async def lifespan(app: FastAPI):
     logger.info("Initializing AI Meeting Bot database and storage directories...")
     db.init_db()
     logger.info(f"Database ready: {settings.database_label}")
+    try:
+        stuck = db.fail_stuck_meetings()
+        if stuck:
+            logger.warning(f"Marked {stuck} meeting(s) as ERROR: processing was interrupted by a restart.")
+    except Exception as e:
+        logger.error(f"Could not check for interrupted meetings: {e}")
+    try:
+        removed = delete_old_audio(settings.audio_retention_days)
+        if removed > 0:
+            logger.info(f"Audio retention removed {removed} old audio file(s).")
+    except Exception as e:
+        logger.error(f"Could not clean up old audio files: {e}")
     logger.info(f"Meetings directory: {settings.meetings_dir}")
     logger.info(f"Browser profile directory: {settings.browser_profile_dir}")
     yield

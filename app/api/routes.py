@@ -5,10 +5,11 @@ import zipfile
 from datetime import datetime, timezone, timedelta
 from pathlib import Path
 from typing import List, Optional
-from fastapi import APIRouter, Body, Depends, HTTPException, Query, Request, Response, status
+from fastapi import APIRouter, BackgroundTasks, Body, Depends, HTTPException, Query, Request, Response, status
 from fastapi.responses import FileResponse
 
 from app.config import settings
+from app.processing import find_recording, run_post_processing
 from app.database import db, BotState, Meeting, MeetingPlatform
 from app.database.models import (
     MeetingCreate,
@@ -287,6 +288,75 @@ async def stop_meeting_bot(meeting_id: str, current_user: User = Depends(get_cur
     )
 
 
+UPLOAD_TYPES = {
+    "audio/webm": ".webm",
+    "audio/ogg": ".ogg",
+    "audio/wav": ".wav",
+    "audio/mp4": ".m4a",
+}
+
+
+@router.post(
+    "/{meeting_id}/upload-audio",
+    response_model=MeetingStatusResponse,
+    status_code=status.HTTP_202_ACCEPTED,
+)
+async def upload_meeting_audio(
+    meeting_id: str,
+    request: Request,
+    background_tasks: BackgroundTasks,
+    current_user: User = Depends(get_current_user),
+):
+    """Receive a recording made by the browser extension and start processing."""
+    meeting = db.get_meeting(meeting_id)
+    if not meeting or meeting.user_id != current_user.id:
+        raise HTTPException(status_code=404, detail=f"Meeting '{meeting_id}' not found")
+    if meeting.status != BotState.IDLE:
+        raise HTTPException(status_code=409, detail="This meeting already has a recording or a bot run.")
+    ctype = request.headers.get("content-type", "").split(";")[0].strip().lower()
+    ext = UPLOAD_TYPES.get(ctype)
+    if not ext:
+        raise HTTPException(status_code=415, detail=f'Unsupported audio type: {ctype or "none"}')
+    db.ensure_meeting_folders(meeting_id)
+    dest = settings.meetings_dir / meeting_id / "audio" / f"meeting_upload{ext}"
+    max_bytes = settings.max_upload_mb * 1024 * 1024
+    written = 0
+    try:
+        with open(dest, "wb") as f:
+            async for chunk in request.stream():
+                written += len(chunk)
+                if written > max_bytes:
+                    raise HTTPException(status_code=413, detail="Recording is too large.")
+                f.write(chunk)
+    except HTTPException:
+        dest.unlink(missing_ok=True)
+        raise
+    if written < 2048:
+        dest.unlink(missing_ok=True)
+        raise HTTPException(status_code=400, detail="Recording is empty or too short.")
+    db.update_artifacts(meeting_id, audio_path=str(dest))
+    db.update_status(meeting_id, BotState.MEETING_ENDED, ended_at=datetime.now().isoformat())
+    background_tasks.add_task(run_post_processing, meeting_id, dest)
+    return MeetingStatusResponse(id=meeting_id, status=BotState.MEETING_ENDED)
+
+
+@router.post("/{meeting_id}/retry-processing", response_model=MeetingStatusResponse, status_code=status.HTTP_202_ACCEPTED)
+async def retry_processing(meeting_id: str, background_tasks: BackgroundTasks, current_user: User = Depends(get_current_user)):
+    """Re-run transcript, notes and summary for a meeting that ended in ERROR."""
+    meeting = db.get_meeting(meeting_id)
+    if not meeting or meeting.user_id != current_user.id:
+        raise HTTPException(status_code=404, detail=f"Meeting '{meeting_id}' not found")
+    if meeting.status != BotState.ERROR:
+        raise HTTPException(status_code=409, detail="Only failed meetings can be retried.")
+    audio = find_recording(meeting_id)
+    if not audio:
+        raise HTTPException(status_code=404, detail="No recording found for this meeting.")
+    if db.reset_for_retry(meeting_id) == 0:
+        raise HTTPException(status_code=409, detail="Only failed meetings can be retried.")
+    background_tasks.add_task(run_post_processing, meeting_id, audio)
+    return MeetingStatusResponse(id=meeting_id, status=BotState.MEETING_ENDED)
+
+
 @router.get("", response_model=List[Meeting])
 async def list_meetings(
     limit: int = Query(default=50, ge=1, le=100),
@@ -336,7 +406,7 @@ async def get_meeting_status(meeting_id: str, current_user: User = Depends(get_c
     )
 
 
-@router.get("/{meeting_id}/audio")
+@router.api_route("/{meeting_id}/audio", methods=["GET", "HEAD"])
 async def get_meeting_audio(meeting_id: str, current_user: User = Depends(get_current_user)):
     """Stream or download the meeting audio recording."""
     meeting = db.get_meeting(meeting_id)
@@ -346,16 +416,10 @@ async def get_meeting_audio(meeting_id: str, current_user: User = Depends(get_cu
             detail=f"Meeting '{meeting_id}' not found",
         )
 
-    audio_path = None
     if meeting.audio_path and Path(meeting.audio_path).exists():
         audio_path = Path(meeting.audio_path)
     else:
-        # Check standard meeting audio directories
-        audio_dir = settings.meetings_dir / meeting_id / "audio"
-        for candidate in ["meeting_16k.wav", "meeting.wav"]:
-            if (audio_dir / candidate).exists():
-                audio_path = audio_dir / candidate
-                break
+        audio_path = find_recording(meeting_id)
 
     if not audio_path or not audio_path.exists():
         raise HTTPException(
@@ -363,11 +427,39 @@ async def get_meeting_audio(meeting_id: str, current_user: User = Depends(get_cu
             detail=f"Audio recording for meeting '{meeting_id}' not found",
         )
 
+    media_types = {
+        ".wav": "audio/wav",
+        ".webm": "audio/webm",
+        ".ogg": "audio/ogg",
+        ".m4a": "audio/mp4",
+    }
     return FileResponse(
         path=str(audio_path),
-        media_type="audio/wav",
-        filename=f"meeting_{meeting_id}.wav",
+        media_type=media_types.get(audio_path.suffix.lower(), "application/octet-stream"),
+        filename=f"meeting_{meeting_id}{audio_path.suffix}",
     )
+
+
+@router.delete("/{meeting_id}/audio")
+async def delete_meeting_audio(meeting_id: str, current_user: User = Depends(get_current_user)):
+    """Delete audio files for a meeting while keeping transcript, notes, and summary."""
+    meeting = db.get_meeting(meeting_id)
+    if not meeting or meeting.user_id != current_user.id:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"Meeting '{meeting_id}' not found",
+        )
+    if meeting.status not in (BotState.IDLE, BotState.COMPLETED, BotState.ERROR, BotState.STOPPED):
+        raise HTTPException(status_code=409, detail="Wait until processing has finished.")
+    audio_dir = settings.meetings_dir / meeting_id / "audio"
+    removed = 0
+    if audio_dir.exists():
+        for path in audio_dir.iterdir():
+            if path.is_file():
+                path.unlink()
+                removed += 1
+    db.update_artifacts(meeting_id, audio_path="")
+    return {"removed": removed}
 
 
 @router.get("/{meeting_id}/transcript")
@@ -861,6 +953,21 @@ async def logout_system_user(request: Request, response: Response):
     response.delete_cookie(key="zorva_auth_session", path="/")
 
     return {"status": "ok", "is_signed_in": False, "message": "Logged out successfully."}
+
+
+@system_router.post("/extension-token")
+async def create_extension_token(request: Request, current_user: User = Depends(get_current_user)):
+    """Mint a long-lived token for the browser extension (shown once)."""
+    raw_token, token_hash = generate_session_token()
+    expires_at = (datetime.now(timezone.utc) + timedelta(days=30)).isoformat()
+    db.create_session(
+        token_hash=token_hash,
+        user_id=current_user.id,
+        expires_at=expires_at,
+        ip_address=get_client_ip(request),
+        user_agent="zorva-extension",
+    )
+    return {"token": raw_token, "expires_at": expires_at}
 
 
 @accounts_router.get("/{account_id}/auth-status")

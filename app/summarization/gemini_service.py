@@ -2,6 +2,7 @@
 import logging
 import json
 import re
+import time
 from pathlib import Path
 from typing import Dict, Any, List, Optional, Tuple
 
@@ -119,9 +120,11 @@ class GeminiService(BaseSummarizationService):
         api_key: Optional[str] = None,
         model: Optional[str] = None,
         force_mock: bool = False,
+        fallback_model: Optional[str] = None,
     ):
         self.api_key = api_key if api_key is not None else settings.gemini_api_key
         self.model = model or settings.gemini_model
+        self.fallback_model = (fallback_model if fallback_model is not None else settings.gemini_fallback_model).strip()
         self.force_mock = force_mock
         self._client = None  # Lazy-initialised on first real call
 
@@ -166,25 +169,56 @@ class GeminiService(BaseSummarizationService):
     # Internal helpers
     # ------------------------------------------------------------------
 
+    _TRANSIENT_STATUS_CODES = frozenset({429, 500, 502, 503, 504})
+    _RETRY_DELAYS = (2, 5)
+
+    @staticmethod
+    def _error_status_code(exc: Exception) -> Optional[int]:
+        code = getattr(exc, "code", None)
+        if isinstance(code, int):
+            return code
+        status_code = getattr(exc, "status_code", None)
+        return status_code if isinstance(status_code, int) else None
+
     def _call_gemini(self, prompt: str) -> str:
-        """Execute a text-generation call against the Gemini API."""
+        """Execute a text-generation call against the Gemini API with retry and fallback."""
         client = self._get_client()
         from google.genai import types as genai_types  # type: ignore
-        logger.info(f"Sending prompt to Gemini model '{self.model}'...")
-        try:
+        config = genai_types.GenerateContentConfig(temperature=0.0, candidate_count=1)
+
+        def _invoke(model_name: str) -> str:
+            logger.info(f"Sending prompt to Gemini model '{model_name}'...")
             response = client.models.generate_content(
-                model=self.model,
+                model=model_name,
                 contents=prompt,
-                config=genai_types.GenerateContentConfig(
-                    temperature=0.0,
-                    candidate_count=1,
-                ),
+                config=config,
             )
             text = response.text.strip()
             logger.info(f"Gemini generation completed ({len(text)} chars).")
             return text
-        except Exception as e:
-            raise GeminiServiceException(f"Gemini API inference error: {e}") from e
+
+        last_err: Optional[Exception] = None
+        for attempt in range(len(self._RETRY_DELAYS) + 1):
+            try:
+                return _invoke(self.model)
+            except Exception as e:
+                last_err = e
+                code = self._error_status_code(e)
+                if code not in self._TRANSIENT_STATUS_CODES:
+                    raise GeminiServiceException(f"Gemini API inference error: {e}") from e
+                if attempt < len(self._RETRY_DELAYS):
+                    delay = self._RETRY_DELAYS[attempt]
+                    logger.warning(f"Gemini transient error (HTTP {code}); retrying in {delay}s...")
+                    time.sleep(delay)
+
+        if self.fallback_model and self.fallback_model != self.model:
+            logger.warning(f"Gemini model '{self.model}' exhausted retries; trying fallback '{self.fallback_model}'...")
+            try:
+                return _invoke(self.fallback_model)
+            except Exception as e:
+                raise GeminiServiceException(f"Gemini API inference error: {e}") from e
+
+        raise GeminiServiceException(f"Gemini API inference error: {last_err}") from last_err
 
     def _parse_llm_json_evidence(self, raw_json: str, raw_transcript: str) -> Optional[MeetingEvidence]:
         """Parse structured JSON from Gemini into MeetingEvidence, handling markdown fences."""

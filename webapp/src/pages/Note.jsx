@@ -44,7 +44,9 @@ export default function Note() {
   const moreBtn = useRef(null), expBtn = useRef(null);
   const edRef = useRef(null);
   const [actionErr, setActionErr] = useState(null);
+  const [retrying, setRetrying] = useState(false);
   const [confirmDel, setConfirmDel] = useState(false);
+  const [confirmAudio, setConfirmAudio] = useState(false);
   const menuRef = useRef(null);
 
   const titleSave = useAutosave(title, (v) => api.patch(`/meetings/${id}`, { title: v }), ready);
@@ -100,8 +102,8 @@ export default function Note() {
 
   useEffect(() => {
     if (!menu) return;
-    const h = (e) => { if (!menuRef.current?.contains(e.target)) { setMenu(null); setConfirmDel(false); } };
-    const k = (e) => { if (e.key === "Escape") { setMenu(null); setConfirmDel(false); } };
+    const h = (e) => { if (!menuRef.current?.contains(e.target)) { setMenu(null); setConfirmDel(false); setConfirmAudio(false); } };
+    const k = (e) => { if (e.key === "Escape") { setMenu(null); setConfirmDel(false); setConfirmAudio(false); } };
     document.addEventListener("mousedown", h); document.addEventListener("keydown", k);
     return () => { document.removeEventListener("mousedown", h); document.removeEventListener("keydown", k); };
   }, [menu]);
@@ -129,8 +131,24 @@ export default function Note() {
     try { await api.post(`/meetings/${id}/stop`); const s = await api.get(`/meetings/${id}/status`); setStatus(s.status); }
     catch (e) { setActionErr(friendly(e)); }
   };
+  const retryProcessing = async () => {
+    setRetrying(true); setActionErr(null);
+    try { await api.post(`/meetings/${id}/retry-processing`); const s = await api.get(`/meetings/${id}/status`); setStatus(s.status); }
+    catch (e) { setActionErr(friendly(e)); }
+    finally { setRetrying(false); }
+  };
   const del = async () => {
     try { await api.del(`/meetings/${id}`); nav("/"); } catch (e) { setActionErr(friendly(e)); setConfirmDel(false); }
+  };
+  const delAudio = async () => {
+    setActionErr(null);
+    try {
+      await api.del(`/meetings/${id}/audio`);
+      setHasAudio(false);
+      const m = await api.get(`/meetings/${id}`);
+      setMeeting(m); setStatus(m.status);
+    } catch (e) { setActionErr(friendly(e)); }
+    finally { setConfirmAudio(false); setMenu(null); }
   };
   const onTabKey = (e) => {
     const i = TABS.findIndex((t) => t[0] === tab);
@@ -163,8 +181,9 @@ export default function Note() {
       <span className="nt-mico" aria-hidden="true">{I(<path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14" />)}</span>
       <span className="nt-mtxt"><span className="nt-mlabel">{f === "zip" ? "Export as ZIP" : `Export as ${l}`}</span><span className="nt-mdesc">{DESC[f]}</span></span>
     </a>));
-  const closeMenu = () => setMenu(null);
+  const closeMenu = () => { setMenu(null); setConfirmDel(false); setConfirmAudio(false); };
   const toggle = (m) => setMenu((v) => (v === m ? null : m));
+  const canDelAudio = hasUrl && (status === "COMPLETED" || status === "ERROR");
 
   return (
     <div className={`nt${drawer ? " with-drawer" : ""}`}>
@@ -180,14 +199,18 @@ export default function Note() {
               <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.6" /><circle cx="12" cy="12" r="1.6" /><circle cx="19" cy="12" r="1.6" /></svg>
             </button>
             {menu === "more" && (
-              <div className="nt-menu nt-dn" role="menu" aria-label="More actions" onKeyDown={(e) => menuKeyDown(e, () => { closeMenu(); setConfirmDel(false); }, moreBtn.current)}>
+              <div className="nt-menu nt-dn" role="menu" aria-label="More actions" onKeyDown={(e) => menuKeyDown(e, closeMenu, moreBtn.current)}>
                 {confirmDel ? (
                   <div className="nt-confirm"><span>Move this note to trash?</span>
                     <span className="nt-crow"><button role="menuitem" className="danger" onClick={del} autoFocus>Delete</button><button role="menuitem" onClick={() => setConfirmDel(false)}>Cancel</button></span></div>
+                ) : confirmAudio ? (
+                  <div className="nt-confirm"><span>Delete the recording? The transcript and notes stay, but this meeting can no longer be retried.</span>
+                    <span className="nt-crow"><button role="menuitem" className="danger" onClick={delAudio} autoFocus>Delete</button><button role="menuitem" onClick={() => setConfirmAudio(false)}>Cancel</button></span></div>
                 ) : (<>
                   <button role="menuitem" onClick={copyNotes}><span className="nt-mico" aria-hidden="true">{I(<><rect x="8" y="8" width="12" height="12" rx="2" /><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" /></>)}</span><span className="nt-mtxt"><span className="nt-mlabel">Copy notes</span><span className="nt-mdesc">Copy the text to your clipboard</span></span></button>
                   {exportLinks}
                   <hr />
+                  {canDelAudio && <button role="menuitem" className="danger" onClick={() => setConfirmAudio(true)}><span className="nt-mico" aria-hidden="true">{I(<path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13" />)}</span><span className="nt-mtxt"><span className="nt-mlabel">Delete recording</span><span className="nt-mdesc">Removes the audio file only</span></span></button>}
                   <button role="menuitem" className="danger" onClick={() => setConfirmDel(true)}><span className="nt-mico" aria-hidden="true">{I(<path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13" />)}</span><span className="nt-mtxt"><span className="nt-mlabel">Delete note</span><span className="nt-mdesc">Moves it to Trash</span></span></button>
                 </>)}
               </div>
@@ -215,6 +238,11 @@ export default function Note() {
             {I(<path d="M4 10v4M8 6v12M12 3v18M16 7v10M20 10v4" />)}Transcript
           </button>
           {active && <button className="nt-pill nt-stop" onClick={stopBot}>Stop</button>}
+          {status === "ERROR" && (
+            <button type="button" className="nt-pill" disabled={retrying} onClick={retryProcessing}>
+              {retrying ? "Retrying..." : "Retry processing"}
+            </button>
+          )}
           <span className="nt-grow" />
           {copied ? <span className="nt-save" role="status">Copied</span> : tab === "mine" ? ind(notesSave) : ind(titleSave)}
         </div>

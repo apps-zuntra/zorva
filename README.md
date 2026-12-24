@@ -64,6 +64,7 @@ python run.py               # http://localhost:8000
 ```
 
 Local defaults to SQLite and works without Deepgram (uses Whisper). See [DEV.md](DEV.md) for the web app dev loop.
+See [extension/README.md](extension/README.md) to set up the Chrome extension recorder.
 
 ## Production setup
 

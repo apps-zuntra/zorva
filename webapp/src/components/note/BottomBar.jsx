@@ -2,9 +2,15 @@ import React, { useEffect, useRef, useState } from "react";
 import { api } from "../../api.js";
 import { menuKeyDown } from "./menuKeys.js";
 
+const isNotConfigured = (e) => e?.status === 503 && /not configured/i.test(String(e?.message || ""));
+
 export const friendly = (e) => {
   const c = e?.status;
-  if (c === 503) return "Enhance needs an AI key on the server. Your notes are safe.";
+  if (c === 503) {
+    return isNotConfigured(e)
+      ? "Enhance needs an AI key on the server. Your notes are safe."
+      : "The AI service is busy or unavailable. Your notes are safe, please try again in a minute.";
+  }
   if (c === 401 || c === 403) return "Your session ended. Please sign in again; your notes are safe.";
   if (c === 404) return "We could not find that. It may have been deleted.";
   if (c === 429) return "That was a lot at once. Wait a moment and try again.";
@@ -43,7 +49,7 @@ export default function BottomBar({ id, hasEnhanced, onEnhanced, onCite, nudge, 
   const run = async () => {
     setConfirm(false); setBusy(true); setErr(null);
     try { await api.post(`/meetings/${id}/enhance`, current ? { template_id: current.id } : {}); await onEnhanced(); }
-    catch (e) { setErr(friendly(e)); if (e?.status === 503) onAiDown?.(); } finally { setBusy(false); }
+    catch (e) { setErr(friendly(e)); if (isNotConfigured(e)) onAiDown?.(); } finally { setBusy(false); }
   };
   const send = async (question) => {
     if (!question || asking) return;
