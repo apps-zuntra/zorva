@@ -21,11 +21,19 @@ $('save').onclick = async () => {
 
 $('test').onclick = async () => {
   try {
-    const res = await fetch(`${$('backendUrl').value.trim()}/system/auth-status`, {
+    const url = $('backendUrl').value.trim().replace(/\/$/, '');
+    const res = await fetch(`${url}/system/auth-status`, {
       headers: { Authorization: `Bearer ${$('token').value.trim()}` },
       credentials: 'omit',
     });
-    $('msg').textContent = res.ok ? 'Connected.' : `Server answered HTTP ${res.status}`;
+    if (!res.ok) {
+      $('msg').textContent = `Server answered HTTP ${res.status}`;
+      return;
+    }
+    const data = await res.json();
+    $('msg').textContent = data.is_signed_in
+      ? 'Connected.'
+      : 'Server reached, but the token was not accepted. Generate a new token in Settings.';
   } catch (e) {
     $('msg').textContent = 'Cannot reach the backend: ' + e.message;
   }
