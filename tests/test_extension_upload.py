@@ -581,3 +581,39 @@ def test_enhance_after_both_failed_keeps_summary_warning(isolated_db, monkeypatc
     assert db.get_meeting(meeting_id).error_message == expected
 
 
+def test_enhance_and_markdown_fallback_preserve_section(isolated_db, monkeypatch, tmp_path):
+    client, meeting_id = _signup_and_create_meeting("pp_enhance_section@example.com")
+    _run_post_processing_with_mocks(monkeypatch, tmp_path, meeting_id, fail_notes=False, fail_summary=False)
+
+    monkeypatch.setattr(
+        "app.api.notepad_routes._llm",
+        lambda prompt: json.dumps({
+            "lines": [
+                {"text": "Agreed on Q3 scope", "section": "Decisions", "from_user_note": False},
+                {"text": "Send deck to team", "section": "Next steps", "from_user_note": True},
+            ]
+        }),
+    )
+    res = client.post(f"/meetings/{meeting_id}/enhance", json={})
+    assert res.status_code == 200
+
+    lines_res = client.get(f"/meetings/{meeting_id}/lines")
+    assert lines_res.status_code == 200
+    stored_lines = lines_res.json()["lines"]
+    assert [(ln["text"], ln["section"]) for ln in stored_lines] == [
+        ("Agreed on Q3 scope", "Decisions"),
+        ("Send deck to team", "Next steps"),
+    ]
+
+    # Remove stored enhanced_lines.json to verify the markdown fallback parser also preserves section headings.
+    lines_file = settings.meetings_dir / meeting_id / "notes" / "enhanced_lines.json"
+    lines_file.unlink()
+    fallback_res = client.get(f"/meetings/{meeting_id}/lines")
+    assert fallback_res.status_code == 200
+    fallback_lines = fallback_res.json()["lines"]
+    assert [(ln["text"], ln["section"]) for ln in fallback_lines] == [
+        ("Agreed on Q3 scope", "Decisions"),
+        ("Send deck to team", "Next steps"),
+    ]
+
+

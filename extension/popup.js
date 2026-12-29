@@ -4,7 +4,12 @@ const CHAT_MESSAGE = 'Heads up: I am recording the audio of this meeting with Zo
 const $ = (id) => document.getElementById(id);
 
 function platformOf(url) {
-  const h = new URL(url).hostname;
+  let h;
+  try {
+    h = new URL(url).hostname;
+  } catch {
+    return null;
+  }
   if (PHASE0_ANY_TAB && url.startsWith('http')) return h; // PHASE 0
   if (h === 'meet.google.com') return 'Google Meet';
   if (h === 'zoom.us' || h.endsWith('.zoom.us')) return 'Zoom (web)';

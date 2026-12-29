@@ -9,7 +9,14 @@ let retrying = false;
 let discardOnStop = false; // set when the user was never admitted: delete, do not upload
 let writes = Promise.resolve(); // keeps chunk writes in order
 const openStreams = [];
-const PERMANENT_STATUS = [400, 413, 415, 422];
+const PERMANENT_STATUS = [400, 401, 403, 413, 415, 422];
+
+function formatUploadError(prefix, status, body = '') {
+  if (status === 401 || status === 403) {
+    return `${prefix} (HTTP ${status}): Your session or token is invalid or expired. Reconnect or generate a new token in Settings.`;
+  }
+  return body ? `${prefix} (HTTP ${status}): ${body}` : `${prefix} (HTTP ${status})`;
+}
 
 chrome.runtime.onMessage.addListener((msg) => {
   if (msg.target !== 'offscreen') return;
@@ -116,7 +123,7 @@ async function uploadRecording(id, backendUrl, token, debugDownload) {
         credentials: 'omit',
       });
       if (!r.ok) {
-        const errMsg = `Could not create the meeting (HTTP ${r.status})`;
+        const errMsg = formatUploadError('Could not create the meeting', r.status);
         if (PERMANENT_STATUS.includes(r.status)) {
           rec.status = 'failed';
           rec.lastError = errMsg;
@@ -144,7 +151,7 @@ async function uploadRecording(id, backendUrl, token, debugDownload) {
       throw new Error(`Upload failed (HTTP ${up.status}): ${await up.text()}`);
     }
     if (!up.ok) {
-      const errMsg = `Upload failed (HTTP ${up.status}): ${await up.text()}`;
+      const errMsg = formatUploadError('Upload failed', up.status, await up.text());
       if (PERMANENT_STATUS.includes(up.status)) {
         rec.status = 'failed';
         rec.lastError = errMsg;

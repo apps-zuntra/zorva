@@ -159,9 +159,13 @@ def _derives_from_notes(text: str, my_notes: str) -> bool:
 
 def _lines_from_markdown(md: str, my_notes: str, segs: List[dict], transcript: str) -> List[dict]:
     out = []
+    section = ""
     for raw in md.splitlines():
         t = raw.strip()
-        if not t or t.startswith("#"):
+        if not t:
+            continue
+        if t.startswith("#"):
+            section = re.sub(r"^#+\s*", "", t).strip()
             continue
         t = re.sub(r"^[-*•]\s+|^\d+[.)]\s+", "", t).strip()
         if not t:
@@ -169,6 +173,7 @@ def _lines_from_markdown(md: str, my_notes: str, segs: List[dict], transcript: s
         out.append({
             "id": f"l{len(out) + 1}",
             "text": t,
+            "section": section,
             "from_user_note": _derives_from_notes(t, my_notes),
             "quotes": _match_segments(t, segs, transcript),
         })
@@ -268,6 +273,7 @@ async def enhance_meeting(meeting_id: str, payload: Optional[EnhanceRequest] = N
         lines.append({
             "id": f"l{len(lines) + 1}",
             "text": text,
+            "section": sec,
             "from_user_note": bool(it.get("from_user_note")) or _derives_from_notes(text, m.my_notes),
             "quotes": _match_segments(text, segs, transcript),
         })
