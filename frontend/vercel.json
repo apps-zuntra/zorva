@@ -24,6 +24,10 @@
             "destination": "https://YOUR-BACKEND-HOST/meetings/:path*"
         },
         {
+            "source": "/uploads/:path*",
+            "destination": "https://YOUR-BACKEND-HOST/uploads/:path*"
+        },
+        {
             "source": "/accounts/:path*",
             "destination": "https://YOUR-BACKEND-HOST/accounts/:path*"
         },
