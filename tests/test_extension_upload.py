@@ -698,3 +698,44 @@ def test_extension_token_returns_extension_ids(isolated_db, monkeypatch):
     assert data["extension_ids"] == ["ext-a", "ext-b"]
 
 
+def test_meeting_source_computed_without_db_column(isolated_db, monkeypatch):
+    client, bot_id = _signup_and_create_meeting("source_test@example.com")
+
+    # Bot meeting with meet_url -> "BOT"
+    assert client.get(f"/meetings/{bot_id}").json()["source"] == "BOT"
+
+    # Scratch note without meet_url -> None (null)
+    scratch_res = client.post("/meetings", json={"title": "Scratch"})
+    assert scratch_res.status_code == 201
+    scratch_id = scratch_res.json()["id"]
+    assert scratch_res.json()["source"] is None
+    assert client.get(f"/meetings/{scratch_id}").json()["source"] is None
+
+    # Extension upload -> "EXTENSION", and survives deleting the audio file
+    monkeypatch.setattr("app.api.routes.run_post_processing", lambda *args, **kwargs: None)
+    up_create = client.post(
+        "/meetings",
+        json={"meet_url": "https://meet.google.com/abc-defg-hij", "title": "Ext upload"},
+    )
+    assert up_create.status_code == 201
+    ext_id = up_create.json()["id"]
+
+    up_res = client.post(
+        f"/meetings/{ext_id}/upload-audio",
+        content=b"x" * 5120,
+        headers={"Content-Type": "audio/webm"},
+    )
+    assert up_res.status_code == 202
+
+    fetched = client.get(f"/meetings/{ext_id}").json()
+    assert fetched["source"] == "EXTENSION"
+
+    # Delete audio file; source must still be EXTENSION
+    Path(fetched["audio_path"]).unlink()
+    assert client.get(f"/meetings/{ext_id}").json()["source"] == "EXTENSION"
+    listed = {m["id"]: m["source"] for m in client.get("/meetings").json()}
+    assert listed[ext_id] == "EXTENSION"
+    assert listed[bot_id] == "BOT"
+    assert listed[scratch_id] is None
+
+

@@ -183,6 +183,7 @@ class Meeting(BaseModel):
     title: Optional[str] = None
     template_id: Optional[str] = None
     deleted_at: Optional[str] = None
+    source: Optional[str] = None
 
 
 class MeetingStatusResponse(BaseModel):

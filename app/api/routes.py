@@ -334,6 +334,7 @@ async def upload_meeting_audio(
     if written < 2048:
         dest.unlink(missing_ok=True)
         raise HTTPException(status_code=400, detail="Recording is empty or too short.")
+    (settings.meetings_dir / meeting_id / "source.txt").write_text("EXTENSION", encoding="utf-8")
     db.update_artifacts(meeting_id, audio_path=str(dest))
     db.update_status(meeting_id, BotState.MEETING_ENDED, ended_at=datetime.now().isoformat())
     background_tasks.add_task(run_post_processing, meeting_id, dest)

@@ -249,6 +249,7 @@ export default function Note() {
           </div>
           {created && <span className="nt-pill">{I(<><rect x="4" y="5" width="16" height="15" rx="2.5" /><path d="M4 10h16M9 3v4M15 3v4" /></>)}{created}</span>}
           {platform && platform !== "unknown" && <span className="nt-pill">{platform}</span>}
+          {meeting.source === "EXTENSION" && <span className="nt-pill">Browser extension</span>}
           {hasUrl && status && <span className={`nt-pill s-${badgeClass(status)}`}>{String(status).toLowerCase()}</span>}
           <button className={`nt-pill nt-pbtn${drawer ? " on" : ""}`} aria-label="Toggle transcript" aria-pressed={drawer} onClick={() => setDrawer((v) => !v)}>
             {I(<path d="M4 10v4M8 6v12M12 3v18M16 7v10M20 10v4" />)}Transcript

@@ -544,6 +544,22 @@ class Database:
 
     # --- Meeting Operations ---
 
+    def _meeting_source(self, meeting_id: str, meet_url: Optional[str]) -> Optional[str]:
+        src_file = settings.meetings_dir / meeting_id / "source.txt"
+        try:
+            if src_file.is_file() and src_file.read_text(encoding="utf-8").strip() == "EXTENSION":
+                return "EXTENSION"
+        except OSError:
+            pass
+        if (meet_url or "").strip():
+            return "BOT"
+        return None
+
+    def _build_meeting(self, row_dict: dict) -> Meeting:
+        d = dict(row_dict)
+        d["source"] = self._meeting_source(d["id"], d.get("meet_url"))
+        return Meeting(**d)
+
     def create_meeting(
         self,
         meet_url: str,
@@ -594,6 +610,7 @@ class Database:
             meeting_account_id=meeting_account_id,
             created_at=created_at,
             title=title,
+            source=self._meeting_source(meeting_id, meet_url),
         )
 
     def ensure_meeting_folders(self, meeting_id: str) -> Path:
@@ -613,8 +630,7 @@ class Database:
                 row = cursor.fetchone()
                 if not row:
                     return None
-                d = dict(row)
-                return Meeting(**d)
+                return self._build_meeting(dict(row))
             finally:
                 conn.close()
 
@@ -642,7 +658,7 @@ class Database:
                 rows = conn.execute(sql, tuple(params)).fetchall()
             finally:
                 conn.close()
-        meetings = [Meeting(**dict(row)) for row in rows]
+        meetings = [self._build_meeting(dict(row)) for row in rows]
         needle = (q or "").strip().lower()
         if needle:
             meetings = [m for m in meetings if needle in self.meeting_search_text(m)]
@@ -793,7 +809,7 @@ class Database:
                 if row:
                     curr_status = row["status"]
                     if curr_status in (BotState.STOPPED.value, BotState.ERROR.value) and status not in (BotState.STOPPED, BotState.ERROR):
-                        return Meeting(**dict(row))
+                        return self._build_meeting(dict(row))
 
                 fields = ["status = ?"]
                 values = [status.value]
