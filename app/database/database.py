@@ -348,6 +348,19 @@ class Database:
             finally:
                 conn.close()
 
+    def delete_user_extension_sessions(self, user_id: str) -> int:
+        with self._lock:
+            conn = self._get_connection()
+            try:
+                with conn:
+                    cursor = conn.execute(
+                        "DELETE FROM user_sessions WHERE user_id = ? AND SUBSTR(COALESCE(user_agent, ''), 1, 15) = 'zorva-extension'",
+                        (user_id,),
+                    )
+                    return cursor.rowcount
+            finally:
+                conn.close()
+
     def cleanup_expired_sessions(self) -> int:
         now = datetime.now().isoformat()
         with self._lock:

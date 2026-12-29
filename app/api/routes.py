@@ -965,9 +965,16 @@ async def create_extension_token(request: Request, current_user: User = Depends(
         user_id=current_user.id,
         expires_at=expires_at,
         ip_address=get_client_ip(request),
-        user_agent="zorva-extension",
+        user_agent="zorva-extension-upload",
     )
     return {"token": raw_token, "expires_at": expires_at}
+
+
+@system_router.post("/extension-token/revoke")
+async def revoke_extension_tokens(current_user: User = Depends(get_current_user)):
+    """Revoke all extension upload tokens belonging to the current user."""
+    revoked = db.delete_user_extension_sessions(current_user.id)
+    return {"status": "ok", "revoked": revoked}
 
 
 @accounts_router.get("/{account_id}/auth-status")

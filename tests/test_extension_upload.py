@@ -443,11 +443,11 @@ def test_extension_token_works_as_bearer(isolated_db):
 
     bearer_client = TestClient(app)
     res = bearer_client.get(
-        "/meetings",
+        "/system/auth-status",
         headers={"Authorization": f"Bearer {token}", "x-enforce-auth": "true"},
     )
     assert res.status_code == 200
-    assert meeting_id in [m["id"] for m in res.json()]
+    assert res.json()["is_signed_in"] is True
 
 
 def test_extension_token_requires_login(isolated_db):
@@ -615,5 +615,77 @@ def test_enhance_and_markdown_fallback_preserve_section(isolated_db, monkeypatch
         ("Agreed on Q3 scope", "Decisions"),
         ("Send deck to team", "Next steps"),
     ]
+
+
+def test_extension_token_scoping_and_revoke(isolated_db, monkeypatch):
+    login_client, _existing_id = _signup_and_create_meeting("ext_scope@example.com")
+
+    token_res = login_client.post("/system/extension-token")
+    assert token_res.status_code == 200
+    ext_token = token_res.json()["token"]
+    session_row = db.get_session(hash_session_token(ext_token))
+    assert session_row is not None
+    assert session_row["user_agent"] == "zorva-extension-upload"
+
+    # Also seed an older "zorva-extension" token to verify it is restricted and revoked too.
+    legacy_token = "legacy-ext-token-value"
+    db.create_session(
+        token_hash=hash_session_token(legacy_token),
+        user_id=session_row["user_id"],
+        expires_at=session_row["expires_at"],
+        user_agent="zorva-extension",
+    )
+
+    monkeypatch.setattr("app.api.routes.run_post_processing", lambda *args, **kwargs: None)
+
+    ext_client = TestClient(app)
+    for tok in (ext_token, legacy_token):
+        headers = {"Authorization": f"Bearer {tok}", "x-enforce-auth": "true"}
+
+        # Allowed routes
+        auth_res = ext_client.get("/system/auth-status", headers=headers)
+        assert auth_res.status_code == 200
+        assert auth_res.json()["is_signed_in"] is True
+
+        create_res = ext_client.post(
+            "/meetings",
+            json={"meet_url": "https://meet.google.com/abc-defg-hij", "title": "Scoped"},
+            headers=headers,
+        )
+        assert create_res.status_code == 201
+        created_id = create_res.json()["id"]
+
+        upload_res = ext_client.post(
+            f"/meetings/{created_id}/upload-audio",
+            content=b"x" * 5120,
+            headers={**headers, "Content-Type": "audio/webm"},
+        )
+        assert upload_res.status_code == 202
+
+        # Disallowed routes must return 401
+        assert ext_client.get("/meetings", headers=headers).status_code == 401
+        assert ext_client.get(f"/meetings/{created_id}", headers=headers).status_code == 401
+        assert ext_client.get(f"/meetings/{created_id}/lines", headers=headers).status_code == 401
+        assert ext_client.post("/system/extension-token", headers=headers).status_code == 401
+        assert ext_client.post("/system/extension-token/revoke", headers=headers).status_code == 401
+
+    # Revoke using the normal login session
+    revoke_res = login_client.post("/system/extension-token/revoke")
+    assert revoke_res.status_code == 200
+    assert revoke_res.json()["revoked"] == 2
+
+    # Extension tokens are now invalid, even on allowed routes
+    for tok in (ext_token, legacy_token):
+        headers = {"Authorization": f"Bearer {tok}", "x-enforce-auth": "true"}
+        assert ext_client.get("/system/auth-status", headers=headers).json()["is_signed_in"] is False
+        assert ext_client.post(
+            "/meetings",
+            json={"meet_url": "https://meet.google.com/abc-defg-hij", "title": "After revoke"},
+            headers=headers,
+        ).status_code == 401
+
+    # Normal login session still works
+    assert login_client.get("/system/auth-status").json()["is_signed_in"] is True
+    assert login_client.get("/meetings").status_code == 200
 
 

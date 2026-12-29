@@ -39,7 +39,9 @@ export default function Settings() {
   const [health, setHealth] = useState(null);
   const [extToken, setExtToken] = useState("");
   const [extLoading, setExtLoading] = useState(false);
+  const [extRevoking, setExtRevoking] = useState(false);
   const [extError, setExtError] = useState("");
+  const [extSuccess, setExtSuccess] = useState("");
 
   useEffect(() => { setName(user?.full_name || ""); }, [user?.full_name]);
 
@@ -63,7 +65,7 @@ export default function Settings() {
   };
 
   const generateExtensionToken = async () => {
-    setExtLoading(true); setExtError("");
+    setExtLoading(true); setExtError(""); setExtSuccess("");
     try {
       const res = await api.post("/system/extension-token");
       setExtToken(res?.token || "");
@@ -71,6 +73,19 @@ export default function Settings() {
       setExtError(ex.message || "Could not generate extension token");
     } finally {
       setExtLoading(false);
+    }
+  };
+
+  const revokeExtensionAccess = async () => {
+    setExtRevoking(true); setExtError(""); setExtSuccess("");
+    try {
+      await api.post("/system/extension-token/revoke");
+      setExtToken("");
+      setExtSuccess("Extension access revoked.");
+    } catch (ex) {
+      setExtError(ex.message || "Could not revoke extension access");
+    } finally {
+      setExtRevoking(false);
     }
   };
 
@@ -103,6 +118,9 @@ export default function Settings() {
 
       <div className="card" style={{ marginBottom: 24 }}>
         <h2 style={{ fontSize: 20, marginBottom: 16 }}>Browser extension</h2>
+        <p className="muted small" style={{ marginBottom: 16 }}>
+          Extension tokens can only upload recordings and cannot access your notes or account settings.
+        </p>
         {extToken && (
           <div className="field">
             <label htmlFor="s-ext-token">Extension token</label>
@@ -111,9 +129,15 @@ export default function Settings() {
           </div>
         )}
         {extError && <div className="alert" style={{ marginBottom: 16 }}>{extError}</div>}
-        <button type="button" className="btn btn-primary" onClick={generateExtensionToken} disabled={extLoading}>
-          {extLoading ? "Generating…" : "Generate extension token"}
-        </button>
+        {extSuccess && <p className="small" style={{ color: "var(--olive)", marginBottom: 16 }}>{extSuccess}</p>}
+        <div className="row" style={{ gap: 12 }}>
+          <button type="button" className="btn btn-primary" onClick={generateExtensionToken} disabled={extLoading || extRevoking}>
+            {extLoading ? "Generating…" : "Generate extension token"}
+          </button>
+          <button type="button" className="btn" onClick={revokeExtensionAccess} disabled={extLoading || extRevoking}>
+            {extRevoking ? "Revoking…" : "Revoke extension access"}
+          </button>
+        </div>
       </div>
 
       <div className="card row spread">
