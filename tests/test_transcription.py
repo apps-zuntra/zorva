@@ -162,9 +162,11 @@ class TestCoordinatorTranscriptionIntegration:
 
         monkeypatch.setattr(coord_mod.AudioCapture, "__init__", mock_audio_init)
 
-        # Mock whisper_service in coordinator
+        # Mock transcriber in app.processing
         mock_whisper = WhisperService(force_mock=True)
-        monkeypatch.setattr(coord_mod, "whisper_service", mock_whisper)
+        orig_transcribe = mock_whisper.transcribe
+        mock_whisper.transcribe = lambda path, **_kw: orig_transcribe(path)
+        monkeypatch.setattr("app.processing.transcriber", mock_whisper)
 
         await coordinator.start_meeting(meeting.id, meeting.meet_url)
         session = coordinator._active_sessions.get(meeting.id)

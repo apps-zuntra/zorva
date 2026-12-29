@@ -427,8 +427,8 @@ class TestCoordinatorEndToEndPipeline:
         monkeypatch.setattr(coord_mod, "MeetBrowser", MockBrowser)
         monkeypatch.setattr(coord_mod, "MeetJoiner", MockJoiner)
         monkeypatch.setattr(coord_mod, "MeetMonitor", MockMonitor)
-        monkeypatch.setattr(coord_mod, "whisper_service", mock_whisper)
-        monkeypatch.setattr(coord_mod, "ollama_service", mock_ollama)
+        monkeypatch.setattr("app.processing.transcriber", mock_whisper)
+        monkeypatch.setattr("app.processing.ollama_service", mock_ollama)
 
         orig_audio_init = coord_mod.AudioCapture.__init__
         def mock_audio_init(self, output_path, device_index=None, force_mock=False):
