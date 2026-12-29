@@ -24,11 +24,13 @@ Record Google Meet, Zoom (web), and Microsoft Teams (web) directly from Chrome a
 3. Click **Load unpacked** and select the `extension\` folder inside this repository.
 4. Copy the extension's **ID** shown on the card, add it to `EXTENSION_IDS` in `.env`, and restart `.venv\Scripts\python.exe run.py`.
 
-## 3. Generate an extension token
+## 3. Connect the extension
 
 1. Open the Zorva web app (e.g. `http://localhost:8000/app`) and sign in.
 2. Go to **Settings** (`/settings`).
-3. In the **Browser extension** card, click **Generate extension token** and copy the token.
+3. In the **Browser extension** card, click **Connect extension**. Zorva generates a token and sends it directly to the extension (storing the backend URL and token without displaying the token).
+4. If automatic connection fails (or you prefer manual setup), click **Generate extension token** (or copy the fallback token shown) and paste it into **Extension options** as described below.
+   - **Hosted server note**: `externally_connectable` in `extension/manifest.json` and `ALLOWED_CONNECT_ORIGINS` in `extension/background.js` only allow `http://localhost:8000` and `http://127.0.0.1:8000` by default. For a hosted server, add its origin to both `extension/manifest.json` (`externally_connectable.matches` and `host_permissions`) and `ALLOWED_CONNECT_ORIGINS` in `extension/background.js`.
 
 ## 4. Configure extension options
 

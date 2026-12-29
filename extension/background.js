@@ -4,6 +4,7 @@ const DEBUG_DOWNLOAD = false; // Phase 1e: upload for real. If set to true again
 const MEET_DETECTION = true;
 const RETRY_ALARM = 'zorva-retry';
 const PROBE_ALARM = 'zorva-probe';
+const ALLOWED_CONNECT_ORIGINS = ['http://localhost:8000', 'http://127.0.0.1:8000'];
 const END_STATES = ['left', 'ended', 'removed', 'denied'];
 const REASON_TEXT = {
   manual: 'Stopped.',
@@ -184,4 +185,27 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     }
   })();
   return true; // keeps the message channel open for the async reply
+});
+
+chrome.runtime.onMessageExternal.addListener((msg, sender, sendResponse) => {
+  if (!msg || msg.type !== 'zorva-connect') return;
+  (async () => {
+    try {
+      if (!ALLOWED_CONNECT_ORIGINS.includes(sender.origin)) {
+        return sendResponse({ ok: false, error: 'Origin is not allowed.' });
+      }
+      if (typeof msg.token !== 'string' || !msg.token.trim()) {
+        return sendResponse({ ok: false, error: 'Missing extension token.' });
+      }
+      const st = await getSession();
+      if (st.recording) {
+        return sendResponse({ ok: false, error: 'Cannot connect while a recording is in progress.' });
+      }
+      await chrome.storage.local.set({ backendUrl: sender.origin, token: msg.token.trim() });
+      sendResponse({ ok: true });
+    } catch (e) {
+      sendResponse({ ok: false, error: String(e.message || e) });
+    }
+  })();
+  return true;
 });

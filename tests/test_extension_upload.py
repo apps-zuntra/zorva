@@ -689,3 +689,12 @@ def test_extension_token_scoping_and_revoke(isolated_db, monkeypatch):
     assert login_client.get("/meetings").status_code == 200
 
 
+def test_extension_token_returns_extension_ids(isolated_db, monkeypatch):
+    login_client, _existing_id = _signup_and_create_meeting("ext_ids@example.com")
+    monkeypatch.setattr(settings, "extension_ids", "ext-b, ext-a")
+    res = login_client.post("/system/extension-token")
+    assert res.status_code == 200
+    data = res.json()
+    assert data["extension_ids"] == ["ext-a", "ext-b"]
+
+

@@ -967,7 +967,11 @@ async def create_extension_token(request: Request, current_user: User = Depends(
         ip_address=get_client_ip(request),
         user_agent="zorva-extension-upload",
     )
-    return {"token": raw_token, "expires_at": expires_at}
+    return {
+        "token": raw_token,
+        "expires_at": expires_at,
+        "extension_ids": sorted(settings.extension_id_set),
+    }
 
 
 @system_router.post("/extension-token/revoke")
