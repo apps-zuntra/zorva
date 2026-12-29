@@ -8,6 +8,14 @@ let stopping = false;
 let retrying = false;
 let discardOnStop = false; // set when the user was never admitted: delete, do not upload
 let writes = Promise.resolve(); // keeps chunk writes in order
+let liveEnabled = false;
+let liveParts = 0;
+let liveBytes = 0;
+let liveBuf = [];
+let liveBufBytes = 0;
+let liveLastFlush = 0;
+let liveChain = Promise.resolve();
+const LIVE_PART_INTERVAL_MS = 15000;
 const openStreams = [];
 const PERMANENT_STATUS = [400, 401, 403, 413, 415, 422];
 
@@ -38,6 +46,13 @@ async function start(msg) {
   stopping = false;
   discardOnStop = false;
   writes = Promise.resolve();
+  liveEnabled = !msg.debugDownload && !!msg.token && !!msg.backendUrl;
+  liveParts = 0;
+  liveBytes = 0;
+  liveBuf = [];
+  liveBufBytes = 0;
+  liveLastFlush = Date.now();
+  liveChain = Promise.resolve();
   recId = 'rec-' + Date.now();
   await ZorvaStore.putRecording({
     id: recId, status: 'recording', createdAt: Date.now(),
@@ -76,6 +91,13 @@ async function start(msg) {
     if (!e.data || !e.data.size) return;
     const s = seq++;
     writes = writes.then(() => ZorvaStore.addChunk(recId, s, e.data));
+    if (liveEnabled) {
+      liveBuf.push(e.data);
+      liveBufBytes += e.data.size;
+      if (Date.now() - liveLastFlush >= LIVE_PART_INTERVAL_MS) {
+        flushLivePart();
+      }
+    }
   };
   recorder.onstop = onStopped;
   recorder.start(1000); // a chunk every second
@@ -89,10 +111,76 @@ function stopRecording(discard) {
   }
 }
 
+function flushLivePart() {
+  if (!liveEnabled || liveBuf.length === 0) return;
+  const chunks = liveBuf;
+  const size = liveBufBytes;
+  const partIndex = liveParts++;
+  const id = recId;
+  const { backendUrl, token } = cfg;
+  liveBuf = [];
+  liveBufBytes = 0;
+  liveLastFlush = Date.now();
+  liveBytes += size;
+  const blob = new Blob(chunks, { type: 'audio/webm' });
+  liveChain = liveChain.then(async () => {
+    if (!liveEnabled) return;
+    try {
+      const res = await fetch(`${backendUrl}/uploads/${id}/parts/${partIndex}`, {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/octet-stream' },
+        body: blob,
+        credentials: 'omit',
+      });
+      if (!res.ok) liveEnabled = false;
+    } catch (_) {
+      liveEnabled = false;
+    }
+  });
+}
+
+async function tryCompleteLiveUpload(rec) {
+  if (!liveEnabled) return false;
+  flushLivePart();
+  await liveChain;
+  if (!liveEnabled || liveParts === 0) return false;
+  try {
+    const auth = { Authorization: `Bearer ${cfg.token}` };
+    if (!rec.meetingId) {
+      const r = await fetch(`${cfg.backendUrl}/meetings`, {
+        method: 'POST',
+        headers: { ...auth, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ meet_url: rec.meetUrl, title: rec.title }),
+        credentials: 'omit',
+      });
+      if (!r.ok) return false;
+      rec.meetingId = (await r.json()).id;
+      await ZorvaStore.putRecording(rec);
+    }
+    const comp = await fetch(`${cfg.backendUrl}/meetings/${rec.meetingId}/upload-complete`, {
+      method: 'POST',
+      headers: { ...auth, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ upload_id: rec.id, parts: liveParts, bytes: liveBytes }),
+      credentials: 'omit',
+    });
+    return comp.status === 202;
+  } catch (_) {
+    return false;
+  }
+}
+
 async function onStopped() {
   await writes;
   cleanup();
   if (discardOnStop) { // never admitted to the meeting: nothing to keep
+    await liveChain;
+    if (cfg && cfg.backendUrl && cfg.token && !cfg.debugDownload) {
+      fetch(`${cfg.backendUrl}/uploads/${recId}`, {
+        method: 'DELETE',
+        headers: { Authorization: `Bearer ${cfg.token}` },
+        credentials: 'omit',
+      }).catch(() => {});
+    }
     await ZorvaStore.deleteRecording(recId);
     return finish(true, 'discarded');
   }
@@ -100,6 +188,10 @@ async function onStopped() {
   rec.status = 'pending';
   rec.endedAt = Date.now();
   await ZorvaStore.putRecording(rec);
+  if (await tryCompleteLiveUpload(rec)) {
+    await ZorvaStore.deleteRecording(rec.id);
+    return finish(true);
+  }
   const r = await uploadRecording(rec.id, cfg.backendUrl, cfg.token, cfg.debugDownload);
   finish(r.ok, r.error, r.permanent);
 }

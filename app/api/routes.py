@@ -1,12 +1,15 @@
 """API routes for meeting management, playback, exports, reprocessing, and system diagnostics."""
 import io
 import json
+import re
+import shutil
 import zipfile
 from datetime import datetime, timezone, timedelta
 from pathlib import Path
 from typing import List, Optional
 from fastapi import APIRouter, BackgroundTasks, Body, Depends, HTTPException, Query, Request, Response, status
 from fastapi.responses import FileResponse
+from pydantic import BaseModel
 
 from app.config import settings
 from app.processing import find_recording, run_post_processing
@@ -42,6 +45,7 @@ from app.summarization.ollama_service import ollama_service
 from app.platforms import detect_platform
 
 router = APIRouter(prefix="/meetings", tags=["meetings"])
+uploads_router = APIRouter(prefix="/uploads", tags=["uploads"])
 accounts_router = APIRouter(prefix="/accounts", tags=["accounts"])
 system_router = APIRouter(prefix="/system", tags=["system"])
 
@@ -296,6 +300,84 @@ UPLOAD_TYPES = {
 }
 
 
+def _finalize_uploaded_audio(
+    meeting_id: str,
+    dest: Path,
+    background_tasks: BackgroundTasks,
+) -> MeetingStatusResponse:
+    (settings.meetings_dir / meeting_id / "source.txt").write_text("EXTENSION", encoding="utf-8")
+    db.update_artifacts(meeting_id, audio_path=str(dest))
+    db.update_status(meeting_id, BotState.MEETING_ENDED, ended_at=datetime.now().isoformat())
+    background_tasks.add_task(run_post_processing, meeting_id, dest)
+    return MeetingStatusResponse(id=meeting_id, status=BotState.MEETING_ENDED)
+
+
+_UPLOAD_ID_RE = re.compile(r"^rec-\d{10,16}$")
+_MAX_PART_BYTES = 20 * 1024 * 1024
+
+
+def _incoming_dir(user_id: str, upload_id: str) -> Path:
+    if not _UPLOAD_ID_RE.match(upload_id):
+        raise HTTPException(status_code=400, detail="Invalid upload_id.")
+    return settings.meetings_dir.parent / "incoming" / user_id / upload_id
+
+
+class UploadCompleteRequest(BaseModel):
+    upload_id: str
+    parts: int
+    bytes: int
+
+
+@uploads_router.post("/{upload_id}/parts/{n}")
+async def upload_part(
+    upload_id: str,
+    n: int,
+    request: Request,
+    current_user: User = Depends(get_current_user),
+):
+    """Store one chunked upload part for the current user."""
+    if n < 0 or n >= 10000:
+        raise HTTPException(status_code=400, detail="Invalid part index.")
+    upload_dir = _incoming_dir(current_user.id, upload_id)
+    upload_dir.mkdir(parents=True, exist_ok=True)
+    part_path = upload_dir / f"{n}.part"
+    tmp_path = upload_dir / f"{n}.part.tmp"
+    max_total_bytes = settings.max_upload_mb * 1024 * 1024
+    existing_other = sum(
+        p.stat().st_size for p in upload_dir.glob("*.part") if p.name != part_path.name
+    )
+    written = 0
+    try:
+        with open(tmp_path, "wb") as f:
+            async for chunk in request.stream():
+                written += len(chunk)
+                if written > _MAX_PART_BYTES:
+                    raise HTTPException(status_code=413, detail="Part exceeds 20 MB limit.")
+                if existing_other + written > max_total_bytes:
+                    raise HTTPException(status_code=413, detail="Recording is too large.")
+                f.write(chunk)
+        tmp_path.replace(part_path)
+    except HTTPException:
+        tmp_path.unlink(missing_ok=True)
+        raise
+    except Exception:
+        tmp_path.unlink(missing_ok=True)
+        raise
+    return {"ok": True, "part": n, "bytes": written}
+
+
+@uploads_router.delete("/{upload_id}")
+async def delete_upload(
+    upload_id: str,
+    current_user: User = Depends(get_current_user),
+):
+    """Delete all uploaded parts for upload_id belonging to the current user."""
+    upload_dir = _incoming_dir(current_user.id, upload_id)
+    if upload_dir.exists():
+        shutil.rmtree(upload_dir, ignore_errors=True)
+    return {"ok": True}
+
+
 @router.post(
     "/{meeting_id}/upload-audio",
     response_model=MeetingStatusResponse,
@@ -334,11 +416,54 @@ async def upload_meeting_audio(
     if written < 2048:
         dest.unlink(missing_ok=True)
         raise HTTPException(status_code=400, detail="Recording is empty or too short.")
-    (settings.meetings_dir / meeting_id / "source.txt").write_text("EXTENSION", encoding="utf-8")
-    db.update_artifacts(meeting_id, audio_path=str(dest))
-    db.update_status(meeting_id, BotState.MEETING_ENDED, ended_at=datetime.now().isoformat())
-    background_tasks.add_task(run_post_processing, meeting_id, dest)
-    return MeetingStatusResponse(id=meeting_id, status=BotState.MEETING_ENDED)
+    return _finalize_uploaded_audio(meeting_id, dest, background_tasks)
+
+
+@router.post(
+    "/{meeting_id}/upload-complete",
+    response_model=MeetingStatusResponse,
+    status_code=status.HTTP_202_ACCEPTED,
+)
+async def complete_chunked_upload(
+    meeting_id: str,
+    payload: UploadCompleteRequest,
+    background_tasks: BackgroundTasks,
+    current_user: User = Depends(get_current_user),
+):
+    """Assemble uploaded parts into meeting_upload.webm and start processing."""
+    meeting = db.get_meeting(meeting_id)
+    if not meeting or meeting.user_id != current_user.id:
+        raise HTTPException(status_code=404, detail=f"Meeting '{meeting_id}' not found")
+    if meeting.status != BotState.IDLE:
+        raise HTTPException(status_code=409, detail="This meeting already has a recording or a bot run.")
+    upload_dir = _incoming_dir(current_user.id, payload.upload_id)
+    if payload.parts < 1 or payload.parts > 10000:
+        raise HTTPException(status_code=400, detail="Invalid parts count.")
+    if not upload_dir.is_dir():
+        raise HTTPException(status_code=400, detail="Missing upload parts.")
+    expected = {f"{i}.part" for i in range(payload.parts)}
+    actual = {p.name for p in upload_dir.glob("*.part")}
+    if actual != expected:
+        raise HTTPException(status_code=400, detail="Missing or unexpected upload parts.")
+    part_paths = [upload_dir / f"{i}.part" for i in range(payload.parts)]
+    total_bytes = sum(p.stat().st_size for p in part_paths)
+    if total_bytes != payload.bytes or total_bytes < 2048:
+        raise HTTPException(status_code=400, detail="Upload size mismatch or recording too short.")
+    if total_bytes > settings.max_upload_mb * 1024 * 1024:
+        raise HTTPException(status_code=413, detail="Recording is too large.")
+    db.ensure_meeting_folders(meeting_id)
+    dest = settings.meetings_dir / meeting_id / "audio" / "meeting_upload.webm"
+    try:
+        with open(dest, "wb") as out:
+            for p in part_paths:
+                with open(p, "rb") as src:
+                    shutil.copyfileobj(src, out, length=1024 * 1024)
+    except Exception:
+        dest.unlink(missing_ok=True)
+        raise
+    resp = _finalize_uploaded_audio(meeting_id, dest, background_tasks)
+    shutil.rmtree(upload_dir, ignore_errors=True)
+    return resp
 
 
 @router.post("/{meeting_id}/retry-processing", response_model=MeetingStatusResponse, status_code=status.HTTP_202_ACCEPTED)

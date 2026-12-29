@@ -177,6 +177,9 @@ def verify_csrf_origin(request: Request) -> None:
 
 
 _EXTENSION_UPLOAD_AUDIO_RE = re.compile(r"^/meetings/[^/]+/upload-audio$")
+_EXTENSION_UPLOAD_COMPLETE_RE = re.compile(r"^/meetings/[^/]+/upload-complete$")
+_EXTENSION_UPLOAD_PART_RE = re.compile(r"^/uploads/[^/]+/parts/[^/]+$")
+_EXTENSION_UPLOAD_DELETE_RE = re.compile(r"^/uploads/[^/]+$")
 
 
 async def get_optional_user(request: Request) -> Optional[User]:
@@ -219,6 +222,9 @@ async def get_optional_user(request: Request) -> Optional[User]:
             (method == "GET" and path == "/system/auth-status")
             or (method == "POST" and path == "/meetings")
             or (method == "POST" and bool(_EXTENSION_UPLOAD_AUDIO_RE.match(path)))
+            or (method == "POST" and bool(_EXTENSION_UPLOAD_COMPLETE_RE.match(path)))
+            or (method == "POST" and bool(_EXTENSION_UPLOAD_PART_RE.match(path)))
+            or (method == "DELETE" and bool(_EXTENSION_UPLOAD_DELETE_RE.match(path)))
         )
         if not allowed:
             return None

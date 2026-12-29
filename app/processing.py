@@ -1,5 +1,6 @@
 """Post-recording processing for uploaded audio: transcript -> notes -> summary."""
 import logging
+import shutil
 import time
 from pathlib import Path
 from typing import Optional
@@ -34,6 +35,23 @@ def delete_old_audio(days: int) -> int:
         if path.is_file() and path.stat().st_mtime < cutoff:
             path.unlink()
             removed += 1
+    return removed
+
+
+def delete_old_incoming(days: int = 2) -> int:
+    """Delete incoming/<user_id>/<upload_id> folders older than `days` days."""
+    incoming_root = settings.meetings_dir.parent / "incoming"
+    if days <= 0 or not incoming_root.exists():
+        return 0
+    cutoff = time.time() - days * 86400
+    removed = 0
+    for user_dir in incoming_root.iterdir():
+        if not user_dir.is_dir():
+            continue
+        for upload_dir in user_dir.iterdir():
+            if upload_dir.is_dir() and upload_dir.stat().st_mtime < cutoff:
+                shutil.rmtree(upload_dir, ignore_errors=True)
+                removed += 1
     return removed
 
 
