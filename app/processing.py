@@ -62,6 +62,9 @@ def run_post_processing(meeting_id: str, audio_path: Path) -> None:
         db.update_status(meeting_id, BotState.ERROR, error_message=f"Transcription failed: {e}")
         return
 
+    notes_failed = False
+    summary_failed = False
+
     db.update_status(meeting_id, BotState.GENERATING_NOTES)
     try:
         notes = ollama_service.generate_notes(transcript_text)
@@ -70,6 +73,7 @@ def run_post_processing(meeting_id: str, audio_path: Path) -> None:
         notes_path.write_text(notes, encoding="utf-8")
         db.update_artifacts(meeting_id, notes_path=str(notes_path))
     except Exception as e:
+        notes_failed = True
         logger.error(f"[{meeting_id}] Notes failed: {e}")
 
     db.update_status(meeting_id, BotState.GENERATING_SUMMARY)
@@ -80,6 +84,17 @@ def run_post_processing(meeting_id: str, audio_path: Path) -> None:
         summary_path.write_text(summary, encoding="utf-8")
         db.update_artifacts(meeting_id, summary_path=str(summary_path))
     except Exception as e:
+        summary_failed = True
         logger.error(f"[{meeting_id}] Summary failed: {e}")
 
-    db.update_status(meeting_id, BotState.COMPLETED)
+    if notes_failed and summary_failed:
+        warn = "Notes and the summary could not be generated. The transcript is saved. Press Enhance to create notes."
+        db.update_status(meeting_id, BotState.COMPLETED, error_message=warn)
+    elif notes_failed:
+        warn = "Notes could not be generated. The transcript is saved. Press Enhance to try again."
+        db.update_status(meeting_id, BotState.COMPLETED, error_message=warn)
+    elif summary_failed:
+        warn = "The summary could not be generated. Your transcript and notes are saved."
+        db.update_status(meeting_id, BotState.COMPLETED, error_message=warn)
+    else:
+        db.update_status(meeting_id, BotState.COMPLETED)

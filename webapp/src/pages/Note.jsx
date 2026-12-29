@@ -96,9 +96,14 @@ export default function Note() {
   }, [id, active]);
   const prev = useRef(null);
   useEffect(() => {
-    if (prev.current && prev.current !== status && status === "COMPLETED") { loadEnhanced(); loadTranscript(); }
+    const changed = prev.current && prev.current !== status;
     prev.current = status;
-  }, [status, loadEnhanced, loadTranscript]);
+    if (!changed || (status !== "COMPLETED" && status !== "ERROR")) return;
+    let off = false;
+    api.get(`/meetings/${id}`).then((m) => { if (!off) setMeeting(m); }).catch(() => {});
+    if (status === "COMPLETED") { loadEnhanced(); loadTranscript(); }
+    return () => { off = true; };
+  }, [id, status, loadEnhanced, loadTranscript]);
 
   useEffect(() => {
     if (!menu) return;
@@ -125,7 +130,14 @@ export default function Note() {
   const enhancedText = () => (lines && lines.length ? lines.map((l) => String(l.text || "")).join("\n") : String(notes || ""));
   const hasEnhancedText = () => !!enhancedText().trim();
   const openQuote = (q) => { setFocus({ quote: q?.text ?? q?.quote, n: Date.now() }); setDrawer(true); };
-  const onEnhanced = async () => { await loadEnhanced(); setTab("enh"); };
+  const onEnhanced = async () => {
+    await loadEnhanced();
+    try {
+      const m = await api.get(`/meetings/${id}`);
+      setMeeting(m); setStatus(m.status);
+    } catch { /* ignore */ }
+    setTab("enh");
+  };
   const stopBot = async () => {
     setActionErr(null);
     try { await api.post(`/meetings/${id}/stop`); const s = await api.get(`/meetings/${id}/status`); setStatus(s.status); }
@@ -246,6 +258,9 @@ export default function Note() {
           <span className="nt-grow" />
           {copied ? <span className="nt-save" role="status">Copied</span> : tab === "mine" ? ind(notesSave) : ind(titleSave)}
         </div>
+        {status === "COMPLETED" && meeting.error_message && (
+          <div className="alert" role="alert" style={{ marginBottom: 12 }}>{meeting.error_message}</div>
+        )}
         {actionErr && <div className="alert" role="alert" style={{ marginBottom: 12 }}>{actionErr}</div>}
         {hasAudio && <audio className="nt-audio" controls preload="none" src={`/meetings/${id}/audio`} aria-label="Recording" />}
 

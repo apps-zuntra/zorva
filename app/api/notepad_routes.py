@@ -11,7 +11,7 @@ from pydantic import BaseModel, Field
 from app import notepad_llm
 from app.api.auth import get_current_user
 from app.config import settings
-from app.database import db, Meeting
+from app.database import BotState, db, Meeting
 from app.database.models import User
 from app.templates_builtin import BUILTIN_TEMPLATES, get_builtin_template
 
@@ -272,6 +272,9 @@ async def enhance_meeting(meeting_id: str, payload: Optional[EnhanceRequest] = N
     notes_file.write_text("\n".join(md_parts).strip() + "\n", encoding="utf-8")
     _lines_file(m).write_text(json.dumps(lines, ensure_ascii=False), encoding="utf-8")
     db.update_artifacts(m.id, notes_path=str(notes_file))
+    if m.status == BotState.COMPLETED and m.error_message:
+        next_err = "" if m.summary_path else "The summary could not be generated. Your transcript and notes are saved."
+        db.update_status(m.id, BotState.COMPLETED, error_message=next_err)
     return db.update_meeting_fields(m.id, template_id=tpl["id"])
 
 

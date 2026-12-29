@@ -491,3 +491,93 @@ def test_create_meeting_accepts_raw_meet_tab_url_and_title(isolated_db):
     assert data["status"] == BotState.IDLE.value
 
 
+def _run_post_processing_with_mocks(monkeypatch, tmp_path, meeting_id: str, *, fail_notes: bool, fail_summary: bool):
+    def fake_transcribe(audio_path, multichannel=False):
+        return {"text": "[00:00:01] Speaker: Hello world from test.", "provider": "mock"}
+
+    def fake_save_transcript(result, transcript_dir):
+        transcript_dir.mkdir(parents=True, exist_ok=True)
+        txt = transcript_dir / "transcript.txt"
+        js = transcript_dir / "transcript.json"
+        txt.write_text(result["text"], encoding="utf-8")
+        js.write_text("{}", encoding="utf-8")
+        return txt, js
+
+    def fake_notes(transcript):
+        if fail_notes:
+            raise RuntimeError("secret-notes-exc")
+        return "# Notes\n- Point"
+
+    def fake_summary(transcript):
+        if fail_summary:
+            raise RuntimeError("secret-summary-exc")
+        return "Summary text"
+
+    monkeypatch.setattr(processing_mod.transcriber, "transcribe", fake_transcribe)
+    monkeypatch.setattr(processing_mod.transcriber, "save_transcript_files", fake_save_transcript)
+    monkeypatch.setattr(processing_mod.ollama_service, "generate_notes", fake_notes)
+    monkeypatch.setattr(processing_mod.ollama_service, "generate_summary", fake_summary)
+
+    audio = tmp_path / "meeting_upload.wav"
+    audio.write_bytes(b"RIFF")
+    processing_mod.run_post_processing(meeting_id, audio)
+    return db.get_meeting(meeting_id)
+
+
+def test_post_processing_notes_failure_sets_warning(isolated_db, monkeypatch, tmp_path):
+    _client, meeting_id = _signup_and_create_meeting("pp_notes_fail@example.com")
+    m = _run_post_processing_with_mocks(monkeypatch, tmp_path, meeting_id, fail_notes=True, fail_summary=False)
+    assert m.status == BotState.COMPLETED
+    assert m.error_message == "Notes could not be generated. The transcript is saved. Press Enhance to try again."
+    assert "secret-notes-exc" not in m.error_message
+
+
+def test_post_processing_summary_failure_sets_warning(isolated_db, monkeypatch, tmp_path):
+    _client, meeting_id = _signup_and_create_meeting("pp_summary_fail@example.com")
+    m = _run_post_processing_with_mocks(monkeypatch, tmp_path, meeting_id, fail_notes=False, fail_summary=True)
+    assert m.status == BotState.COMPLETED
+    assert m.error_message == "The summary could not be generated. Your transcript and notes are saved."
+    assert "secret-summary-exc" not in m.error_message
+
+
+def test_post_processing_notes_and_summary_failure_sets_warning(isolated_db, monkeypatch, tmp_path):
+    _client, meeting_id = _signup_and_create_meeting("pp_both_fail@example.com")
+    m = _run_post_processing_with_mocks(monkeypatch, tmp_path, meeting_id, fail_notes=True, fail_summary=True)
+    assert m.status == BotState.COMPLETED
+    assert m.error_message == "Notes and the summary could not be generated. The transcript is saved. Press Enhance to create notes."
+
+
+def test_enhance_clears_completed_error_message(isolated_db, monkeypatch, tmp_path):
+    client, meeting_id = _signup_and_create_meeting("pp_enhance_clear@example.com")
+    m = _run_post_processing_with_mocks(monkeypatch, tmp_path, meeting_id, fail_notes=True, fail_summary=False)
+    assert m.error_message
+
+    monkeypatch.setattr(
+        "app.api.notepad_routes._llm",
+        lambda prompt: json.dumps({"lines": [{"text": "Action item", "section": "Next steps", "from_user_note": False}]}),
+    )
+    res = client.post(f"/meetings/{meeting_id}/enhance", json={})
+    assert res.status_code == 200
+    data = res.json()
+    assert data["status"] == BotState.COMPLETED.value
+    assert data["error_message"] == ""
+    assert db.get_meeting(meeting_id).error_message == ""
+
+
+def test_enhance_after_both_failed_keeps_summary_warning(isolated_db, monkeypatch, tmp_path):
+    client, meeting_id = _signup_and_create_meeting("pp_enhance_both@example.com")
+    m = _run_post_processing_with_mocks(monkeypatch, tmp_path, meeting_id, fail_notes=True, fail_summary=True)
+    assert m.error_message
+    assert not m.summary_path
+
+    monkeypatch.setattr(
+        "app.api.notepad_routes._llm",
+        lambda prompt: json.dumps({"lines": [{"text": "Action item", "section": "Next steps", "from_user_note": False}]}),
+    )
+    res = client.post(f"/meetings/{meeting_id}/enhance", json={})
+    assert res.status_code == 200
+    expected = "The summary could not be generated. Your transcript and notes are saved."
+    assert res.json()["error_message"] == expected
+    assert db.get_meeting(meeting_id).error_message == expected
+
+
