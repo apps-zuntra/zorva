@@ -20,9 +20,10 @@ export function parseTranscript(text) {
   return out.map((x, i) => ({ ...x, id: i, me: /^(me|you)$/i.test(x.speaker) }));
 }
 
-export default function Transcript({ text, loading, error, focus, onClose }) {
+export default function Transcript({ text, loading, error, focus, onClose, onRename }) {
   const [q, setQ] = useState("");
   const [copied, setCopied] = useState(false);
+  const [renameErr, setRenameErr] = useState(null);
   const refs = useRef({});
   const bubbles = useMemo(() => parseTranscript(text), [text]);
   const shown = q ? bubbles.filter((b) => norm(b.text + " " + b.speaker).includes(norm(q))) : bubbles;
@@ -45,6 +46,18 @@ export default function Transcript({ text, loading, error, focus, onClose }) {
   const copy = async () => {
     try { await navigator.clipboard.writeText(typeof text === "string" ? text : bubbles.map((b) => b.text).join("\n")); setCopied(true); setTimeout(() => setCopied(false), 1500); } catch { /* ignore */ }
   };
+  const rename = async (oldName) => {
+    const next = window.prompt(`Rename "${oldName}" to:`, oldName);
+    if (next === null) return;
+    const trimmed = next.trim();
+    if (!trimmed || trimmed === oldName) return;
+    setRenameErr(null);
+    try {
+      await onRename(oldName, trimmed);
+    } catch (e) {
+      setRenameErr(e?.message || "Could not rename speaker.");
+    }
+  };
   return (
     <aside className="nt-drawer" aria-label="Transcript">
       <div className="nt-drawer-head">
@@ -55,6 +68,7 @@ export default function Transcript({ text, loading, error, focus, onClose }) {
         </span>
       </div>
       <input type="search" aria-label="Search transcript" placeholder="Search transcript" value={q} onChange={(e) => setQ(e.target.value)} />
+      {renameErr && <p className="alert" role="alert">{renameErr}</p>}
       <div className="nt-bubbles">
         {loading && <p className="muted small">Loading transcript…</p>}
         {error && <p className="muted small">{error}</p>}
@@ -62,7 +76,21 @@ export default function Transcript({ text, loading, error, focus, onClose }) {
         {!loading && bubbles.length > 0 && !shown.length && <p className="muted small">No matches.</p>}
         {shown.map((b) => (
           <div key={b.id} ref={(el) => { refs.current[b.id] = el; }} className={`nt-bubble${b.me ? " me" : ""}${b.id === hit ? " hit" : ""}`}>
-            {(b.speaker || b.time) && <div className="nt-who">{b.speaker}{b.time ? ` · ${b.time}` : ""}</div>}
+            {(b.speaker || b.time) && (
+              <div className="nt-who">
+                {onRename && b.speaker && !b.me ? (
+                  <button
+                    type="button"
+                    style={{ background: "none", border: 0, padding: 0, font: "inherit", color: "inherit", cursor: "pointer", textDecoration: "underline dotted" }}
+                    aria-label={`Rename speaker ${b.speaker}`}
+                    onClick={() => rename(b.speaker)}
+                  >
+                    {b.speaker}
+                  </button>
+                ) : b.speaker}
+                {b.time ? `${b.speaker ? " · " : ""}${b.time}` : ""}
+              </div>
+            )}
             {b.text}
           </div>
         ))}

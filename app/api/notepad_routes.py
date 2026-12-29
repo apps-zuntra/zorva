@@ -186,6 +186,11 @@ class EnhanceRequest(BaseModel):
     template_id: Optional[str] = None
 
 
+class RenameSpeakerRequest(BaseModel):
+    old: str
+    new: str
+
+
 class ChatRequest(BaseModel):
     question: str = Field(..., min_length=1, max_length=4000)
     folder_id: Optional[str] = None
@@ -292,6 +297,117 @@ async def meeting_lines(meeting_id: str, user: User = Depends(get_current_user))
             pass
     # Fallback: split notes by bullet and fuzzy-match quotes (no LLM needed)
     return {"lines": _lines_from_markdown(notes_md, m.my_notes, _segments(m), _transcript(m))}
+
+
+_GENERIC_SPEAKER_RE = re.compile(r"^(Them|Me|Speaker) \d+$")
+_LINE_PREFIX_RE = re.compile(r"^((?:\[\d{1,2}:\d{2}(?::\d{2})?\]\s*)?)([^:\[\]\r\n]+?):(?=\s|$)", re.MULTILINE)
+
+
+def _resolve_path(path: Optional[str], fallback: Path) -> Optional[Path]:
+    for cand in (Path(path) if path else None, fallback):
+        if cand and cand.exists():
+            return cand
+    return None
+
+
+def _replace_prefixes(text: str, old: str, new: str) -> str:
+    def _repl(match: re.Match) -> str:
+        if match.group(2).strip() == old:
+            return f"{match.group(1)}{new}:"
+        return match.group(0)
+
+    return _LINE_PREFIX_RE.sub(_repl, text)
+
+
+@notepad_router.post("/{meeting_id}/rename-speaker")
+async def rename_speaker(meeting_id: str, payload: RenameSpeakerRequest, user: User = Depends(get_current_user)):
+    old = payload.old.strip()
+    new = payload.new.strip()
+    if not old or not new:
+        raise HTTPException(status_code=400, detail="Speaker name cannot be empty.")
+    if old == new:
+        raise HTTPException(status_code=400, detail="New speaker name must be different.")
+    if len(new) > 40:
+        raise HTTPException(status_code=400, detail="Speaker name must be 40 characters or fewer.")
+    if any(c in new for c in (":", "[", "]")) or any(ord(c) < 32 or ord(c) == 127 for c in new):
+        raise HTTPException(status_code=400, detail="Speaker name contains invalid characters.")
+    if old.lower() in ("me", "you") or new.lower() in ("me", "you"):
+        raise HTTPException(status_code=400, detail='Cannot rename "Me" or "You".')
+
+    m = _own_meeting(meeting_id, user)
+    if m.status != BotState.COMPLETED:
+        raise HTTPException(status_code=409, detail="Speakers can only be renamed after processing is complete.")
+
+    txt_path = _resolve_path(m.transcript_txt_path, settings.meetings_dir / m.id / "transcript" / "transcript.txt")
+    json_path = _resolve_path(m.transcript_json_path, settings.meetings_dir / m.id / "transcript" / "transcript.json")
+    txt_raw = txt_path.read_text(encoding="utf-8") if txt_path else ""
+    json_data = None
+    if json_path:
+        try:
+            json_data = json.loads(json_path.read_text(encoding="utf-8"))
+        except Exception:
+            json_data = None
+
+    speakers: set[str] = set()
+    if isinstance(json_data, dict) and isinstance(json_data.get("segments"), list):
+        for seg in json_data["segments"]:
+            if isinstance(seg, dict) and isinstance(seg.get("speaker"), str) and seg["speaker"].strip():
+                speakers.add(seg["speaker"].strip())
+    if txt_raw:
+        for match in _LINE_PREFIX_RE.finditer(txt_raw):
+            sp = match.group(2).strip()
+            if sp:
+                speakers.add(sp)
+
+    if old not in speakers:
+        raise _404("Speaker")
+    if any(s != old and s.lower() == new.lower() for s in speakers):
+        raise HTTPException(status_code=409, detail="A speaker with that name already exists.")
+
+    if txt_path:
+        txt_path.write_text(_replace_prefixes(txt_raw, old, new), encoding="utf-8")
+
+    if json_path and isinstance(json_data, dict):
+        if isinstance(json_data.get("segments"), list):
+            for seg in json_data["segments"]:
+                if isinstance(seg, dict) and isinstance(seg.get("speaker"), str) and seg["speaker"].strip() == old:
+                    seg["speaker"] = new
+        if isinstance(json_data.get("text"), str):
+            json_data["text"] = _replace_prefixes(json_data["text"], old, new)
+        json_path.write_text(json.dumps(json_data, ensure_ascii=False), encoding="utf-8")
+
+    if _GENERIC_SPEAKER_RE.match(old):
+        whole_re = re.compile(rf"(?<!\w){re.escape(old)}(?!\w)")
+        replace_whole = lambda s: whole_re.sub(lambda _: new, s)
+        for p in (
+            _resolve_path(m.notes_path, settings.meetings_dir / m.id / "notes" / "notes.md"),
+            _resolve_path(m.summary_path, settings.meetings_dir / m.id / "summary" / "summary.md"),
+        ):
+            if p:
+                p.write_text(replace_whole(p.read_text(encoding="utf-8")), encoding="utf-8")
+        lines_path = _lines_file(m)
+        if lines_path.exists():
+            try:
+                lines_data = json.loads(lines_path.read_text(encoding="utf-8"))
+            except Exception:
+                lines_data = None
+            if isinstance(lines_data, list):
+                for line in lines_data:
+                    if not isinstance(line, dict):
+                        continue
+                    for key in ("text", "section"):
+                        if isinstance(line.get(key), str):
+                            line[key] = replace_whole(line[key])
+                    if isinstance(line.get("quotes"), list):
+                        for q in line["quotes"]:
+                            if not isinstance(q, dict):
+                                continue
+                            for qkey in ("text", "speaker"):
+                                if isinstance(q.get(qkey), str):
+                                    q[qkey] = replace_whole(q[qkey])
+                lines_path.write_text(json.dumps(lines_data, ensure_ascii=False), encoding="utf-8")
+
+    return {"ok": True, "old": old, "new": new}
 
 
 def _chat_context(m: Meeting) -> str:

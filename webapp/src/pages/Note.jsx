@@ -130,6 +130,10 @@ export default function Note() {
   const enhancedText = () => (lines && lines.length ? lines.map((l) => String(l.text || "")).join("\n") : String(notes || ""));
   const hasEnhancedText = () => !!enhancedText().trim();
   const openQuote = (q) => { setFocus({ quote: q?.text ?? q?.quote, n: Date.now() }); setDrawer(true); };
+  const renameSpeaker = async (oldName, newName) => {
+    await api.post(`/meetings/${id}/rename-speaker`, { old: oldName, new: newName });
+    await Promise.all([loadTranscript(), loadEnhanced()]);
+  };
   const onEnhanced = async () => {
     await loadEnhanced();
     try {
@@ -272,7 +276,7 @@ export default function Note() {
         </div>
         <p className="nt-hint" role="status">{hintText}{aiDown && <> <Link to="/help">Learn more</Link></>}</p>
       </div>
-      {drawer && <Transcript text={transcript} loading={transcript === null} error={trErr} focus={focus} onClose={() => setDrawer(false)} />}
+      {drawer && <Transcript text={transcript} loading={transcript === null} error={trErr} focus={focus} onClose={() => setDrawer(false)} onRename={status === "COMPLETED" ? renameSpeaker : undefined} />}
       <BottomBar id={id} hasEnhanced={hasEnhanced} onEnhanced={onEnhanced} onCite={openQuote} nudge={nudge} onAiDown={() => setAiDown(true)} />
     </div>
   );
