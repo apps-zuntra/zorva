@@ -14,7 +14,7 @@
         rel="stylesheet">
     <link rel="stylesheet" href="/static/oura.css?v=1.2">
     <link rel="icon" href="data:,">
-    <link rel="stylesheet" href="/static/home.css?v=1.2">
+    <link rel="stylesheet" href="/static/home.css?v=2.0">
 </head>
 
 <body class="mkt-body">
@@ -58,8 +58,8 @@
                                 </svg>
                             </div>
                             <div class="mkt-profile-details">
-                                <div class="mkt-profile-name" id="mkt-profile-name">galisruthi.zuntra</div>
-                                <div class="mkt-profile-email" id="mkt-profile-email">galisruthibhavana.zuntra@gmail.com</div>
+                                <div class="mkt-profile-name" id="mkt-profile-name">Account</div>
+                                <div class="mkt-profile-email" id="mkt-profile-email"></div>
                             </div>
                         </div>
 
@@ -132,106 +132,199 @@
                             </a>
                         </div>
                     </div>
-                </div>
+                    </div>
                 </div>
             </div>
+
+            <button type="button" class="home-menu-btn" id="home-menu-btn" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="home-mobile-nav">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                    <line x1="4" y1="7" x2="20" y2="7"></line>
+                    <line x1="4" y1="12" x2="20" y2="12"></line>
+                    <line x1="4" y1="17" x2="20" y2="17"></line>
+                </svg>
+            </button>
         </div>
+
+        <nav class="home-mobile-nav" id="home-mobile-nav" aria-label="Mobile navigation" aria-hidden="true">
+            <a href="/features" class="home-mobile-link">Features</a>
+            <a href="/platforms" class="home-mobile-link">Platforms</a>
+            <a href="/how-it-works" class="home-mobile-link">How it works</a>
+            <a href="/pricing" class="home-mobile-link">Pricing</a>
+            <div class="home-mobile-divider"></div>
+            <div class="home-mobile-actions">
+                <a href="/login" class="home-btn home-btn-secondary">Log in</a>
+                <a href="/app/" class="home-btn home-btn-secondary">Open app</a>
+                <a href="/signup" class="home-btn home-btn-primary">Get started free</a>
+            </div>
+        </nav>
     </header>
 
     <main id="main">
 
         <!-- 1. Hero -->
         <section class="home-hero" aria-labelledby="hero-title">
+            <div class="home-hero-bg" aria-hidden="true">
+                <div class="home-mesh home-mesh-a"></div>
+                <div class="home-mesh home-mesh-b"></div>
+                <svg class="home-contours" viewBox="0 0 1440 760" fill="none" preserveAspectRatio="xMidYMid slice">
+                    <path class="home-contour-line" d="M-120 190 C 220 90, 520 270, 860 150 C 1140 50, 1340 160, 1560 110" />
+                    <path class="home-contour-line" d="M-120 265 C 240 165, 530 335, 880 215 C 1150 120, 1360 230, 1560 185" />
+                    <path class="home-contour-line" d="M-120 345 C 260 245, 560 405, 900 285 C 1160 195, 1370 300, 1560 260" />
+                    <path class="home-contour-line" d="M-120 435 C 280 340, 590 485, 920 365 C 1180 275, 1380 375, 1560 345" />
+                    <path class="home-contour-line" d="M-120 530 C 310 440, 620 570, 950 455 C 1200 370, 1390 465, 1560 440" />
+                    <path class="home-contour-line" d="M-120 630 C 340 540, 650 660, 980 555 C 1220 475, 1400 560, 1560 540" />
+                </svg>
+            </div>
             <div class="home-wrap">
+                <span class="home-hero-pill">Notepad for Google Meet, Zoom &amp; Teams</span>
                 <h1 id="hero-title" class="home-hero-title">Take notes you can trust.</h1>
-                <p class="home-lead">Jot down what matters. Zorva handles the rest, so every line in your notes can be traced back to what was said.</p>
+                <p class="home-lead">Jot down what matters while the conversation moves. Zorva merges your rough lines with the transcript into clean notes where every bullet traces back to what was said.</p>
                 <div class="home-actions">
                     <a href="/signup" class="home-btn home-btn-primary">Get started free</a>
                     <a href="/app/" class="home-btn home-btn-secondary">Open the app</a>
                 </div>
-                <figure class="home-hero-figure">
-                    <img src="/static/assets/hero-meeting.svg" alt="Zorva sitting in a video call while live notes and action items fill up beside it" width="1200" height="560" fetchpriority="high">
-                </figure>
-            </div>
-        </section>
 
-        <!-- 2. Picture band -->
-        <section class="home-section home-band" aria-label="What Zorva does during a call">
-            <div class="home-wrap">
-                <div class="home-cards-3">
-                    <figure class="home-card home-picture">
-                        <img src="/static/assets/feature-capture.svg" alt="Audio waveform with a recording timer" loading="lazy" width="560" height="420">
-                        <figcaption>
-                            <span class="home-label">Record</span>
-                            Zorva listens in while you stay in the conversation.
-                        </figcaption>
-                    </figure>
-                    <figure class="home-card home-picture">
-                        <img src="/static/assets/feature-transcript.svg" alt="Timestamped transcript lines grouped by speaker" loading="lazy" width="560" height="420">
-                        <figcaption>
-                            <span class="home-label">Transcribe</span>
-                            A timestamped transcript you can read, search and quote.
-                        </figcaption>
-                    </figure>
-                    <figure class="home-card home-picture">
-                        <img src="/static/assets/feature-summary.svg" alt="Summary panel listing key decisions and next steps" loading="lazy" width="560" height="420">
-                        <figcaption>
-                            <span class="home-label">Refine</span>
-                            Your rough notes, merged with the transcript into a clean page.
-                        </figcaption>
-                    </figure>
+                <!-- Interactive Layered Product Demonstration -->
+                <div class="demo-stage" id="hero-demo-stage" aria-label="Interactive product demonstration">
+                    <div class="demo-window">
+                        <div class="demo-win-bar">
+                            <span class="demo-badge">Interactive demo · Sample meeting</span>
+                            <span class="demo-win-meta">Weekly product sync · Google Meet</span>
+                        </div>
+
+                        <div class="demo-doc-body">
+                            <h2 class="demo-note-title">Q4 launch &amp; pricing sync</h2>
+                            <div class="demo-tabs-row">
+                                <div class="demo-seg" role="tablist" aria-label="Demo note views">
+                                    <button type="button" class="demo-seg-btn" id="demo-tab-mine" role="tab" aria-selected="false" data-demo-tab="mine">My notes</button>
+                                    <button type="button" class="demo-seg-btn is-active" id="demo-tab-enh" role="tab" aria-selected="true" data-demo-tab="enh">Enhanced</button>
+                                </div>
+                                <span class="demo-save-pill">Saved</span>
+                            </div>
+
+                            <div class="demo-panel" id="demo-panel-mine" role="tabpanel" aria-labelledby="demo-tab-mine" hidden>
+                                <ul class="demo-raw-lines">
+                                    <li>- Target launch Nov 18 if staging passes</li>
+                                    <li>- Pricing page: annual toggle broken on mobile?</li>
+                                    <li>- Student discount — ask Alex before Friday</li>
+                                </ul>
+                                <p class="demo-panel-note">Your private rough lines stay untouched. Press <strong>Enhance</strong> below to combine them with the transcript.</p>
+                            </div>
+
+                            <div class="demo-panel" id="demo-panel-enh" role="tabpanel" aria-labelledby="demo-tab-enh">
+                                <div class="demo-enh-content" id="demo-enh-content">
+                                    <!-- Populated/updated dynamically by home.js for the selected template -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Floating Transcript Panel (Layer 2) -->
+                    <aside class="demo-transcript" aria-label="Demo transcript panel">
+                        <div class="demo-tr-head">
+                            <strong>Transcript</strong>
+                            <span class="demo-tr-hint">Click a quote magnifier</span>
+                        </div>
+                        <div class="demo-tr-list" id="demo-tr-list">
+                            <div class="demo-bubble" data-quote="q1">
+                                <span class="demo-who">Dana · 08:14</span>
+                                &ldquo;Let&rsquo;s target November 18 for launch once staging sign-off clears on Monday.&rdquo;
+                            </div>
+                            <div class="demo-bubble" data-quote="q2">
+                                <span class="demo-who">Sam · 11:02</span>
+                                &ldquo;I noticed the annual billing toggle overlaps on narrow phones—I&rsquo;ll patch that today.&rdquo;
+                            </div>
+                            <div class="demo-bubble is-me" data-quote="q3">
+                                <span class="demo-who">You · 12:40</span>
+                                &ldquo;Do we plan to offer a student tier before Q4 closes?&rdquo;
+                            </div>
+                            <div class="demo-bubble" data-quote="q4">
+                                <span class="demo-who">Alex · 14:19</span>
+                                &ldquo;No separate student tier yet—let&rsquo;s share our free starter plan for now.&rdquo;
+                            </div>
+                        </div>
+                    </aside>
+
+                    <!-- Floating Enhance & Template Pill (Layer 3) -->
+                    <div class="demo-bar-wrap">
+                        <div class="demo-bar">
+                            <div class="demo-split">
+                                <button type="button" class="demo-enh-btn" id="demo-enhance-btn">
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M10 3l1.9 5.1L17 10l-5.1 1.9L10 17l-1.9-5.1L3 10l5.1-1.9L10 3zM18 14l.9 2.1L21 17l-2.1.9L18 20l-.9-2.1L15 17l2.1-.9L18 14z" /></svg>
+                                    <span id="demo-enh-label">Enhance</span>
+                                </button>
+                                <button type="button" class="demo-tpl-toggle" id="demo-tpl-toggle" aria-haspopup="menu" aria-expanded="false" aria-label="Choose demo template">
+                                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+                                </button>
+                                <div class="demo-tpl-menu" id="demo-tpl-menu" role="menu" aria-label="Sample templates" hidden>
+                                    <button type="button" role="menuitemradio" aria-checked="true" data-demo-tpl="general">General meeting</button>
+                                    <button type="button" role="menuitemradio" aria-checked="false" data-demo-tpl="one-on-one">One-on-one</button>
+                                    <button type="button" role="menuitemradio" aria-checked="false" data-demo-tpl="standup">Daily standup</button>
+                                </div>
+                            </div>
+                            <span class="demo-tpl-chip" id="demo-tpl-chip">General meeting</span>
+                            <span class="demo-bar-tip">Try switching tabs or templates</span>
+                        </div>
+                    </div>
                 </div>
             </div>
         </section>
 
-        <!-- Photo: notes first -->
-        <section class="home-section o-split" aria-labelledby="notes-first-title">
-            <div class="home-wrap o-split-grid">
-                <figure class="o-photo">
-                    <img src="/static/assets/photos/team-notes.jpg" alt="A team around a sunlit wooden table, one person jotting notes in a notebook" width="1600" height="1067" loading="lazy">
-                </figure>
-                <div class="o-split-copy">
-                    <h2 id="notes-first-title" class="home-title home-title-small">Keep doing what you already do: jot it down.</h2>
-                    <p>Write the two lines that matter while people talk. Zorva listens in the background, then weaves your words and the transcript into notes that read the way you would have written them.</p>
-                    <a href="/signup" class="mkt-btn mkt-btn-primary">Get started free</a>
+        <!-- 2. Dark Scroll-Linked Workflow Story -->
+        <section class="home-workflow-dark" id="steps" aria-labelledby="how-title">
+            <div class="home-wrap wf-grid">
+                <div class="wf-sticky" data-reveal>
+                    <span class="wf-kicker">How Zorva works</span>
+                    <h2 id="how-title" class="wf-title">Three steps from rough notes to a record you can rely on.</h2>
+                    <p class="wf-lead">Keep your focus on the conversation. Jot the lines that matter, let Zorva capture the rest, and trace every finished bullet back to what was said.</p>
+                    <figure class="wf-photo">
+                        <img src="/static/assets/photos/team-notes.jpg" alt="A team around a sunlit wooden table, one person jotting notes in a notebook" width="1600" height="1067" loading="lazy">
+                    </figure>
+                    <a href="/signup" class="home-btn wf-cta">Get started free</a>
+                </div>
+
+                <div class="wf-rail-wrap" id="wf-track">
+                    <div class="wf-line-bg" aria-hidden="true">
+                        <div class="wf-line-fill" id="wf-line-fill"></div>
+                    </div>
+                    <ol class="wf-steps">
+                        <li class="wf-step is-active" data-wf-step>
+                            <span class="wf-num" aria-hidden="true">01</span>
+                            <div class="wf-step-card">
+                                <span class="wf-step-tag">My notes</span>
+                                <h3 class="wf-step-title">Write rough thoughts while you listen</h3>
+                                <p>Jot shorthand bullets, open questions, or key commitments. Everything autosaves as you type—no need to transcribe every word yourself.</p>
+                            </div>
+                        </li>
+                        <li class="wf-step" data-wf-step>
+                            <span class="wf-num" aria-hidden="true">02</span>
+                            <div class="wf-step-card">
+                                <span class="wf-step-tag">Capture &amp; transcript</span>
+                                <h3 class="wf-step-title">Zorva records &amp; transcribes the call</h3>
+                                <p>Send Zorva to Google Meet, Zoom, or Microsoft Teams with mic and camera off—or skip the bot and enhance typed notes on their own.</p>
+                            </div>
+                        </li>
+                        <li class="wf-step" data-wf-step>
+                            <span class="wf-num" aria-hidden="true">03</span>
+                            <div class="wf-step-card">
+                                <span class="wf-step-tag">Enhance &amp; verify</span>
+                                <h3 class="wf-step-title">Organise with a template &amp; verify every quote</h3>
+                                <p>Pick a template to merge your typing with the transcript. Click any finished line to inspect the exact transcript quote behind it.</p>
+                            </div>
+                        </li>
+                    </ol>
                 </div>
             </div>
         </section>
 
-
-        <!-- 3. How it works -->
-        <section class="home-section" id="steps" aria-labelledby="how-title">
-            <div class="home-wrap">
-                <div class="home-heading">
-                    <h2 id="how-title" class="home-title">Three steps from rough notes to a record you can rely on.</h2>
-                </div>
-                <ol class="home-steps">
-                    <li class="home-step">
-                        <span class="home-step-num" aria-hidden="true">1</span>
-                        <h3 class="home-step-title">Write your notes</h3>
-                        <p>Jot down the agenda, questions and anything you must not forget. Start from a template for a 1:1, standup, interview or sales call.</p>
-                    </li>
-                    <li class="home-step">
-                        <span class="home-step-num" aria-hidden="true">2</span>
-                        <h3 class="home-step-title">Zorva fills the gaps</h3>
-                        <p>Send Zorva to your Google Meet, Zoom or Teams call. It records and transcribes the conversation, then fills in what your notes left out.</p>
-                    </li>
-                    <li class="home-step">
-                        <span class="home-step-num" aria-hidden="true">3</span>
-                        <h3 class="home-step-title">Trust every line</h3>
-                        <p>Click any line to see the exact quote it came from. Keep what matters, edit the rest, and export the result to Markdown.</p>
-                    </li>
-                </ol>
-            </div>
-        </section>
-
-        <!-- Photo: handwriting -->
+        <!-- 3. Editorial Photo Split: Grounded Trust -->
         <section class="home-section home-section-alt o-split" aria-labelledby="trust-title">
-            <div class="home-wrap o-split-grid o-split-reverse">
+            <div class="home-wrap o-split-grid o-split-reverse" data-reveal>
                 <figure class="o-photo o-photo-tall">
                     <img src="/static/assets/photos/hands-writing.jpg" alt="Hands writing in an open notebook beside a window" width="1400" height="2100" loading="lazy">
                 </figure>
                 <div class="o-split-copy">
+                    <span class="home-section-kicker">Grounded in real quotes</span>
                     <h2 id="trust-title" class="home-title home-title-small">Every line points back to what was said.</h2>
                     <p>Tap any line in your finished notes to see the exact quote behind it. No more wondering whether a decision or an owner was recorded correctly.</p>
                     <a href="/features" class="mkt-btn mkt-btn-secondary">See how it works</a>
@@ -239,50 +332,110 @@
             </div>
         </section>
 
-
-        <!-- 4. Features -->
-        <section class="home-section home-section-alt" id="product-features" aria-labelledby="features-title">
+        <!-- 4. Asymmetric Bento Feature Showcase -->
+        <section class="home-section home-bento-section" id="product-features" aria-labelledby="features-title">
             <div class="home-wrap">
-                <div class="home-heading">
+                <div class="home-heading" data-reveal>
+                    <span class="home-section-kicker">Capabilities</span>
                     <h2 id="features-title" class="home-title">A notepad that does the bookkeeping.</h2>
                 </div>
-                <div class="home-features">
-                    <article class="home-feature">
-                        <h3 class="home-feature-title">Templates for every kind of meeting</h3>
-                        <p>Start from 1:1, standup, interview or sales call templates, each with the prompts that matter for that conversation.</p>
+
+                <div class="bento-grid">
+                    <!-- Tile 1: Wide — Source quote verification -->
+                    <article class="bento-card bento-span-7 bento-featured" data-reveal>
+                        <div class="bento-copy">
+                            <h3 class="bento-title">Source quote on every line</h3>
+                            <p class="bento-desc">Click any line in Enhanced notes to inspect the exact speaker quote behind it. Lines shaped by your typing keep a subtle bar on the left.</p>
+                        </div>
+                        <div class="bento-ui bento-ui-quote" aria-hidden="true">
+                            <div class="bento-q-line">
+                                <span class="bento-q-bar"></span>
+                                <span>Target launch November 18 pending staging sign-off.</span>
+                                <span class="bento-q-ico" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg></span>
+                            </div>
+                            <div class="bento-q-pop">
+                                <span class="bento-q-who">Dana · 08:14</span>
+                                &ldquo;Let&rsquo;s target November 18 for launch once staging sign-off clears on Monday.&rdquo;
+                            </div>
+                        </div>
                     </article>
-                    <article class="home-feature">
-                        <h3 class="home-feature-title">Source quote on every line</h3>
-                        <p>Click any line in your notes to see the words from the transcript it came from. Nothing is taken on trust.</p>
+
+                    <!-- Tile 2: Narrow — Templates -->
+                    <article class="bento-card bento-span-5" data-reveal>
+                        <div class="bento-copy">
+                            <h3 class="bento-title">Templates for every conversation</h3>
+                            <p class="bento-desc">Structure summaries for 1:1s, daily standups, interviews, or sales calls—each with focused sections.</p>
+                        </div>
+                        <div class="bento-ui bento-ui-chips" aria-hidden="true">
+                            <span class="bento-chip is-on">General meeting</span>
+                            <span class="bento-chip">One-on-one</span>
+                            <span class="bento-chip">Daily standup</span>
+                            <span class="bento-chip">Interview</span>
+                            <span class="bento-chip">Sales call</span>
+                            <span class="bento-chip">Customer discovery</span>
+                        </div>
                     </article>
-                    <article class="home-feature">
-                        <h3 class="home-feature-title">Ask across all your notes</h3>
-                        <p>Ask a question about last quarter, a client or a project, and get an answer that links back to the meetings behind it.</p>
+
+                    <!-- Tile 3: Narrow — Ask across notes -->
+                    <article class="bento-card bento-span-5" data-reveal>
+                        <div class="bento-copy">
+                            <h3 class="bento-title">Ask across all your notes</h3>
+                            <p class="bento-desc">Ask a question across past calls or inside one folder and jump straight to the meetings cited.</p>
+                        </div>
+                        <div class="bento-ui bento-ui-ask" aria-hidden="true">
+                            <div class="bento-ask-q">&ldquo;What did we decide on annual pricing?&rdquo;</div>
+                            <div class="bento-ask-a">Mobile annual toggle fix assigned to Sam; starter Free plan remains unchanged.</div>
+                            <span class="bento-cite">↗ Q4 launch &amp; pricing sync</span>
+                        </div>
                     </article>
-                    <article class="home-feature">
-                        <h3 class="home-feature-title">Folders that match your work</h3>
-                        <p>Group meetings by client, project or team, and keep recurring series together so the history is easy to follow.</p>
+
+                    <!-- Tile 4: Wide — Folders -->
+                    <article class="bento-card bento-span-7" data-reveal>
+                        <div class="bento-copy">
+                            <h3 class="bento-title">Folders that match your work</h3>
+                            <p class="bento-desc">Group recurring meetings by client, project, or team while keeping every note searchable in Home.</p>
+                        </div>
+                        <div class="bento-ui bento-ui-folders" aria-hidden="true">
+                            <div class="bento-folder-row"><span class="bento-f-name"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg>Product syncs</span><span class="bento-f-cnt">12 notes</span></div>
+                            <div class="bento-folder-row"><span class="bento-f-name"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg>Customer discovery</span><span class="bento-f-cnt">8 notes</span></div>
+                            <div class="bento-folder-row"><span class="bento-f-name"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg>Weekly 1:1s</span><span class="bento-f-cnt">16 notes</span></div>
+                        </div>
                     </article>
-                    <article class="home-feature">
-                        <h3 class="home-feature-title">Export to Markdown</h3>
-                        <p>Take your notes anywhere. Export a single meeting or a whole folder to clean Markdown you own.</p>
+
+                    <!-- Tile 5: Half — Exports -->
+                    <article class="bento-card bento-span-6" data-reveal>
+                        <div class="bento-copy">
+                            <h3 class="bento-title">Export cleanly in formats you own</h3>
+                            <p class="bento-desc">Download any note to plain Markdown, structured JSON, or a complete ZIP with notes, transcript, and audio.</p>
+                        </div>
+                        <div class="bento-ui bento-ui-exports" aria-hidden="true">
+                            <span class="bento-exp-pill">Markdown (.md)</span>
+                            <span class="bento-exp-pill">JSON (.json)</span>
+                            <span class="bento-exp-pill">ZIP archive</span>
+                        </div>
                     </article>
-                    <article class="home-feature">
-                        <h3 class="home-feature-title">Privacy you control</h3>
-                        <p>Your notes stay private by default. You decide what to share, and with whom, and nothing is shared until you do.</p>
+
+                    <!-- Tile 6: Half — Contrasting Ink Tile: Privacy -->
+                    <article class="bento-card bento-span-6 bento-ink" data-reveal>
+                        <div class="bento-copy">
+                            <h3 class="bento-title">Private by default</h3>
+                            <p class="bento-desc">Your notes stay in your workspace under your control. Bots join with microphone and camera off, and nothing is shared unless you export it.</p>
+                        </div>
+                        <div class="bento-ink-meta" aria-hidden="true">Mic off · Camera off · Workspace private</div>
                     </article>
                 </div>
             </div>
         </section>
 
         <!-- 5. Platforms -->
-        <section class="home-section" aria-labelledby="platforms-title">
-            <div class="home-wrap home-platforms">
+        <section class="home-section home-platforms-section" aria-labelledby="platforms-title">
+            <div class="home-wrap home-platforms" data-reveal>
+                <span class="home-section-kicker">Meeting compatibility</span>
                 <h2 id="platforms-title" class="home-title home-title-small">Works with the calls you already take</h2>
                 <ul class="home-chips" aria-label="Supported meeting platforms">
-                    <li class="home-chip">Google Meet</li>
-                    <li class="home-chip">Zoom</li>
-                    <li class="home-chip">Microsoft Teams</li>
+                    <li class="home-chip"><span class="home-chip-dot dot-meet" aria-hidden="true"></span>Google Meet</li>
+                    <li class="home-chip"><span class="home-chip-dot dot-zoom" aria-hidden="true"></span>Zoom</li>
+                    <li class="home-chip"><span class="home-chip-dot dot-teams" aria-hidden="true"></span>Microsoft Teams</li>
                 </ul>
                 <a href="/platforms" class="home-textlink">See how each platform works</a>
             </div>
@@ -290,7 +443,7 @@
 
         <!-- 6. Pricing teaser -->
         <section class="home-section home-section-alt" aria-labelledby="pricing-title">
-            <div class="home-wrap">
+            <div class="home-wrap" data-reveal>
                 <div class="home-pricing">
                     <div class="home-pricing-copy">
                         <h2 id="pricing-title" class="home-title home-title-small">Start free. Upgrade when meetings pile up.</h2>
@@ -316,13 +469,13 @@
         </section>
 
         <!-- Photo banner -->
-        <section class="o-banner" aria-label="A team working together">
+        <section class="o-banner" aria-label="A team working together" data-reveal>
             <img src="/static/assets/photos/team-table.jpg" alt="A team working at a long wooden table by large windows" width="1600" height="1050" loading="lazy">
         </section>
 
         <!-- 7. Final CTA -->
         <section class="home-section home-final-section" aria-labelledby="final-title">
-            <div class="home-wrap">
+            <div class="home-wrap" data-reveal>
                 <div class="home-final">
                     <h2 id="final-title" class="home-final-title">Write it down. Keep it accurate.</h2>
                     <p class="home-final-text">Start with a free account and bring your next meeting along.</p>
@@ -413,9 +566,7 @@
             el.textContent = new Date().getFullYear();
         });
     </script>
-    <script src="/static/card-swap.js" defer></script>
-    <script src="/static/timeline.js" defer></script>
-    <script src="/static/pricing.js" defer></script>
+    <script src="/static/home.js?v=1.0" defer></script>
     <script src="/static/profile-menu.js" defer></script>
 </body>
 

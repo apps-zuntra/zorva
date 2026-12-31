@@ -1,4 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
+import { Link } from "react-router-dom";
+import { Tip } from "../onboarding/Onboarding.jsx";
+import Icon from "../Icons.jsx";
 
 const norm = (s) => String(s || "").toLowerCase().replace(/\s+/g, " ").trim();
 export function parseTranscript(text) {
@@ -20,7 +23,7 @@ export function parseTranscript(text) {
   return out.map((x, i) => ({ ...x, id: i, me: /^(me|you)$/i.test(x.speaker) }));
 }
 
-export default function Transcript({ text, loading, error, focus, onClose }) {
+export default function Transcript({ text, loading, error, focus, hasUrl = false, onClose }) {
   const [q, setQ] = useState("");
   const [copied, setCopied] = useState(false);
   const refs = useRef({});
@@ -51,14 +54,32 @@ export default function Transcript({ text, loading, error, focus, onClose }) {
         <strong>Transcript</strong>
         <span className="row" style={{ gap: 4 }}>
           <button className="btn btn-ghost btn-sm" onClick={copy} disabled={!bubbles.length}>{copied ? "Copied" : "Copy"}</button>
-          <button className="icon-btn" aria-label="Close transcript" onClick={onClose}>✕</button>
+          <button type="button" className="icon-btn" aria-label="Close transcript" onClick={onClose}><Icon name="x" size={14} /></button>
         </span>
       </div>
       <input type="search" aria-label="Search transcript" placeholder="Search transcript" value={q} onChange={(e) => setQ(e.target.value)} />
       <div className="nt-bubbles">
         {loading && <p className="muted small">Loading transcript…</p>}
         {error && <p className="muted small">{error}</p>}
-        {!loading && !error && !bubbles.length && <p className="muted small">No transcript yet. It appears once the meeting has been captured.</p>}
+        {!loading && !error && !bubbles.length && (
+          <div className="nt-tr-empty">
+            <p className="muted small" style={{ margin: 0 }}>
+              {hasUrl
+                ? "No transcript yet. It appears here once Zorva finishes capturing the meeting."
+                : "No transcript attached. You can still write in My notes and press Enhance—Zorva works on your typed notes alone too."}
+            </p>
+            {!hasUrl && (
+              <p className="small" style={{ margin: "8px 0 0" }}>
+                <Link to="/join">Send Zorva to a meeting</Link> to capture a live transcript.
+              </p>
+            )}
+          </div>
+        )}
+        {!loading && bubbles.length > 0 && (
+          <Tip id="transcript-how">
+            <strong>How it fits together:</strong> Zorva merges this transcript with your <em>My notes</em> when you press <em>Enhance</em>. Click the magnifier on an enhanced line to jump to its quote here.
+          </Tip>
+        )}
         {!loading && bubbles.length > 0 && !shown.length && <p className="muted small">No matches.</p>}
         {shown.map((b) => (
           <div key={b.id} ref={(el) => { refs.current[b.id] = el; }} className={`nt-bubble${b.me ? " me" : ""}${b.id === hit ? " hit" : ""}`}>

@@ -7,6 +7,7 @@ import Transcript from "../components/note/Transcript.jsx";
 import { menuKeyDown } from "../components/note/menuKeys.js";
 import BottomBar, { friendly } from "../components/note/BottomBar.jsx";
 import useAutosave from "../components/note/useAutosave.js";
+import { useTour } from "../components/onboarding/TourContext.jsx";
 import "./note.css";
 
 const TABS = [["mine", "My notes"], ["enh", "Enhanced"]];
@@ -23,6 +24,7 @@ const SAVE_LABEL = { dirty: "Unsaved", saving: "Saving…", saved: "Saved" };
 export default function Note() {
   const { id } = useParams();
   const nav = useNavigate();
+  const tour = useTour();
   const [meeting, setMeeting] = useState(null);
   const [error, setError] = useState(null);
   const [title, setTitle] = useState("");
@@ -43,6 +45,7 @@ export default function Note() {
   const titleRef = useRef(null);
   const moreBtn = useRef(null), expBtn = useRef(null);
   const edRef = useRef(null);
+  const enhRef = useRef(null);
   const [actionErr, setActionErr] = useState(null);
   const [confirmDel, setConfirmDel] = useState(false);
   const menuRef = useRef(null);
@@ -141,10 +144,28 @@ export default function Note() {
     setTab(next); document.getElementById(`ntab-${next}`)?.focus();
   };
 
+  const hasEnhanced = (lines && lines.length > 0) || !!String(notes).trim();
+  const tourActive = !!tour?.active;
+  const reportNoteState = tour?.reportNoteState;
+
+  useEffect(() => {
+    if (!tourActive || !reportNoteState) return undefined;
+    reportNoteState({
+      noteId: id,
+      ready,
+      notFound: error === "Note not found.",
+      hasError: !!error,
+      tab,
+      mineText: mine,
+      mineSaveState: notesSave.state,
+      hasEnhanced,
+    });
+  }, [tourActive, reportNoteState, id, ready, error, tab, mine, notesSave.state, hasEnhanced]);
+
+  useEffect(() => () => { reportNoteState?.(null); }, [reportNoteState]);
+
   if (error) return <div className="doc"><div className="alert" role="alert">{error}</div></div>;
   if (!meeting) return <p className="muted" role="status">Loading note…</p>;
-
-  const hasEnhanced = (lines && lines.length > 0) || !!String(notes).trim();
   const typed = !!mine.trim();
   const nudge = typed && !hasEnhanced && !aiDown;
   const hintText = aiDown ? "Enhance needs an AI key on the server. Your notes are safe."
@@ -225,12 +246,22 @@ export default function Note() {
           <textarea ref={edRef} className="nt-editor" aria-label="My notes" placeholder="Write notes..." value={mine} onChange={(e) => setMine(e.target.value)} />
         </div>
         <div id="npanel-enh" role="tabpanel" aria-labelledby="ntab-enh" hidden={tab !== "enh"}>
-          <Enhanced lines={lines} notes={notes} onOpenQuote={openQuote} />
+          <Enhanced
+            lines={lines}
+            notes={notes}
+            onOpenQuote={openQuote}
+            typed={typed}
+            hasTranscript={!!String(transcript || "").trim()}
+            aiDown={aiDown}
+            tourActive={tourActive}
+            onWriteNotes={() => { setTab("mine"); setTimeout(() => edRef.current?.focus(), 0); }}
+            onEnhance={() => enhRef.current?.()}
+          />
         </div>
         <p className="nt-hint" role="status">{hintText}{aiDown && <> <Link to="/help">Learn more</Link></>}</p>
+        <BottomBar id={id} hasEnhanced={hasEnhanced} onEnhanced={onEnhanced} onCite={openQuote} nudge={nudge} onAiDown={() => setAiDown(true)} enhanceRef={enhRef} />
       </div>
-      {drawer && <Transcript text={transcript} loading={transcript === null} error={trErr} focus={focus} onClose={() => setDrawer(false)} />}
-      <BottomBar id={id} hasEnhanced={hasEnhanced} onEnhanced={onEnhanced} onCite={openQuote} nudge={nudge} onAiDown={() => setAiDown(true)} />
+      {drawer && <Transcript text={transcript} loading={transcript === null} error={trErr} focus={focus} hasUrl={hasUrl} onClose={() => setDrawer(false)} />}
     </div>
   );
 }

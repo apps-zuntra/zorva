@@ -26,6 +26,7 @@ export default function NoteRow({ meeting: m, folders, onAddToFolder, children }
           {preview && <span className="nrow-prev truncate">{preview}</span>}
         </span>
         <span className="nrow-meta">
+          {m.notes_path && <span className="badge enh">Enhanced</span>}
           {plat && <span className="chip">{plat}</span>}
           {t && <span>{t}</span>}
           {m.status && m.status !== "IDLE" && <span className={`badge ${statusBadge(m.status)}`}>{pretty(m.status)}</span>}

@@ -1,8 +1,14 @@
-import React from "react";
+import React, { useState } from "react";
 import { Link } from "react-router-dom";
+import { useAuth } from "../auth.jsx";
+import { resetUserTips } from "../components/onboarding/Onboarding.jsx";
+import { useTour } from "../components/onboarding/TourContext.jsx";
 import "../components/onboarding/onboarding.css";
 
 export default function Help() {
+  const { user } = useAuth();
+  const tour = useTour();
+  const [tipsReset, setTipsReset] = useState(false);
   return (
     <div className="doc help">
       <h1 className="doc-title">Quick guide</h1>
@@ -36,7 +42,21 @@ export default function Help() {
       <details><summary>I deleted a note by mistake</summary><p>Open <Link to="/trash">Trash</Link> in the sidebar and press Restore.</p></details>
       <details><summary>How do I get my notes out?</summary><p>Open a note and use <em>Export</em> to download Markdown, JSON or a ZIP.</p></details>
 
-      <p style={{ marginTop: 28 }}><Link className="btn btn-primary" to="/">Back to my notes</Link></p>
+      <div className="help-actions">
+        <Link className="btn btn-primary" to="/">Back to my notes</Link>
+        {tour && (
+          <button type="button" className="btn" onClick={() => tour.startTour(0)}>
+            Replay guided tour
+          </button>
+        )}
+        <button
+          type="button"
+          className="btn"
+          onClick={() => { resetUserTips(user?.id); setTipsReset(true); }}
+        >
+          {tipsReset ? "Tips restored" : "Show dismissed tips"}
+        </button>
+      </div>
     </div>
   );
 }

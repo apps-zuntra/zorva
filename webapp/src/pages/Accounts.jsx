@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 import { api } from "../api.js";
 import Select from "../components/ui/Select.jsx";
 import Icon from "../components/Icons.jsx";
+import { LoadError, Loading } from "../components/notes/Status.jsx";
 import "./accounts.css";
 
 const PLATFORMS = { GOOGLE_MEET: "Google Meet", ZOOM: "Zoom", TEAMS: "Microsoft Teams" };
@@ -140,8 +141,8 @@ function AddForm({ first, onCreated, onCancel }) {
       </div>
       <div className="field"><label htmlFor="acc-email">Google email (only needed for Google Meet)</label><input id="acc-email" type="email" value={f.email} onChange={set("email")} placeholder="bot@example.com" /></div>
       <div className="field"><label className="acc-check"><input type="checkbox" checked={f.is_default} onChange={set("is_default")} /> Make this the default</label>
-        <p className="muted small" style={{ marginLeft: 26 }}>New meetings use the default account unless you pick another.</p></div>
-      {err && <div className="alert" role="alert" style={{ marginBottom: 16 }}>{err}</div>}
+        <p className="muted small acc-hint">New meetings use the default account unless you pick another.</p></div>
+      {err && <div className="alert doc-alert" role="alert">{err}</div>}
       <div className="row">
         <button className="btn btn-primary" disabled={saving}>{saving ? <><span className="spin" />Adding...</> : <><Icon name="plus" size={16} />Add account</>}</button>
         <button type="button" className="btn" onClick={onCancel}>Cancel</button>
@@ -187,9 +188,9 @@ export default function Accounts() {
           <li><b>3</b>Zorva joins under that name</li>
         </ol>
       )}
-      {error && <div className="alert" role="alert" style={{ marginBottom: 16 }}>{error} <button className="btn btn-sm" onClick={load}>Try again</button></div>}
+      {error && <div className="doc-alert"><LoadError message={error} onRetry={load} /></div>}
       {adding && <AddForm first={accounts?.length === 0} onCreated={load} onCancel={() => setAdding(false)} />}
-      {accounts === null ? <div className="muted">Loading your accounts...</div>
+      {accounts === null ? <Loading />
         : accounts.length === 0 && !error ? (!adding && (
           <div className="empty-state">
             <p>A bot account is the identity Zorva uses to join a meeting, like a guest called "Zorva Notetaker". Add one to get started.</p>

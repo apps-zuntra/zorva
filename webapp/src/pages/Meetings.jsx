@@ -4,6 +4,9 @@ import { Link, useNavigate } from "react-router-dom";
 import { api } from "../api.js";
 import Select from "../components/ui/Select.jsx";
 import Icon from "../components/Icons.jsx";
+import { LoadError, Loading } from "../components/notes/Status.jsx";
+import { noteTitle } from "../components/notes/util.js";
+import "../components/notes/notes.css";
 import "./meetings.css";
 
 const PLATFORM_LABELS = { GOOGLE_MEET: "Google Meet", ZOOM: "Zoom", TEAMS: "Microsoft Teams", UNKNOWN: "Unknown" };
@@ -105,7 +108,7 @@ export default function Meetings() {
     <div className="doc meetings-page">
       <h1 className="doc-title">Join a meeting</h1>
       <p className="page-sub">Paste a meeting link and Zorva joins, listens and writes the transcript for your note.</p>
-      <Tip id="join-intro"><strong>Before you start:</strong> 1) paste a Google Meet, Zoom or Teams link, 2) press <em>Start bot</em>, 3) if the meeting has a waiting room, admit &ldquo;Zorva&rdquo;. The bot keeps its mic and camera off. First time with Google Meet? Sign the bot account in once under Meeting accounts.</Tip>
+      <Tip id="join-intro"><strong>Before you start:</strong> 1) paste a Google Meet, Zoom or Teams link, 2) press <em>Start bot</em>, 3) if the meeting has a waiting room, admit &ldquo;Zorva&rdquo;. The bot keeps its mic and camera off. First time with Google Meet? Sign the bot account in once under Bot accounts.</Tip>
 
       <form className="card" onSubmit={submit} noValidate>
         <h2 className="meetings-h">Send Zorva to a meeting</h2>
@@ -122,11 +125,11 @@ export default function Meetings() {
           </div>
           <div className="field">
             <label htmlFor="meet-account">Bot account (optional)</label>
-            <Select id="meet-account" label="Meeting account" value={accountId} onChange={setAccountId} disabled={submitting}
+            <Select id="meet-account" label="Bot account" value={accountId} onChange={setAccountId} disabled={submitting}
               options={[{ value: "", label: "No account", description: "Join as a guest" }, ...accounts.map((a) => ({ value: a.id, label: a.display_name || a.email, description: a.email, badge: a.is_default ? "Default" : null, avatar: (a.display_name || a.email || "?").slice(0, 1).toUpperCase() }))]} />
           </div>
         </div>
-        <div aria-live="polite">{formError && <div className="alert" role="alert">{formError}</div>}</div>
+        <div aria-live="polite">{formError && <div className="alert doc-alert" role="alert">{formError}</div>}</div>
         <div className="meetings-actions">
           <button type="submit" className="btn btn-primary" disabled={submitting}>
             {submitting ? <><span className="spin" />Starting...</> : <><Icon name="video" size={16} />Start bot</>}
@@ -138,26 +141,35 @@ export default function Meetings() {
       <div className="meetings-list" aria-live="polite">
         {listError && (
           <div className="meetings-state">
-            <div className="alert" role="alert">{listError}</div>
-            <button type="button" className="btn btn-ghost btn-sm" onClick={load}>Retry</button>
+            <LoadError message={listError} onRetry={load} />
           </div>
         )}
-        {!listError && meetings === null && <p className="muted meetings-state">Loading meetings...</p>}
+        {!listError && meetings === null && <Loading />}
         {!listError && botMeetings && botMeetings.length === 0 && (
-          <p className="muted meetings-state">No meetings yet. Paste a link above and press Start bot to send Zorva to your first one. Notes you type yourself live on Home.</p>
+          <div className="empty-state meetings-state">
+            <p style={{ marginBottom: 0 }}>No meetings yet. Paste a link above and press Start bot to send Zorva to your first one. Notes you type yourself live on Home.</p>
+          </div>
         )}
         {botMeetings && botMeetings.length > 0 && (
           <div>
-            {botMeetings.map((m) => (
-              <Link key={m.id} className="mrow" to={`/notes/${m.id}`}>
-                <span className="mrow-title">{m.title || m.meet_url}</span>
-                <span className="mrow-meta">
-                  <span>{PLATFORM_LABELS[m.platform] || m.platform}</span>
-                  <span className={`badge ${badgeClass(m.status)}`}>{pretty(m.status)}</span>
-                  <span>{m.created_at ? new Date(m.created_at.replace(" ", "T")).toLocaleString(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) : ""}</span>
-                </span>
-              </Link>
-            ))}
+            {botMeetings.map((m) => {
+              const label = noteTitle(m);
+              const showSubUrl = !!(m.title && m.title.trim() && m.meet_url);
+              return (
+                <Link key={m.id} className="mrow" to={`/notes/${m.id}`}>
+                  <span className="mrow-main">
+                    <span className="mrow-title truncate">{label}</span>
+                    {showSubUrl && <span className="mrow-url truncate">{m.meet_url}</span>}
+                  </span>
+                  <span className="mrow-meta">
+                    {m.notes_path && <span className="badge enh">Enhanced</span>}
+                    <span className="chip">{PLATFORM_LABELS[m.platform] || m.platform}</span>
+                    <span className={`badge ${badgeClass(m.status)}`}>{pretty(m.status)}</span>
+                    <span>{m.created_at ? new Date(m.created_at.replace(" ", "T")).toLocaleString(undefined, { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) : ""}</span>
+                  </span>
+                </Link>
+              );
+            })}
           </div>
         )}
       </div>
