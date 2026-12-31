@@ -336,7 +336,7 @@ async def get_meeting_status(meeting_id: str, current_user: User = Depends(get_c
     )
 
 
-@router.get("/{meeting_id}/audio")
+@router.api_route("/{meeting_id}/audio", methods=["GET", "HEAD"])
 async def get_meeting_audio(meeting_id: str, current_user: User = Depends(get_current_user)):
     """Stream or download the meeting audio recording."""
     meeting = db.get_meeting(meeting_id)
