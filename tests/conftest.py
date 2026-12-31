@@ -1,6 +1,7 @@
 import os
 os.environ["DB_PROVIDER"] = "sqlite"
 os.environ["SUPABASE_DB_URL"] = ""
+os.environ["ALLOW_TEST_AUTH"] = "true"
 
 import pytest
 

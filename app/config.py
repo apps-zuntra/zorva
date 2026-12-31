@@ -13,6 +13,7 @@ class Settings(BaseSettings):
     app_port: int = 8000
     debug: bool = True
     cors_origins: str = "*"
+    allow_test_auth: bool = False  # TESTS ONLY: lets the "testclient" User-Agent act as the default user. Never enable in production.
 
     # Google Meet Bot settings
     bot_display_name: str = "AI Meeting Bot"

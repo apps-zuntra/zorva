@@ -145,24 +145,26 @@ async def launch_auth_browser():
 # Meeting Accounts Endpoints
 # ============================================================================
 
+def _owned_account(account_id: str, current_user: User):
+    """Return the account only if it belongs to the caller; otherwise 404 (never reveal other users' accounts)."""
+    acc = db.get_meeting_account(account_id)
+    if not acc or acc.user_id != current_user.id:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Account not found")
+    return acc
+
+
 @accounts_router.get("", response_model=List[MeetingAccount])
-async def list_accounts(user_id: Optional[str] = None):
-    """List meeting accounts for the specified user or default user."""
-    if not user_id:
-        user = db.get_or_create_default_user()
-        user_id = user.id
-    return db.list_meeting_accounts(user_id)
+async def list_accounts(current_user: User = Depends(get_current_user)):
+    """List the signed-in user's meeting accounts."""
+    return db.list_meeting_accounts(current_user.id)
 
 
 @accounts_router.post("", response_model=MeetingAccount, status_code=status.HTTP_201_CREATED)
-async def create_account(payload: MeetingAccountCreate, user_id: Optional[str] = None):
+async def create_account(payload: MeetingAccountCreate, current_user: User = Depends(get_current_user)):
     """Create a new meeting account with its own isolated browser profile."""
-    if not user_id:
-        user = db.get_or_create_default_user()
-        user_id = user.id
     try:
         account = db.create_meeting_account(
-            user_id=user_id,
+            user_id=current_user.id,
             email=payload.email,
             display_name=payload.display_name,
             platform=payload.platform,
@@ -177,42 +179,34 @@ async def create_account(payload: MeetingAccountCreate, user_id: Optional[str] =
 
 
 @accounts_router.get("/{account_id}", response_model=MeetingAccount)
-async def get_account(account_id: str):
-    """Get details for a specific meeting account."""
-    acc = db.get_meeting_account(account_id)
-    if not acc:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Account not found")
-    return acc
+async def get_account(account_id: str, current_user: User = Depends(get_current_user)):
+    """Get details for one of the caller's meeting accounts."""
+    return _owned_account(account_id, current_user)
 
 
 @accounts_router.patch("/{account_id}/default", response_model=MeetingAccount)
-async def set_default_account(account_id: str, user_id: Optional[str] = None):
+async def set_default_account(account_id: str, current_user: User = Depends(get_current_user)):
     """Set the specified account as the default account."""
-    acc = db.get_meeting_account(account_id)
-    if not acc:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Account not found")
-    uid = user_id or acc.user_id
-    updated = db.set_default_meeting_account(uid, account_id)
+    acc = _owned_account(account_id, current_user)
+    updated = db.set_default_meeting_account(current_user.id, acc.id)
     if not updated:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Failed to set default account")
     return updated
 
 
 @accounts_router.delete("/{account_id}")
-async def delete_account(account_id: str):
-    """Delete a meeting account."""
-    success = db.delete_meeting_account(account_id)
-    if not success:
+async def delete_account(account_id: str, current_user: User = Depends(get_current_user)):
+    """Delete one of the caller's meeting accounts."""
+    acc = _owned_account(account_id, current_user)
+    if not db.delete_meeting_account(acc.id):
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Account not found")
-    return {"status": "ok", "deleted": account_id}
+    return {"status": "ok", "deleted": acc.id}
 
 
 @accounts_router.post("/{account_id}/auth-browser")
-async def launch_account_auth_browser(account_id: str):
+async def launch_account_auth_browser(account_id: str, current_user: User = Depends(get_current_user)):
     """Launch a non-headless Chrome window using this account's isolated browser profile."""
-    acc = db.get_meeting_account(account_id)
-    if not acc:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Account not found")
+    acc = _owned_account(account_id, current_user)
 
     await _launch_login_browser(acc.id)
     return {
@@ -1108,17 +1102,15 @@ async def revoke_extension_tokens(current_user: User = Depends(get_current_user)
 
 
 @accounts_router.get("/{account_id}/auth-status")
-async def get_account_auth_status(account_id: str):
+async def get_account_auth_status(account_id: str, current_user: User = Depends(get_current_user)):
     """Returns whether the specified account browser profile has an authenticated Google account."""
     from app.meet.browser import is_profile_authenticated
-    acc = db.get_meeting_account(account_id)
-    if not acc:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Account not found")
+    acc = _owned_account(account_id, current_user)
     return is_profile_authenticated(acc.id)
 
 
 @system_router.get("/status")
-async def get_system_diagnostics():
+async def get_system_diagnostics(current_user: User = Depends(get_current_user)):
     """Diagnostic health check for Gemini API, Whisper, loopback audio devices, and Google Auth."""
     from app.meet.browser import is_profile_authenticated
 

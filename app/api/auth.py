@@ -254,9 +254,14 @@ async def get_current_user(request: Request) -> User:
             headers={"WWW-Authenticate": "Bearer"},
         )
 
-    # For legacy test suite clients (test_api.py, test_phase6_features.py) that execute without auth headers
+    # Test-only fallback: never active unless ALLOW_TEST_AUTH=true (set by tests/conftest.py).
+    # Without this gate, anyone could send a "testclient" User-Agent and be signed in as the default user.
     user_agent = request.headers.get("user-agent", "")
-    if "testclient" in user_agent.lower() and not request.cookies.get("zorva_session"):
+    if (
+        settings.allow_test_auth
+        and "testclient" in user_agent.lower()
+        and not request.cookies.get("zorva_session")
+    ):
         default_user = db.get_user("default_user")
         if not default_user:
             default_user = db.get_or_create_default_user()
