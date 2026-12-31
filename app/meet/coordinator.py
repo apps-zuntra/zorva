@@ -8,8 +8,7 @@ from app.config import settings
 from app.database import db, BotState, MeetingPlatform
 from app.audio.capture import AudioCapture
 from app.audio.processor import AudioProcessor
-from app.transcription.deepgram_service import transcriber as whisper_service
-from app.summarization.ollama_service import ollama_service
+from app.processing import run_post_processing
 from app.meet.browser import MeetBrowser
 from app.meet.joiner import MeetJoiner, MeetJoinException, MeetAccessDeniedException
 from app.zoom.joiner import ZoomJoinException, ZoomAccessDeniedException
@@ -384,79 +383,16 @@ class MeetingCoordinator:
             ended_at = datetime.now().isoformat()
             db.update_status(meeting_id, BotState.MEETING_ENDED, ended_at=ended_at)
 
-            # 8. State: TRANSCRIBING (Phase 4)
-            logger.info(f"[{meeting_id}] Transitioning to TRANSCRIBING")
-            db.update_status(meeting_id, BotState.TRANSCRIBING)
-
-            log_stop_trace("Whisper START")
-            transcript_dir = settings.meetings_dir / meeting_id / "transcript"
+            # 8-11. Post-processing: TRANSCRIBING -> GENERATING_NOTES -> GENERATING_SUMMARY -> COMPLETED
             audio_dir = settings.meetings_dir / meeting_id / "audio"
             whisper_target = audio_dir / "meeting_16k.wav"
             transcribe_input = whisper_target if whisper_target.exists() else (audio_dir / "meeting.wav")
+            if not transcribe_input.exists():
+                logger.warning(f"[{meeting_id}] No audio recording found for post-processing.")
+                db.update_status(meeting_id, BotState.ERROR, error_message="No recording was captured.")
+                return
 
-            transcript_text = ""
-            if transcribe_input.exists():
-                try:
-                    result = whisper_service.transcribe(transcribe_input)
-                    txt_path, json_path = whisper_service.save_transcript_files(result, transcript_dir)
-                    db.update_artifacts(
-                        meeting_id,
-                        transcript_txt_path=str(txt_path),
-                        transcript_json_path=str(json_path),
-                    )
-                    transcript_text = result.get("text", "")
-                    logger.info(f"[{meeting_id}] Transcription successfully saved to SQLite.")
-                except Exception as e:
-                    logger.error(f"[{meeting_id}] Transcription failure: {e}")
-            else:
-                logger.warning(f"[{meeting_id}] No audio recording found for transcription.")
-
-            # Fallback transcript read if file exists
-            if not transcript_text:
-                txt_file = transcript_dir / "transcript.txt"
-                if txt_file.exists():
-                    try:
-                        transcript_text = txt_file.read_text(encoding="utf-8")
-                    except Exception as e:
-                        logger.warning(f"Error reading transcript file: {e}")
-            log_stop_trace("Whisper COMPLETE")
-
-            # 9. State: GENERATING_NOTES (Phase 5)
-            logger.info(f"[{meeting_id}] Transitioning to GENERATING_NOTES")
-            db.update_status(meeting_id, BotState.GENERATING_NOTES)
-
-            log_stop_trace("Ollama START")
-            notes_dir = settings.meetings_dir / meeting_id / "notes"
-            try:
-                notes_content = ollama_service.generate_notes(transcript_text)
-                notes_dir.mkdir(parents=True, exist_ok=True)
-                notes_path = notes_dir / "notes.md"
-                notes_path.write_text(notes_content, encoding="utf-8")
-                db.update_artifacts(meeting_id, notes_path=str(notes_path))
-                logger.info(f"[{meeting_id}] Meeting notes saved to {notes_path}")
-            except Exception as e:
-                logger.error(f"[{meeting_id}] Error generating notes: {e}")
-
-            # 10. State: GENERATING_SUMMARY (Phase 5)
-            logger.info(f"[{meeting_id}] Transitioning to GENERATING_SUMMARY")
-            db.update_status(meeting_id, BotState.GENERATING_SUMMARY)
-
-            summary_dir = settings.meetings_dir / meeting_id / "summary"
-            try:
-                summary_content = ollama_service.generate_summary(transcript_text)
-                summary_dir.mkdir(parents=True, exist_ok=True)
-                summary_path = summary_dir / "summary.md"
-                summary_path.write_text(summary_content, encoding="utf-8")
-                db.update_artifacts(meeting_id, summary_path=str(summary_path))
-                logger.info(f"[{meeting_id}] Executive summary saved to {summary_path}")
-            except Exception as e:
-                logger.error(f"[{meeting_id}] Error generating summary: {e}")
-            log_stop_trace("Ollama COMPLETE")
-
-            # 11. State: COMPLETED
-            logger.info(f"[{meeting_id}] Pipeline completed successfully.")
-            log_stop_trace("COMPLETED")
-            db.update_status(meeting_id, BotState.COMPLETED)
+            await asyncio.to_thread(run_post_processing, meeting_id, transcribe_input)
 
         except asyncio.CancelledError:
             logger.info(f"[{meeting_id}] Meeting was manually stopped.")

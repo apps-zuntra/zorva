@@ -151,6 +151,15 @@ def verify_csrf_origin(request: Request) -> None:
             detail="CSRF check failed: Missing Origin or Referer header.",
         )
 
+    if target.startswith("chrome-extension://"):
+        ext_id = target[len("chrome-extension://"):].split("/")[0]
+        if ext_id in settings.extension_id_set:
+            return
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="CSRF check failed: Unknown extension.",
+        )
+
     # Validate target origin against allowed hosts
     match = re.match(r"^https?://([^/:]+)", target)
     if not match:
@@ -165,6 +174,12 @@ def verify_csrf_origin(request: Request) -> None:
             status_code=status.HTTP_403_FORBIDDEN,
             detail=f"CSRF check failed: Untrusted Origin '{target_host}'.",
         )
+
+
+_EXTENSION_UPLOAD_AUDIO_RE = re.compile(r"^/meetings/[^/]+/upload-audio$")
+_EXTENSION_UPLOAD_COMPLETE_RE = re.compile(r"^/meetings/[^/]+/upload-complete$")
+_EXTENSION_UPLOAD_PART_RE = re.compile(r"^/uploads/[^/]+/parts/[^/]+$")
+_EXTENSION_UPLOAD_DELETE_RE = re.compile(r"^/uploads/[^/]+$")
 
 
 async def get_optional_user(request: Request) -> Optional[User]:
@@ -196,6 +211,22 @@ async def get_optional_user(request: Request) -> Optional[User]:
                 db.delete_session(token_hash)
                 return None
         except Exception:
+            return None
+
+    # Scope extension tokens to recording upload and auth-status endpoints only
+    session_ua = (session_row.get("user_agent") or "").strip()
+    if session_ua.startswith("zorva-extension"):
+        path = request.url.path
+        method = request.method.upper()
+        allowed = (
+            (method == "GET" and path == "/system/auth-status")
+            or (method == "POST" and path == "/meetings")
+            or (method == "POST" and bool(_EXTENSION_UPLOAD_AUDIO_RE.match(path)))
+            or (method == "POST" and bool(_EXTENSION_UPLOAD_COMPLETE_RE.match(path)))
+            or (method == "POST" and bool(_EXTENSION_UPLOAD_PART_RE.match(path)))
+            or (method == "DELETE" and bool(_EXTENSION_UPLOAD_DELETE_RE.match(path)))
+        )
+        if not allowed:
             return None
 
     # Retrieve user record

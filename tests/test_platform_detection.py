@@ -24,6 +24,18 @@ def test_detect_teams_standard():
     assert detect_platform("https://teams.live.com/meet/987654321") == MeetingPlatform.TEAMS
 
 
+def test_detect_teams_cloud_microsoft():
+    assert detect_platform("https://teams.cloud.microsoft/v2/?meetingjoin=true") == MeetingPlatform.TEAMS
+    assert detect_platform("https://teams.cloud.microsoft/l/meetup-join/19%3ameeting_abc%40thread.v2/0") == MeetingPlatform.TEAMS
+    assert detect_platform("https://teams.cloud.microsoft/meet/9876543210") == MeetingPlatform.TEAMS
+    assert detect_platform("https://teams.microsoft.com/v2/?meetingjoin=true") == MeetingPlatform.TEAMS
+
+
+def test_detect_teams_lookalike_rejected():
+    assert detect_platform("https://teams.cloud.microsoft.evil.com/x") != MeetingPlatform.TEAMS
+    assert detect_platform("https://evilteams.cloud.microsoft/x") != MeetingPlatform.TEAMS
+
+
 def test_detect_unknown_platform():
     assert detect_platform("https://unknown-meeting-app.com/room/123") == MeetingPlatform.UNKNOWN
     assert detect_platform("https://example.com") == MeetingPlatform.UNKNOWN

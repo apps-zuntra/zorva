@@ -21,25 +21,39 @@ Zorva is an independent product in the same category as Granola. It shares no co
 
 - **Notepad web app** (`/app`): autosaving notes, one-click *Enhance*, folders, search, trash/restore.
 - **Meeting bot**: Playwright drives Chrome into Meet, Zoom or Teams and records the audio.
+- **Browser extension** (`extension/`): Chrome MV3 extension that records Google Meet, Zoom (web), and Teams (web) tab + mic audio without a bot joining the call.
 - **Transcription**: Deepgram Nova-3 with speaker diarization and punctuation. Falls back to local
   faster-whisper automatically if Deepgram is unreachable or unconfigured.
 - **AI notes**: Gemini produces summaries, decisions, action items and open questions, grounded in the transcript.
 - **Templates**: general, 1:1, stand-up, interview, sales call, customer discovery, plus custom templates.
 - **Chat**: ask questions about a meeting and get answers tied to what was said.
 - **Exports**: Markdown, JSON, ZIP; audio playback.
-- **Auth**: email/password with hashed credentials and server-side cookie sessions.
+- **Auth**: email/password with hashed credentials, server-side cookie sessions, and scoped Bearer tokens for extension uploads.
+
+## Browser extension
+
+The Chrome extension (`extension/`) records audio from supported browser meeting tabs (**Google Meet**, **Zoom (web)**, and **Microsoft Teams (web)**) without a bot joining the call. It mixes tab audio (right channel) and your microphone (left channel) into stereo WebM, saves 1-second chunks locally in IndexedDB, uploads parts every ~15 seconds while recording (with full-upload fallback on failure), and triggers the same post-processing pipeline (`app/processing.py`) for transcription and AI notes.
+
+- Setup guide: [extension/README.md](extension/README.md)
+- Engineering handover: [docs/extension/HANDOVER.md](docs/extension/HANDOVER.md)
+
+Suggested reading order for a new developer:
+1. `extension/` (`manifest.json`, `background.js`, `offscreen.js`, `store.js`, `popup.js`, `options.js`, `content-meet.js`)
+2. Upload and extension-token routes in `app/api/routes.py` (and token scoping in `app/api/auth.py`)
+3. `app/processing.py` (`run_post_processing` and incoming/audio cleanup)
+4. `app/meet/coordinator.py` (bot pipeline delegating post-processing to `app/processing.py`)
 
 ## Architecture
 
 ```
 Browser ──► Vercel (marketing site + React app at /app)
-              │  rewrites /meetings /accounts /folders /chat /templates /health
+              │  rewrites /meetings /uploads /accounts /folders /chat /templates /system /health
               ▼
         FastAPI backend (one instance: it owns the Chrome bot + audio)
           ├── Supabase Postgres   users, sessions, meetings, folders, templates
           ├── Deepgram            speech-to-text (fallback: faster-whisper)
           ├── Gemini              notes, summaries, chat
-          └── data/ volume        audio, transcripts, notes files
+          └── data/ volume        audio, transcripts, notes files, incoming upload parts
 ```
 
 | Layer | Choice |
@@ -49,6 +63,7 @@ Browser ──► Vercel (marketing site + React app at /app)
 | Speech-to-text | **Deepgram** Nova-3 (faster-whisper fallback) |
 | LLM | Google Gemini |
 | Bot | Playwright + Chrome, platform adapters in `app/platforms/` |
+| Browser extension | Chrome MV3 (`extension/`), stereo WebM capture + IndexedDB + live chunked upload |
 | Web app | React 18 + Vite (`webapp/`, built to `frontend/app/`) |
 | Marketing | Static HTML/CSS (`frontend/`) |
 
@@ -64,6 +79,7 @@ python run.py               # http://localhost:8000
 ```
 
 Local defaults to SQLite and works without Deepgram (uses Whisper). See [DEV.md](DEV.md) for the web app dev loop.
+See [extension/README.md](extension/README.md) to set up the Chrome extension recorder.
 
 ## Production setup
 
@@ -107,6 +123,7 @@ Frontend on Vercel, backend on Railway (Docker + a Volume at `/data`; config in 
 | `WHISPER_MODEL` / `WHISPER_DEVICE` | Local fallback | `base` / `auto` |
 | `DATA_DIR` | Audio, transcripts, notes | `./data` |
 | `BOT_DISPLAY_NAME` | Name the bot shows in calls | `Zorva Notetaker` |
+| `EXTENSION_IDS` | Comma-separated Chrome extension IDs allowed to upload | |
 | `CORS_ORIGINS` | Allowed origins (set to your domain) | `*` |
 
 Full list in [.env.example](.env.example).
@@ -115,12 +132,15 @@ Full list in [.env.example](.env.example).
 
 ```
 app/
-  api/            auth, meetings, notepad (folders, templates, chat) routes
+  api/            auth, meetings, uploads, notepad (folders, templates, chat) routes
   audio/          capture and processing
   database/       Database class, Postgres adapter (pg.py)
   meet/ zoom/ teams/ platforms/   bot adapters
+  processing.py   post-recording pipeline (transcribe -> notes -> summary) and retention cleanup
   summarization/  Gemini notes and summaries
   transcription/  Deepgram + Whisper fallback
+extension/        Chrome MV3 extension recorder
+docs/extension/   extension handover, privacy policy, and store listing drafts
 webapp/           React app source
 frontend/         marketing site + built app
 supabase/migrations/   production schema
@@ -133,7 +153,7 @@ tests/            pytest suite
 ```bash
 pytest -q --ignore=tests/test_live_join_and_screenshot.py --ignore=tests/test_live_meet_capture.py
 ```
-The two ignored files join real meetings and need credentials. Current suite: 216 tests passing, SQLite-backed.
+The two ignored files join real meetings and need credentials. Current suite: 305 tests passing, SQLite-backed.
 
 ## Known limitations (read before launch)
 
@@ -151,11 +171,11 @@ The two ignored files join real meetings and need credentials. Current suite: 21
 2. Postgres full-text search replacing the in-Python scan.
 3. Live (streaming) Deepgram transcription during the call, for real-time notes.
 4. Calendar auto-join (Google/Outlook), Stripe billing, workspaces and shared folders.
-5. Calendar-less quick-record from the browser and a desktop/mobile client.
+5. Desktop and mobile clients (browser-tab recording is available via the Chrome extension).
 
 ## Legal
 
-Recording requires consent. Announce the bot in each meeting and follow local recording laws. Zorva must not
+Recording requires consent. Announce the bot or extension recording in each meeting and follow local recording laws. Zorva must not
 be used to record people without their knowledge.
 
 ## License

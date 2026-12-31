@@ -125,6 +125,11 @@ export default function MeetingDetail() {
               {busy === "stop" ? "Stopping…" : "Stop bot"}
             </button>
           )}
+          {current === "ERROR" && (
+            <button className="btn" disabled={busy === "retry"} onClick={() => act("retry", `/meetings/${id}/retry-processing`)}>
+              {busy === "retry" ? "Retrying…" : "Retry processing"}
+            </button>
+          )}
           <button className="btn" disabled={active || busy === "re"} onClick={() => act("re", `/meetings/${id}/reprocess?action=all`)}>
             {busy === "re" ? "Reprocessing…" : "Re-summarize"}
           </button>

@@ -15,12 +15,13 @@ from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from app.api.routes import router as meetings_router, system_router, accounts_router
+from app.api.routes import router as meetings_router, system_router, accounts_router, uploads_router
 from app.api.notepad_routes import (
     notepad_router, chat_router, templates_router, folders_router,
 )
 from app.config import settings
 from app.database import db
+from app.processing import delete_old_audio, delete_old_incoming
 
 logging.basicConfig(
     level=logging.INFO if not settings.debug else logging.DEBUG,
@@ -36,6 +37,24 @@ async def lifespan(app: FastAPI):
     logger.info("Initializing AI Meeting Bot database and storage directories...")
     db.init_db()
     logger.info(f"Database ready: {settings.database_label}")
+    try:
+        stuck = db.fail_stuck_meetings()
+        if stuck:
+            logger.warning(f"Marked {stuck} meeting(s) as ERROR: processing was interrupted by a restart.")
+    except Exception as e:
+        logger.error(f"Could not check for interrupted meetings: {e}")
+    try:
+        removed = delete_old_audio(settings.audio_retention_days)
+        if removed > 0:
+            logger.info(f"Audio retention removed {removed} old audio file(s).")
+    except Exception as e:
+        logger.error(f"Could not clean up old audio files: {e}")
+    try:
+        removed_incoming = delete_old_incoming(2)
+        if removed_incoming > 0:
+            logger.info(f"Incoming cleanup removed {removed_incoming} old upload folder(s).")
+    except Exception as e:
+        logger.error(f"Could not clean up old incoming folders: {e}")
     logger.info(f"Meetings directory: {settings.meetings_dir}")
     logger.info(f"Browser profile directory: {settings.browser_profile_dir}")
     yield
@@ -78,6 +97,7 @@ app.include_router(chat_router)
 app.include_router(templates_router)
 app.include_router(folders_router)
 app.include_router(meetings_router)
+app.include_router(uploads_router)
 app.include_router(accounts_router)
 app.include_router(system_router)
 

@@ -42,6 +42,8 @@ def detect_platform(url: str) -> MeetingPlatform:
         or hostname.endswith(".teams.microsoft.com")
         or hostname == "teams.live.com"
         or hostname.endswith(".teams.live.com")
+        or hostname == "teams.cloud.microsoft"
+        or hostname.endswith(".teams.cloud.microsoft")
     ):
         return MeetingPlatform.TEAMS
 

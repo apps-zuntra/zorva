@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Zorva Recorder Options</title>
+  <style>
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+      color: #1c1b1a;
+      background: #f8f7f3;
+      max-width: 480px;
+      margin: 32px auto;
+      padding: 0 16px;
+    }
+    h1 {
+      font-size: 20px;
+      margin: 0 0 16px;
+    }
+    label {
+      display: block;
+      font-weight: 500;
+      margin-bottom: 4px;
+    }
+    input {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 8px 10px;
+      margin-bottom: 14px;
+      border: 1px solid #d5d0c5;
+      border-radius: 6px;
+      font: inherit;
+      background: #fff;
+    }
+    .actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    button {
+      padding: 8px 14px;
+      border: 1px solid #d5d0c5;
+      border-radius: 6px;
+      font: inherit;
+      cursor: pointer;
+      background: #fff;
+      color: #1c1b1a;
+    }
+    #save {
+      background: #1c1b1a;
+      color: #fff;
+      border-color: #1c1b1a;
+      font-weight: 600;
+    }
+    #msg {
+      min-height: 1.4em;
+      color: #5d5a53;
+    }
+  </style>
+</head>
+<body>
+  <h1>Zorva Recorder Options</h1>
+  <label for="backendUrl">Backend URL</label>
+  <input id="backendUrl" type="url" placeholder="http://localhost:8000">
+  <label for="token">Extension token</label>
+  <input id="token" type="text" autocomplete="off">
+  <div class="actions">
+    <button id="save" type="button">Save</button>
+    <button id="test" type="button">Test connection</button>
+    <button id="mic" type="button">Grant microphone</button>
+  </div>
+  <p id="msg" role="status"></p>
+  <script src="options.js"></script>
+</body>
+</html>

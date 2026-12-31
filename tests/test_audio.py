@@ -200,8 +200,8 @@ class TestCoordinatorAudioIntegration:
         if session and session.get("task"):
             await session["task"]
 
-        # Check DB status
+        # Check DB status (silent mock audio produces an empty transcript, which now ends in ERROR)
         m = db.get_meeting(meeting.id)
-        assert m.status == BotState.COMPLETED
+        assert m.status == BotState.ERROR
         assert m.audio_path is not None
         assert Path(m.audio_path).exists()

@@ -348,6 +348,19 @@ class Database:
             finally:
                 conn.close()
 
+    def delete_user_extension_sessions(self, user_id: str) -> int:
+        with self._lock:
+            conn = self._get_connection()
+            try:
+                with conn:
+                    cursor = conn.execute(
+                        "DELETE FROM user_sessions WHERE user_id = ? AND SUBSTR(COALESCE(user_agent, ''), 1, 15) = 'zorva-extension'",
+                        (user_id,),
+                    )
+                    return cursor.rowcount
+            finally:
+                conn.close()
+
     def cleanup_expired_sessions(self) -> int:
         now = datetime.now().isoformat()
         with self._lock:
@@ -531,6 +544,22 @@ class Database:
 
     # --- Meeting Operations ---
 
+    def _meeting_source(self, meeting_id: str, meet_url: Optional[str]) -> Optional[str]:
+        src_file = settings.meetings_dir / meeting_id / "source.txt"
+        try:
+            if src_file.is_file() and src_file.read_text(encoding="utf-8").strip() == "EXTENSION":
+                return "EXTENSION"
+        except OSError:
+            pass
+        if (meet_url or "").strip():
+            return "BOT"
+        return None
+
+    def _build_meeting(self, row_dict: dict) -> Meeting:
+        d = dict(row_dict)
+        d["source"] = self._meeting_source(d["id"], d.get("meet_url"))
+        return Meeting(**d)
+
     def create_meeting(
         self,
         meet_url: str,
@@ -581,6 +610,7 @@ class Database:
             meeting_account_id=meeting_account_id,
             created_at=created_at,
             title=title,
+            source=self._meeting_source(meeting_id, meet_url),
         )
 
     def ensure_meeting_folders(self, meeting_id: str) -> Path:
@@ -600,8 +630,7 @@ class Database:
                 row = cursor.fetchone()
                 if not row:
                     return None
-                d = dict(row)
-                return Meeting(**d)
+                return self._build_meeting(dict(row))
             finally:
                 conn.close()
 
@@ -629,7 +658,7 @@ class Database:
                 rows = conn.execute(sql, tuple(params)).fetchall()
             finally:
                 conn.close()
-        meetings = [Meeting(**dict(row)) for row in rows]
+        meetings = [self._build_meeting(dict(row)) for row in rows]
         needle = (q or "").strip().lower()
         if needle:
             meetings = [m for m in meetings if needle in self.meeting_search_text(m)]
@@ -780,7 +809,7 @@ class Database:
                 if row:
                     curr_status = row["status"]
                     if curr_status in (BotState.STOPPED.value, BotState.ERROR.value) and status not in (BotState.STOPPED, BotState.ERROR):
-                        return Meeting(**dict(row))
+                        return self._build_meeting(dict(row))
 
                 fields = ["status = ?"]
                 values = [status.value]
@@ -850,6 +879,27 @@ class Database:
                 conn.close()
 
         return self.get_meeting(meeting_id)
+
+    def fail_stuck_meetings(self) -> int:
+        """After a restart, mark meetings left mid-processing as ERROR so users can retry."""
+        stuck = (
+            BotState.MEETING_ENDED.value,
+            BotState.TRANSCRIBING.value,
+            BotState.GENERATING_NOTES.value,
+            BotState.GENERATING_SUMMARY.value,
+        )
+        marks = ", ".join("?" for _ in stuck)
+        sql = f"UPDATE meetings SET status = ?, error_message = ? WHERE status IN ({marks})"
+        params = (BotState.ERROR.value, "The server restarted while this meeting was processing. Press Retry.") + stuck
+        return self._run(sql, params, write=True)
+
+    def reset_for_retry(self, meeting_id: str) -> int:
+        """Move an ERROR meeting back to MEETING_ENDED. Returns 0 if the meeting was not in ERROR."""
+        return self._run(
+            "UPDATE meetings SET status = ?, error_message = NULL WHERE id = ? AND status = ?",
+            (BotState.MEETING_ENDED.value, meeting_id, BotState.ERROR.value),
+            write=True,
+        )
 
 
 db = Database()

@@ -4,9 +4,15 @@ import { menuKeyDown } from "./menuKeys.js";
 import { useTour } from "../onboarding/TourContext.jsx";
 import Icon from "../Icons.jsx";
 
+const isNotConfigured = (e) => e?.status === 503 && /not configured/i.test(String(e?.message || ""));
+
 export const friendly = (e) => {
   const c = e?.status;
-  if (c === 503) return "Enhance needs an AI key on the server. Your notes are safe.";
+  if (c === 503) {
+    return isNotConfigured(e)
+      ? "Enhance needs an AI key on the server. Your notes are safe."
+      : "The AI service is busy or unavailable. Your notes are safe, please try again in a minute.";
+  }
   if (c === 401 || c === 403) return "Your session ended. Please sign in again; your notes are safe.";
   if (c === 404) return "We could not find that. It may have been deleted.";
   if (c === 429) return "That was a lot at once. Wait a moment and try again.";
@@ -90,7 +96,7 @@ export default function BottomBar({ id, hasEnhanced, onEnhanced, onCite, nudge, 
       const msg = friendly(e);
       setErr(msg);
       tour?.reportEnhanceState({ noteId: id, status: "error", error: msg });
-      if (e?.status === 503) onAiDown?.();
+      if (isNotConfigured(e)) onAiDown?.();
     } finally { setBusy(false); }
   };
   const send = async (question) => {

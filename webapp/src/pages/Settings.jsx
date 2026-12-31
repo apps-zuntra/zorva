@@ -37,6 +37,12 @@ export default function Settings() {
   const [fb, setFb] = useState(null);
   const [status, setStatus] = useState({ loading: true });
   const [health, setHealth] = useState(null);
+  const [extToken, setExtToken] = useState("");
+  const [extLoading, setExtLoading] = useState(false);
+  const [extConnecting, setExtConnecting] = useState(false);
+  const [extRevoking, setExtRevoking] = useState(false);
+  const [extError, setExtError] = useState("");
+  const [extSuccess, setExtSuccess] = useState("");
 
   useEffect(() => { setName(user?.full_name || ""); }, [user?.full_name]);
 
@@ -57,6 +63,85 @@ export default function Settings() {
     try { await api.patch("/system/profile", { full_name }); await refresh(); setFb({ ok: true, text: "Profile saved." }); }
     catch (ex) { setFb({ ok: false, text: ex.message || "Could not save profile" }); }
     finally { setSaving(false); }
+  };
+
+  const sendToExtension = (id, token) => new Promise((resolve) => {
+    if (typeof chrome === "undefined" || !chrome.runtime || typeof chrome.runtime.sendMessage !== "function") {
+      return resolve({ ok: false, error: "Chrome extension runtime is unavailable." });
+    }
+    try {
+      chrome.runtime.sendMessage(id, { type: "zorva-connect", token }, (reply) => {
+        const err = chrome.runtime.lastError;
+        if (err) return resolve({ ok: false, error: err.message });
+        if (reply && reply.ok) return resolve({ ok: true });
+        return resolve({ ok: false, error: reply?.error || "Extension did not confirm connection." });
+      });
+    } catch (e) {
+      resolve({ ok: false, error: e.message || "Could not message extension." });
+    }
+  });
+
+  const connectExtension = async () => {
+    setExtConnecting(true); setExtError(""); setExtSuccess(""); setExtToken("");
+    try {
+      const res = await api.post("/system/extension-token");
+      const token = res?.token || "";
+      const ids = Array.isArray(res?.extension_ids) ? res.extension_ids : [];
+      if (!token) {
+        setExtError("Could not generate extension token.");
+        return;
+      }
+      if (typeof chrome === "undefined" || !chrome.runtime || typeof chrome.runtime.sendMessage !== "function") {
+        setExtToken(token);
+        setExtError("Could not reach the extension automatically from this browser. Copy the token below and paste it in Extension options.");
+        return;
+      }
+      if (ids.length === 0) {
+        setExtToken(token);
+        setExtError("No extension IDs are configured on the server. Copy the token below and paste it in Extension options.");
+        return;
+      }
+      let lastErr = "";
+      for (const id of ids) {
+        const r = await sendToExtension(id, token);
+        if (r.ok) {
+          setExtSuccess("Extension connected.");
+          return;
+        }
+        lastErr = r.error || "Could not connect to extension.";
+      }
+      setExtToken(token);
+      setExtError(`${lastErr} Copy the token below and paste it in Extension options.`);
+    } catch (ex) {
+      setExtError(ex.message || "Could not connect extension");
+    } finally {
+      setExtConnecting(false);
+    }
+  };
+
+  const generateExtensionToken = async () => {
+    setExtLoading(true); setExtError(""); setExtSuccess("");
+    try {
+      const res = await api.post("/system/extension-token");
+      setExtToken(res?.token || "");
+    } catch (ex) {
+      setExtError(ex.message || "Could not generate extension token");
+    } finally {
+      setExtLoading(false);
+    }
+  };
+
+  const revokeExtensionAccess = async () => {
+    setExtRevoking(true); setExtError(""); setExtSuccess("");
+    try {
+      await api.post("/system/extension-token/revoke");
+      setExtToken("");
+      setExtSuccess("Extension access revoked.");
+    } catch (ex) {
+      setExtError(ex.message || "Could not revoke extension access");
+    } finally {
+      setExtRevoking(false);
+    }
   };
 
   return (
@@ -86,6 +171,33 @@ export default function Settings() {
             <KV data={health} />
           </>}
         </div>
+
+      <div className="card" style={{ marginBottom: 24 }}>
+        <h2 style={{ fontSize: 20, marginBottom: 16 }}>Browser extension</h2>
+        <p className="muted small" style={{ marginBottom: 16 }}>
+          Extension tokens can only upload recordings and cannot access your notes or account settings.
+        </p>
+        {extToken && (
+          <div className="field">
+            <label htmlFor="s-ext-token">Extension token</label>
+            <input id="s-ext-token" value={extToken} readOnly onFocus={(e) => e.target.select()} />
+            <p className="muted small" style={{ marginTop: 6 }}>Copy it now. It is shown once and works for 30 days.</p>
+          </div>
+        )}
+        {extError && <div className="alert" style={{ marginBottom: 16 }}>{extError}</div>}
+        {extSuccess && <p className="small" style={{ color: "var(--olive)", marginBottom: 16 }}>{extSuccess}</p>}
+        <div className="row" style={{ gap: 12, flexWrap: "wrap" }}>
+          <button type="button" className="btn btn-primary" onClick={connectExtension} disabled={extConnecting || extLoading || extRevoking}>
+            {extConnecting ? "Connecting…" : "Connect extension"}
+          </button>
+          <button type="button" className="btn" onClick={generateExtensionToken} disabled={extConnecting || extLoading || extRevoking}>
+            {extLoading ? "Generating…" : "Generate extension token"}
+          </button>
+          <button type="button" className="btn" onClick={revokeExtensionAccess} disabled={extConnecting || extLoading || extRevoking}>
+            {extRevoking ? "Revoking…" : "Revoke extension access"}
+          </button>
+        </div>
+      </div>
 
         <div className="card row spread settings-session">
           <div><h2 className="card-title">Session</h2><div className="muted small">Sign out of Zorva on this browser.</div></div>
